@@ -90,3 +90,27 @@ dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = 
    bukan hanya yang ber-prefix (bug lolos validasi pertama).
 3. **Animasi ringan**: transform/opacity saja, pause di background tab, hormati reduced-motion —
    "full futuristik tapi tetap 60fps di HP kentang".
+
+## 2026-12-02 — Sprint 2 (Fase 4–5): Kedalaman Data + Kepercayaan → 36/99 step
+
+### Halaman baru (semua dari data nyata, tanpa improvisasi)
+- `/kompatibilitas/` — matriks AC↔kompresor dari field `compatible` (31 unit terverifikasi)
+  + cross-reference merek×refrigerant dihitung otomatis dari specs. CTA "tanya CS" utk model yang tak ketemu.
+- `/glosarium/` — 105 istilah HVAC (6 kategori) + pencarian instan & filter kategori (client-side).
+- `/panduan/` — 8 panduan kategori (kompresor, AC split, refrigerant, spare part, chiller/VRF,
+  mesin pendingin, evaporator/kondensor, oli & cairan): alat → langkah → tabel gejala/penyebab/tindakan → tip lapangan
+  + 3 diagram wiring SVG edukatif (kapasitor, relay+overload, termostat) dgn disclaimer nameplate.
+
+### Halaman produk (151 halaman)
+- Tombol 🖨 "Cetak Datasheet" → print stylesheet khusus (bersih, hitam-putih, tanpa chrome situs) — datasheet PDF tanpa biaya generate.
+- Sticky buy bar mobile: muncul via IntersectionObserver saat prod-cta keluar viewport; harga + keranjang + WA.
+- Juga: nav & footer + toolkit strip home bertambah (8 kartu, ada kartu ⌘K yang membuka command palette).
+
+### Validasi
+- node --check JS ✓ · 280 halaman, sitemap 277 URL · 0 link mati · 0 path tanpa prefix ·
+  smoke test: glosarium 105 item render, panduan 8 kartu, stickyBuy+Cetak muncul di produk contoh · screenshot kompatibilitas OK.
+
+### Pembelajaran
+1. **Data nyata > konten dibuat-buat**: matriks & cross-ref digenerate dari seed — update CMS otomatis ikut ter-update.
+2. **Print CSS + visibility trick** (`[data-print-keep]`) lebih murah daripada generate 151 PDF statis.
+3. Komit kecil, push sering — permintaan pemilik; deploy_ssk.sh jadi satu tombol.

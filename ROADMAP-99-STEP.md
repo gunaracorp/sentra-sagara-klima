@@ -55,16 +55,16 @@
 ## 📊 FASE 4 — KEDALAMAN DATA PRODUK (Step 35–44)
 *Konten terdalam = mesin SEO + alasan memilih kita.*
 
-35. 🔜 Lengkapi **spesifikasi teknis 100%** untuk 151 produk (field admin v2).
-36. 🔜 **Datasheet PDF per produk** — generate otomatis dari spesifikasi.
-37. 🔜 **Matriks kompatibilitas** model AC ↔ kompresor pengganti.
-38. 🔜 **Cross-reference merek ↔ refrigerant** (mesin apa boleh pakai gas apa).
-39. 🔜 **Glosarium HVAC 100+ istilah** — konten edukasi + magnet keyword.
-40. 🔜 **Panduan instalasi & troubleshooting** per kategori (langkah + alat + kesalahan umum).
-41. 🔜 **Diagram wiring** populer dalam SVG ringan.
-42. 🔜 **Video review** produk prioritas (embed YouTube, lazy facade).
-43. 🔜 **Foto 3 sudut** untuk 30 produk terlaris (studio sederhana cukup).
-44. 🔜 **Berat unit** (kg) di semua produk — estimasi ongkir transparan.
+35. 🔜 Lengkapi **spesifikasi teknis 100%** untuk 151 produk (field admin v2 — saat ini 129/151 via seed).
+36. ✅ **Datasheet per produk** — tombol 🖨 Cetak/PDF di semua 151 halaman produk (print stylesheet bersih).
+37. ✅ **Matriks kompatibilitas** model AC ↔ kompresor pengganti — `/kompatibilitas/` dari data nyata 31 unit.
+38. ✅ **Cross-reference merek ↔ refrigerant** — tabel otomatis dari spesifikasi produk.
+39. ✅ **Glosarium HVAC 105 istilah** — `/glosarium/` + pencarian & filter kategori client-side.
+40. ✅ **Panduan instalasi & troubleshooting** — `/panduan/` 8 kategori: alat, langkah, tabel gejala→penyebab→tindakan.
+41. ✅ **Diagram wiring** SVG ringan — kapasitor, relay+overload, termostat (edukatif, rujuk nameplate).
+42. 🔜 **Video review** produk prioritas (embed YouTube, lazy facade) — butuh aset video dari kamu.
+43. 🔜 **Foto 3 sudut** untuk 30 produk terlaris (studio sederhana cukup) — butuh aset foto.
+44. 🔜 **Berat unit** (kg) di semua produk — butuh data berat dari supplier.
 
 ## 🤝 FASE 5 — KEPERCAYAAN & KONVERSI (Step 45–52)
 *Orang beli dari tempat yang mereka percaya.*
@@ -74,7 +74,7 @@
 47. 🔜 **Halaman sertifikat & keagenan** — bukti distributor resmi per merek.
 48. 🔜 **Garansi checker** — input nomor serial → status garansi (butuh CMS online).
 49. ✅ **CTA WhatsApp context-aware** — setiap tombol membawa nama produk/halaman ke chat CS.
-50. 🔜 **Sticky add-to-cart bar** di mobile pada halaman produk.
+50. ✅ **Sticky add-to-cart bar** di mobile pada halaman produk (muncul saat CTA utama keluar layar).
 51. 🔜 **Promo strip timer** (flash sale harian, sekali muncul per sesi).
 52. 🔜 **Badge stok real-time** setelah CMS terhubung MySQL di hosting.
 
@@ -147,7 +147,8 @@
 
 ---
 
-### 📈 Kondisi Saat Ini (2026-12-02)
-- **Terpenuhi: 31/99 step** (Fase 1 penuh, Fase 2 hampir penuh, Fase 3 inti jalan).
-- Sprint berikutnya (Fase 4–5): kedalaman data + bukti kepercayaan — bahan bakar konversi.
+### 📈 Kondisi Saat Ini (2026-12-02, setelah Sprint 2)
+- **Terpenuhi: 36/99 step** (Fase 1 penuh · Fase 2 hampir penuh · Fase 3 inti · Fase 4 enam step · Fase 5 dua step).
+- Sprint 3 berikutnya: Fase 6 SEO dominasi + sisa Fase 3 (Lighthouse audit, WebP, critical CSS).
 - Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).
+- Step 42/43/44 menunggu aset nyata dari pemilik (video, foto sudut, berat unit) — tidak diimprovisasi.

@@ -296,6 +296,92 @@ table.cmp-table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .az-card b { display: block; font-size: 14.5px; }
 .az-card span { font-size: 12px; color: var(--dim); }
 
+/* ---------- SPRINT 2: GLOSARIUM ---------- */
+.glos-controls { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 10px; }
+.glos-controls input, .glos-controls select {
+  padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--line);
+  background: var(--bg2); color: var(--txt); font-size: 15px; outline: none;
+}
+.glos-controls input:focus, .glos-controls select:focus { border-color: var(--acc); box-shadow: var(--glow); }
+.glos-count { font-size: 13px; margin: 4px 0 14px; }
+.glos-item { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--panel); margin-bottom: 9px; overflow: hidden; transition: border-color .25s; }
+.glos-item[open] { border-color: rgba(34, 211, 238, .45); }
+.glos-item summary {
+  list-style: none; cursor: pointer; padding: 13px 16px; display: flex; align-items: center;
+  gap: 10px; justify-content: space-between; font-weight: 600; font-size: 15px; color: var(--txt);
+}
+.glos-item summary::-webkit-details-marker { display: none; }
+.glos-item summary::before { content: "❄"; color: var(--acc); }
+.glos-cat { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--acc3); border: 1px solid var(--line); padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.glos-item p { margin: 0; padding: 0 16px 14px; color: var(--dim); font-size: 14px; line-height: 1.65; }
+.glos-item mark { background: rgba(34, 211, 238, .25); color: var(--txt); border-radius: 3px; }
+.glos-sec { margin-top: 30px; }
+.glos-sec h3 { font-size: 20px; margin: 0 0 8px; }
+.cmp2-table { width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid var(--line); }
+.cmp2-table th, .cmp2-table td { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.cmp2-table thead th { background: var(--panel2); }
+.cmp2-table tbody th { color: var(--txt); font-weight: 600; }
+.cmp2-table tbody th a { color: var(--txt); text-decoration: none; border-bottom: 1px dashed var(--line); }
+
+/* ---------- SPRINT 2: PANDUAN ---------- */
+.guide-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); margin-bottom: 14px; overflow: hidden; transition: border-color .25s; }
+.guide-card[open] { border-color: rgba(34, 211, 238, .45); }
+.guide-card summary {
+  list-style: none; cursor: pointer; padding: 17px 20px; font-weight: 700; font-size: 16.5px;
+  color: var(--txt); display: flex; justify-content: space-between; align-items: center;
+}
+.guide-card summary::-webkit-details-marker { display: none; }
+.guide-card summary::after { content: "＋"; color: var(--acc); font-size: 20px; transition: transform .3s; }
+.guide-card[open] summary::after { transform: rotate(45deg); }
+.guide-body { padding: 0 20px 20px; }
+.guide-intro { color: var(--dim); font-size: 14.5px; line-height: 1.7; }
+.guide-body h4 { margin: 18px 0 10px; font-size: 15px; color: var(--acc); }
+.guide-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.guide-steps li { color: var(--dim); font-size: 14.5px; line-height: 1.65; }
+.guide-steps li::marker { color: var(--acc); font-weight: 700; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 13.5px; border: 1px solid var(--line); }
+.guide-table th, .guide-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.guide-table th { background: var(--panel2); white-space: nowrap; }
+.guide-table td:first-child { color: var(--txt); font-weight: 600; }
+.guide-table td { color: var(--dim); }
+.guide-tip { margin-top: 16px; padding: 13px 16px; border-radius: var(--r-sm); background: rgba(34, 211, 238, .08); border: 1px solid rgba(34, 211, 238, .3); color: var(--txt); font-size: 14px; line-height: 1.6; }
+.wire-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+.wire-grid figure { margin: 0; }
+.wire-grid figcaption { text-align: center; color: var(--dim); font-size: 12.5px; margin-top: 6px; }
+.wire-svg { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; height: auto; }
+
+/* ---------- SPRINT 2: STICKY BUY BAR (mobile produk) ---------- */
+.sticky-buy {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500;
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(10, 20, 36, .96); border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 30px rgba(2, 8, 20, .5);
+  transform: translateY(110%); transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.sticky-buy.show { transform: translateY(0); }
+.sticky-buy .sb-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sticky-buy .sb-info img { width: 52px; height: 40px; object-fit: contain; background: var(--panel); border-radius: 8px; flex: none; }
+.sticky-buy .sb-info b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+.sticky-buy .sb-info span { font-size: 13px; color: var(--acc); font-weight: 700; }
+.sticky-buy .sb-act { display: flex; gap: 8px; flex: none; }
+@media (max-width: 860px) { .sticky-buy { display: flex; } body { padding-bottom: 0; } }
+
+/* ---------- SPRINT 2: PRINT DATASHEET ---------- */
+@media print {
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  [data-print-keep], [data-print-keep] * { visibility: visible; }
+  [data-print-keep] { position: absolute; left: 0; top: 0; width: 100%; background: #fff; }
+  .prod-gallery, .prod-cta, .sticky-buy, .prod-thumbs, .warranty, .assure, .tst-grid, .faq { display: none !important; }
+  [data-print-keep] * { color: #111 !important; border-color: #bbb !important; background: none !important; box-shadow: none !important; }
+  [data-print-keep] .grad, [data-print-keep] .card-brand { color: #0e7490 !important; }
+  [data-print-keep] h1 { font-size: 22pt !important; margin: 4pt 0 10pt !important; }
+  [data-print-keep] .spec-table th { color: #444 !important; width: 240px; }
+  [data-print-keep] .prose { font-size: 11pt; line-height: 1.5; }
+  [data-print-keep] a { text-decoration: none !important; color: #111 !important; }
+}
+
 /* ---------- 12. REDUCED MOTION — matikan semua ---------- */
 @media (prefers-reduced-motion: reduce) {
   .progress-bar, .cursor-glow, .snow-canvas { display: none !important; }
