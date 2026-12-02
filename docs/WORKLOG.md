@@ -50,3 +50,43 @@ Hasil akhir: **18/18 route 200**, alur nyata teruji: setup admin → login → d
 1. **Front controller pattern** — satu `index.php` menerima semua request dan memilihkan halaman; ini konsep yang dipakai Laravel/Filament juga, cuma di sini versi telanjangnya.
 2. **Migrasi idempotent** — `ALTER TABLE` yang boleh gagal (kolom sudah ada) bikin schema berkembang tanpa merusak data lama.
 3. **Debug dari bukti, bukan teori** — kasus `/admin` homepage butuh trace `SCRIPT_NAME` di log untuk ketemu; teori saja putar-putar.
+
+---
+
+## 2026-12-02 — v2.0 "GOD MODE TIER MAX" (Website Live + Aurora-2 + Super Tools)
+
+### Keputusan database: MySQL (bukan Postgres)
+Alasan: cPanel yang dipakai berbasis MySQL/MariaDB native (phpMyAdmin, backup cPanel,
+cron, wizard user DB). PHP+PDO+MySQL adalah stack paling stabil di shared hosting;
+Postgres di cPanel sering setengah-dukung dan tidak ada fitur yang kita butuhkan
+dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = Step 63 roadmap.
+
+### Website LIVE (GitHub Pages)
+- Branch `gh-pages` = situs live; `main` = CMS + generator (`tools/static-gen/`).
+- 273 halaman pre-render; validasi otomatis: 0 link mati, 0 asset hilang, 0 path tanpa prefix.
+- Link rewriter konten lama: 60+ URL struktur situs lama (`/insights/…`, `/produk/kategori/…`)
+  dipetakan ke struktur baru; rute mati → katalog.
+- 2 bug path gambar tertangkap sebelum rilis (tanpa prefix Pages) → fix satu titik (`with_prefix`).
+
+### v2.0 — Aurora-2 Visual Engine (ringan, tanpa framework)
+- Theme toggle dark/light via CSS variables (`html[data-theme=light]` override `:root`).
+- Scroll progress bar, cursor spotlight (pointer:fine), kartu 3D tilt, tombol shine sweep,
+  border conic berputar untuk kartu HOT, reveal staggered, typewriter rotasi, snowfall canvas
+  hemat (pause saat tab hidden), View Transitions CSS, `prefers-reduced-motion` penuh.
+
+### Super Tools (fitur unik di niche kompresor)
+- `/kalkulator/`: BTU/PK/HP/TR + estimasi daya & biaya bulanan + konverter satuan + tabel refrigerant.
+- `/bandingkan/`: pembanding 4 produk (tombol ⇄ di kartu & halaman produk).
+- Command palette Ctrl+K: fuzzy search produk + halaman + aksi (data `data/pages.json`).
+- `/merek/` A–Z (42 merek), `/faq/` + FAQPage schema, quick view modal, 404 v2 (search + terlaris).
+
+### PWA
+- manifest + ikon 192/512/maskable (PIL), service worker offline shell (precache aset inti,
+  network-first HTML), prefetch saat hover.
+
+### Pembelajaran
+1. **Pre-render > render runtime untuk SEO**: 273 HTML statis lebih cepat & aman di hosting gratis.
+2. **Prefix base URL** harus satu sumber kebenaran — validator harus mengecek SEMUA path absolut,
+   bukan hanya yang ber-prefix (bug lolos validasi pertama).
+3. **Animasi ringan**: transform/opacity saja, pause di background tab, hormati reduced-motion —
+   "full futuristik tapi tetap 60fps di HP kentang".

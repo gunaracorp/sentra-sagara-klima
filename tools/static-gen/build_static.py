@@ -103,8 +103,9 @@ def nav_html():
     cats = categories[:6]
     items = "".join(f'<a href="{u("kategori/" + c["slug"])}">{e(c["name"])}</a>' for c in cats)
     return f'''<nav class="nav wrap" id="nav" aria-label="Navigasi utama">
-    <a href="{u("katalog")}">Katalog</a>{items}
+    <a href="{u("katalog")}">Katalog</a><a href="{u("kalkulator")}">Kalkulator</a>{items}
     <a href="{u("artikel")}">Insights</a>
+    <a href="{u("merek")}">Merek</a>
     <a href="{u("tentang")}">Tentang</a>
     <a href="{u("kontak")}" class="nav-cta">Konsultasi Gratis</a>
     <span class="lang"><a href="?lang=id" aria-current="true">ID</a><i>/</i><a href="?lang=en">EN</a></span>
@@ -122,10 +123,15 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{head}<link rel="stylesheet" href="{asset("assets/css/style.css")}">
+{head}<link rel="manifest" href="{asset("manifest.json")}">
+<link rel="stylesheet" href="{asset("assets/css/style.css")}">
+<link rel="stylesheet" href="{asset("assets/css/v2.css")}">
 </head>
 <body data-page="{page_id}">
+<div id="progressBar" class="progress-bar" aria-hidden="true"></div>
 <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+<div class="cursor-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Langsung ke konten</a>
 <div class="topbar" role="note">🚚 Pengiriman Seluruh Indonesia &nbsp;•&nbsp; ✅ Garansi Resmi &nbsp;•&nbsp; 💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim</div>
 <header class="hdr">
@@ -141,6 +147,11 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
       <div class="sugg" id="sugg" hidden></div>
     </form>
     <div class="hdr-act">
+      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+        <svg class="ic ic-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic ic-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/></g></svg>
+      </button>
+      <button class="icon-btn" id="paletteBtn" aria-label="Pencarian cepat (Ctrl+K)" title="Pencarian cepat — Ctrl+K"><b style="font-size:15px">⌘</b></button>
       <a class="icon-btn" href="{u("keranjang")}" aria-label="Keranjang belanja">
         <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6h15l-1.5 9h-12z M6 6 5 3H2m4 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm12 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
         <span class="badge" data-cart-badge></span>
@@ -167,6 +178,8 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
     <div class="ftr-col"><h4>Perusahaan</h4><ul>
       <li><a href="{u("tentang")}">Tentang Kami</a></li><li><a href="{u("artikel")}">Insights &amp; Panduan</a></li>
       <li><a href="{u("kontak")}">Kontak &amp; Konsultasi</a></li><li><a href="{u("katalog?sort=popular")}">Produk Terlaris</a></li>
+      <li><a href="{u("kalkulator")}">Kalkulator BTU/PK</a></li><li><a href="{u("bandingkan")}">Pembanding Produk</a></li>
+      <li><a href="{u("merek")}">Merek A–Z</a></li><li><a href="{u("faq")}">Pusat FAQ</a></li>
     </ul></div>
     <div class="ftr-col"><h4>Hubungi Kami</h4><ul class="ftr-contact">
       {"".join(f'<li>💬 <a href="{e(wa_link("Halo, saya mau tanya produk.", c["wa"]))}" rel="noopener">WhatsApp {e(c["display"])}</a> — {e(c["name"])}</li>' for c in CS_CONTACTS)}
@@ -181,8 +194,19 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
   </div>
 </footer>
 {wa_float()}
+<div class="cmdk" id="cmdk" hidden role="dialog" aria-modal="true" aria-label="Pencarian cepat">
+  <div class="cmdk-backdrop"></div>
+  <div class="cmdk-panel">
+    <div class="cmdk-head"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg><input id="cmdkInput" placeholder="Cari produk, merek, artikel, aksi…" autocomplete="off" aria-label="Ketik untuk mencari"><kbd>ESC</kbd></div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-foot"><span>↑↓ navigasi</span><span>↵ buka</span><span>Ctrl+K toggle</span></div>
+  </div>
+</div>
+<div class="cmp-bar" id="cmpBar" hidden></div>
+<div class="qv-modal" id="qvModal" hidden><div class="qv-backdrop"></div><div class="qv-panel"><button class="qv-close" aria-label="Tutup">✕</button><div id="qvBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{asset("assets/js/static-app.js")}" defer></script>
+<script src="{asset("assets/js/static-v2.js")}" defer></script>
 </body>
 </html>'''
 
@@ -259,6 +283,7 @@ def build_home():
     <h1 class="reveal">Kompresor &amp; Sistem <span class="grad">Pendingin</span> Terlengkap Indonesia</h1>
     <p class="reveal">Kompresor AC, spare part, refrigerant, hingga chiller industri — {len(products)}+ produk dari {n_brands} merek dunia. Harga bersaing, stok siap kirim, dan konsultasi teknis gratis dari tim kami.</p>
     <div class="hero-cta reveal"><a class="btn btn-primary" href="{u("katalog")}">Jelajahi Katalog</a><a class="btn btn-ghost" href="{u("kontak")}">Konsultasi Teknis</a></div>
+    <p class="type-rot-wrap reveal">✨ <span id="typeRot"></span><span class="type-caret" aria-hidden="true"></span></p>
     <dl class="hero-stats reveal">
       <div><dt data-count="{len(products)}">0</dt><dd>Produk Aktif</dd></div>
       <div><dt data-count="{n_brands}">0</dt><dd>Merek Dunia</dd></div>
@@ -273,6 +298,12 @@ def build_home():
   </div>
 </div></section>
 <section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Pilih Kategori</h2><a class="sec-more" href="{u("katalog")}">Lihat semua →</a></header><div class="cat-grid">{cats_html}</div></div></section>
+<section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Toolkit Super ⚡</h2><span class="sec-more">fitur unggulan kami</span></header><div class="tool-strip">
+  <a class="tool-card reveal" href="{u("kalkulator")}"><span class="tc-ic">🧮</span><span><b>Kalkulator BTU/PK</b><span>Hitung kebutuhan AC ruanganmu</span></span></a>
+  <a class="tool-card reveal" href="{u("bandingkan")}"><span class="tc-ic">⇄</span><span><b>Bandingkan 4 Produk</b><span>Spesifikasi berdampingan</span></span></a>
+  <a class="tool-card reveal" href="{u("merek")}"><span class="tc-ic">🅰️</span><span><b>Merek A–Z</b><span>{n_brands} merek dunia satu pintu</span></span></a>
+  <a class="tool-card reveal" href="{u("faq")}"><span class="tc-ic">❓</span><span><b>Pusat FAQ</b><span>Jawaban cepat &amp; akurat</span></span></a>
+</div></div></section>
 <section class="sec sec-alt"><div class="wrap"><header class="sec-head reveal"><h2>Produk Unggulan</h2><a class="sec-more" href="{u("katalog")}">Semua →</a></header>{grid(featured)}</div></section>
 <section class="marquee" aria-label="Merek yang kami sediakan"><div class="marquee-track">{mq_full}</div></section>
 <section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Terlaris Minggu Ini 🔥</h2><a class="sec-more" href="{u("katalog")}">Semua →</a></header>{grid(popular)}</div></section>
@@ -502,17 +533,125 @@ def build_statics():
                   canonical=url("keranjang"), content=cart_content, robots="noindex, follow", page_id="cart")
     write("keranjang/index.html", html)
 
-    content = '''<section class="sec"><div class="wrap wrap-narrow"><div class="empty">
+    popular404 = sorted(products, key=lambda p: (p.get("sold") or 0), reverse=True)[:8]
+    content = f'''<section class="sec"><div class="wrap wrap-narrow"><div class="empty">
 <span class="empty-ic">🛰️</span><h1>404 — Halaman Tidak Ditemukan</h1>
-<p>Halaman yang kamu cari sudah pindah, dihapus, atau alamatnya salah. Coba cari produknya lewat katalog.</p>
-<div class="empty-cta"><a class="btn btn-primary" href="''' + u("katalog") + '''">Buka Katalog</a><a class="btn btn-ghost" href="''' + u("") + '''">Beranda</a></div>
-</div></div></section>'''
+<p>Halaman yang kamu cari sudah pindah, dihapus, atau alamatnya salah. Cari produknya di sini, atau telusuri katalog.</p>
+<form class="search" action="{u("katalog")}" role="search" style="max-width:420px;margin:14px auto">
+  <input type="search" name="q" placeholder="Cari produk…" aria-label="Cari produk">
+  <button type="submit">Cari</button></form>
+<div class="empty-cta"><a class="btn btn-primary" href="{u("katalog")}">Buka Katalog</a><a class="btn btn-ghost" href="{u("")}">Beranda</a></div>
+</div></div></section>
+<section class="sec"><div class="wrap"><header class="sec-head"><h2>🔥 Yang Paling Dicari</h2></header>{grid(popular404)}</div></section>'''
     html = layout(title="Halaman tidak ditemukan", desc="Halaman tidak ditemukan — jelajahi katalog produk kami.",
                   canonical=url("404"), content=content, robots="noindex, follow")
     write("404.html", html)
 
+REF_TABLE = [
+    ("R22 (HCFC)", "Fase-out global • pengganti: R407C / R410A / R32", "Piston & scroll lama", "Rendah — dikontrol peraturan Montreal"),
+    ("R32 (HFC)", "WAJIB untuk unit inverter baru, efisiensi tinggi", "Rotary & scroll inverter", "Sedang — GWP ±675"),
+    ("R410A (HFC)", "Generasi split sebelum R32, tekanan tinggi", "Scroll & rotary", "Sedang"),
+    ("R134a (HFC)", "Chiller, showcase, mobil", "Screw, piston, scroll", "Sedang"),
+    ("R404A (HFC)", "Freezer & chiller komersial", "Piston & scroll", "Tinggi — fase-down HFC"),
+    ("R290 (Propana)", "Eco-friendly, muatan kecil, cek lokal regulasi", "Rotary & piston R290-ready", "Sangat rendah"),
+]
+
+def build_kalkulator():
+    ref_rows = "".join(
+        f'<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in REF_TABLE)
+    content = page_head("Kalkulator AC — BTU, PK, HP & TR",
+                        [("Beranda", u("")), ("Toolkit", None), ("Kalkulator", None)],
+                        "Hitung kebutuhan pendinginan ruanganmu dalam hitungan detik — lengkap dengan estimasi biaya listrik.") + f'''
+<section class="sec"><div class="wrap">
+<div class="calc-grid">
+  <form class="calc-form reveal" id="calcForm">
+    <h2 style="margin-top:0">📐 Data Ruangan</h2>
+    <label for="calcArea">Luas ruangan (m²) *</label>
+    <input type="number" id="calcArea" min="1" max="500" value="16" inputmode="decimal" required>
+    <div class="calc-row">
+      <div><label for="calcHeight">Tinggi plafon (m)</label>
+      <input type="number" id="calcHeight" min="2" max="6" step="0.1" value="2.8"></div>
+      <div><label for="calcPeople">Jumlah orang (umum)</label>
+      <input type="number" id="calcPeople" min="0" max="60" value="2"></div>
+    </div>
+    <div class="calc-row">
+      <div><label for="calcWatt">Total watt peralatan panas (TV, PC, dll)</label>
+      <input type="number" id="calcWatt" min="0" max="5000" value="250"></div>
+      <div><label for="calcSun">Paparan matahari</label>
+      <select id="calcSun"><option value="1">Minimal ( menghadap utara / naungan )</option><option value="1.1" selected>Sedang ( sore )</option><option value="1.2">Berat ( siang penuh / kaca besar )</option></select></div>
+    </div>
+    <label for="calcType">Jenis ruangan</label>
+    <select id="calcType"><option value="1">Kamar tidur</option><option value="1.05" selected>Ruang tamu / keluarga</option><option value="1.1">Kantor</option><option value="1.15">Dapur / warung</option><option value="1.3">Toko / ruang server / produksi</option></select>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:18px">🧮 Hitung Sekarang</button>
+    <p class="dim" style="font-size:12.5px;margin:12px 0 0">Rumus mengikuti standar HVAC umum di Indonesia: ±550 BTU per m² + faktor koreksi. Hasil = estimasi awal yang baik untuk 90% kebutuhan.</p>
+  </form>
+  <div class="calc-result reveal"><div id="calcOut"><div class="calc-hero"><p class="big">Siap dihitung 📐</p></div></div></div>
+</div>
+<div class="conv-box reveal">
+  <h2 style="margin-top:0">🔄 Konverter Satuan Pendinginan</h2>
+  <div class="calc-row">
+    <input type="number" id="convIn" value="1" min="0" inputmode="decimal" aria-label="Nilai">
+    <select id="convUnit"><option>BTU</option><option selected>PK</option><option>HP</option><option>TR</option><option>kW</option></select>
+    <span class="dim">=</span>
+  </div>
+  <div class="conv-out" id="convOut"></div>
+  <p class="dim" style="font-size:12.5px;margin:10px 0 0">Catatan praktik lapangan: 1 PK ≈ 1 HP ≈ 9.000 BTU/h dan 1 TR = 12.000 BTU/h. Untuk spesifikasi resmi, selalu ikut label unit.</p>
+</div>
+<section class="sec sec-alt" style="margin-top:26px"><div class="wrap" style="padding:0">
+  <h2 class="reveal">❄️ Cross-Reference Refrigerant &amp; Kompresor</h2>
+  <div style="overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)"><table class="ref-table">
+    <thead><tr><th>Refrigerant</th><th>Catatan Penggunaan</th><th>Tipe Kompresor Umum</th><th>Dampak Lingkungan</th></tr></thead>
+    <tbody>{ref_rows}</tbody></table></div>
+  <p class="dim" style="font-size:13px">⚠️ Penggantian refrigerant harus sesuai desain kompresor &amp; unit — konsultasikan ke teknisi/CS kami sebelum ganti gas.</p>
+  <div class="calc-cta"><a class="btn btn-primary" href="{u("faq")}">Baca FAQ →</a><a class="btn btn-ghost" href="{u("katalog")}">Lihat Katalog</a></div>
+</div></section>
+</div></section>'''
+    html = layout(title="Kalkulator AC — Hitung Kebutuhan BTU, PK, HP & TR",
+                  desc="Kalkulator BTU/PK/HP/TR gratis: hitung kebutuhan AC berdasarkan luas ruangan, plafon, orang, dan matahari + konverter satuan dan tabel refrigerant.",
+                  canonical=url("kalkulator"), content=content,
+                  jsonlds=[breadcrumb_ld([("Beranda", BASE + "/"), ("Kalkulator AC", url("kalkulator"))])], page_id="kalkulator")
+    write("kalkulator/index.html", html)
+
+def build_faq():
+    faq_html = "".join(f'<details class="faq-item reveal"><summary>{e(f["question"])}</summary><p>{e(f["answer"])}</p></details>' for f in faqs)
+    content = page_head("Pusat FAQ — Pertanyaan yang Sering Diajukan",
+                        [("Beranda", u("")), ("FAQ", None)],
+                        "Semua yang perlu kamu tahu sebelum dan sesudah membeli kompresor &amp; spare part di " + SITE_NAME + ".") + \
+        f'<section class="sec"><div class="wrap wrap-narrow"><div class="faq">{faq_html}</div>' + \
+        f'''<div class="art-cta reveal" style="margin-top:26px"><strong>Masih ada pertanyaan?</strong>
+        <a class="btn btn-wa" href="{e(wa_link("Halo, saya ada pertanyaan seputar produk HVAC."))}" target="_blank" rel="noopener">💬 Tanya Langsung ke CS</a></div></div></section>'''
+    html = layout(title="Pusat FAQ — Tanya Jawab Kompresor & AC",
+                  desc=f"Kumpulan pertanyaan umum: garansi, pengiriman, cara pilih kompresor, kompatibilitas spare part, dan layanan {SITE_NAME}.",
+                  canonical=url("faq"), content=content, jsonlds=[faq_ld(faqs)])
+    write("faq/index.html", html)
+
+def build_merek_index():
+    cards = []
+    for b in sorted(brands, key=lambda x: x["name"].lower()):
+        n = len(products_of(brand=b["slug"]))
+        ic = f'<img src="{e(b["logo"])}" alt="Logo {e(b["name"])}" loading="lazy">' if b.get("logo") else f'<span class="az-ic">{e(b["name"][:1].upper())}</span>'
+        cards.append(f'<a class="az-card reveal" href="{u("merek/" + b["slug"])}">{ic}<span><b>{e(b["name"])}</b><span>{n} produk</span></span></a>')
+    content = page_head("Semua Merek A–Z", [("Beranda", u("")), ("Merek", None)],
+                        f"{len(brands)} merek dunia — dari Daikin, Panasonic, Bitzer, Copeland hingga Danfoss — satu pintu.") + \
+        f'<section class="sec"><div class="wrap"><div class="az-grid">{"".join(cards)}</div></div></section>'
+    html = layout(title="Semua Merek A–Z — Distributor Resmi",
+                  desc=f"Indeks {len(brands)} merek kompresor, AC, dan spare part yang tersedia di {SITE_NAME} beserta jumlah produk dan halaman masing-masing.",
+                  canonical=url("merek"), content=content,
+                  jsonlds=[breadcrumb_ld([("Beranda", BASE + "/"), ("Merek A–Z", url("merek"))])])
+    write("merek/index.html", html)
+
+def build_bandingkan():
+    content = page_head("Pembanding Produk — Spesifikasi Berdampingan",
+                        [("Beranda", u("")), ("Toolkit", None), ("Bandingkan", None)],
+                        "Pilih hingga 4 produk lewat tombol ⇄ di katalog atau halaman produk, lalu bandingkan spesifikasinya di sini.") + \
+        f'<section class="sec"><div class="wrap"><div id="cmpBox"><p class="dim">Memuat pembanding…</p></div></div></section>'
+    html = layout(title="Pembanding Produk", desc="Bandingkan hingga 4 produk kompresor/AC berdampingan: spesifikasi, harga, dan aksi beli.",
+                  canonical=url("bandingkan"), content=content, robots="noindex, follow", page_id="bandingkan")
+    write("bandingkan/index.html", html)
+
 def build_seo_files():
     urls = [("index.html", "daily", "1.0"), ("katalog/", "daily", "0.9"), ("artikel/", "weekly", "0.7"),
+            ("kalkulator/", "weekly", "0.8"), ("faq/", "weekly", "0.7"), ("merek/", "weekly", "0.7"),
             ("tentang/", "monthly", "0.5"), ("kontak/", "monthly", "0.5")]
     for c in categories: urls.append((f"kategori/{c['slug']}/", "weekly", "0.9"))
     for b in brands: urls.append((f"merek/{b['slug']}/", "weekly", "0.8"))
@@ -543,6 +682,51 @@ def build_seo_files():
              "specs": {k: v for k, v in p["specs"].items()},
              "url": u("produk/" + p["slug"])} for p in products]
     write("data/products.json", json.dumps(slim, ensure_ascii=False, separators=(",", ":")))
+    # pages.json untuk command palette
+    pages = [{"t": "Beranda", "u": u(""), "k": "Halaman"},
+             {"t": "Katalog Produk", "u": u("katalog"), "k": "Halaman"},
+             {"t": "Kalkulator BTU/PK/HP/TR", "u": u("kalkulator"), "k": "Halaman"},
+             {"t": "Pembanding Produk", "u": u("bandingkan"), "k": "Halaman"},
+             {"t": "Pusat FAQ", "u": u("faq"), "k": "Halaman"},
+             {"t": "Semua Merek A–Z", "u": u("merek"), "k": "Halaman"},
+             {"t": "Tentang Kami", "u": u("tentang"), "k": "Halaman"},
+             {"t": "Kontak & Konsultasi", "u": u("kontak"), "k": "Halaman"}]
+    for c in categories: pages.append({"t": c["name"], "u": u("kategori/" + c["slug"]), "k": "Kategori"})
+    for b in brands: pages.append({"t": b["name"], "u": u("merek/" + b["slug"]), "k": "Merek"})
+    for a in articles: pages.append({"t": a["title"], "u": u("artikel/" + a["slug"]), "k": "Artikel"})
+    write("data/pages.json", json.dumps(pages, ensure_ascii=False, separators=(",", ":")))
+    # PWA: manifest + service worker
+    write("manifest.json", json.dumps({
+        "name": "SENTRA SAGARA KLIMA", "short_name": "SSK Klima",
+        "description": TAGLINE + " — " + SITE_DESC[:90],
+        "start_url": PREFIX + "/", "scope": PREFIX + "/", "display": "standalone",
+        "background_color": "#050b14", "theme_color": "#050b14", "lang": "id",
+        "icons": [
+            {"src": PREFIX + "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": PREFIX + "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": PREFIX + "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+        ]}, ensure_ascii=False, indent=1))
+    write("sw.js", """const V='ssk-v2-1';const P='/sentra-sagara-klima';
+const CORE=[P+'/',P+'/katalog/',P+'/kalkulator/',P+'/faq/',P+'/artikel/',
+P+'/assets/css/style.css',P+'/assets/css/v2.css',P+'/assets/js/static-app.js',P+'/assets/js/static-v2.js',
+P+'/assets/logo.svg',P+'/assets/favicon.svg',P+'/data/products.json',P+'/data/pages.json'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+ const r=e.request; if(r.method!=='GET')return;
+ const u=new URL(r.url); if(u.origin!==location.origin)return;
+ if(r.mode==='navigate'||u.pathname.endsWith('/')){
+   e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));return res})
+     .catch(()=>caches.match(r).then(m=>m||caches.match(P+'/'))));
+   return;
+ }
+ if(u.pathname.includes('/assets/')||u.pathname.includes('/data/')){
+   e.respondWith(caches.match(r).then(m=>{
+     const f=fetch(r).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));return res}).catch(()=>m);
+     return m||f;
+   }));
+ }
+});""")
     write(".nojekyll", "")
 
 def copy_assets():
@@ -553,7 +737,9 @@ def copy_assets():
     shutil.copy(f"{IMG}/favicon.svg", f"{dst}/favicon.svg")
     os.makedirs(f"{dst}/css", exist_ok=True); os.makedirs(f"{dst}/js", exist_ok=True)
     shutil.copy(f"{SRC}/assets/css/style.css", f"{dst}/css/style.css")
+    shutil.copy(f"{SRC}/assets/css/v2.css", f"{dst}/css/v2.css")
     shutil.copy("/home/z/my-project/scripts/static-app.js", f"{dst}/js/static-app.js")
+    shutil.copy("/home/z/my-project/scripts/static-v2.js", f"{dst}/js/static-v2.js")
 
 def make_og_image():
     from PIL import Image, ImageDraw, ImageFont
@@ -580,6 +766,37 @@ def make_og_image():
             x2 = cx + r * math.cos(math.radians(ang)); y2 = cy + r * math.sin(math.radians(ang))
             dr.line([cx - (x2 - cx), cy - (y2 - cy), x2, y2], fill=(34, 211, 238), width=6)
     im.save(f"{OUT}/assets/og.jpg", "JPEG", quality=85)
+
+def make_icons():
+    """Ikon PWA 192/512 + maskable + apple-touch (snowflake cyan di dark glass)."""
+    import math
+    from PIL import Image, ImageDraw
+    def snowflake(dr, cx, cy, r, w, col=(34, 211, 238)):
+        for ang in range(0, 360, 60):
+            a = math.radians(ang)
+            x2, y2 = cx + r * math.cos(a), cy + r * math.sin(a)
+            dr.line([cx - r * math.cos(a), cy - r * math.sin(a), x2, y2], fill=col, width=w)
+            for t in (0.55, 0.8):
+                bx, by = cx + r * t * math.cos(a), cy + r * t * math.sin(a)
+                for da in (30, -30):
+                    aa = a + math.radians(da)
+                    dr.line([bx, by, bx + r * 0.22 * math.cos(aa), by + r * 0.22 * math.sin(aa)], fill=col, width=max(2, w - 2))
+        dr.ellipse([cx - w * .9, cy - w * .9, cx + w * .9, cy + w * .9], fill=(165, 243, 252))
+    for size, maskable, name in [(512, False, "icon-512.png"), (192, False, "icon-192.png"),
+                                 (512, True, "icon-maskable-512.png"), (180, False, "apple-touch-icon.png")]:
+        im = Image.new("RGB", (size, size), (5, 11, 20))
+        dr = ImageDraw.Draw(im)
+        pad = 0 if maskable else int(size * .08)
+        dr.rounded_rectangle([0, 0, size - 1, size - 1], radius=0 if maskable else int(size * .22), fill=(5, 11, 20))
+        for (bx, by, br, col) in [(size * .2, size * .15, size * .5, (14, 116, 144)), (size * .85, size * .9, size * .55, (49, 46, 129))]:
+            bx, by, br = int(bx), int(by), int(br)
+            for i in range(br, 0, -6):
+                alpha = int(70 * (i / br) ** 2)
+                dr.ellipse([bx - i, by - i, bx + i, by + i], fill=tuple(min(255, c + alpha // 5) for c in col))
+        r = size * (0.30 if maskable else 0.34)
+        snowflake(dr, size // 2, size // 2, r, max(3, size // 64))
+        im.save(f"{OUT}/assets/{name}", "PNG")
+    shutil.copy(f"{OUT}/assets/apple-touch-icon.png", f"{OUT}/apple-touch-icon.png")
 
 def write(path, content):
     full = os.path.join(OUT, path)
@@ -608,12 +825,17 @@ def main():
     for p in products: build_product(p)
     build_articles()
     build_statics()
+    build_kalkulator()
+    build_faq()
+    build_merek_index()
+    build_bandingkan()
     build_seo_files()
     copy_assets()
     make_og_image()
+    make_icons()
 
     n_pages = sum(1 for r, _, fs in os.walk(OUT) for f in fs if f.endswith(".html"))
-    print(f"DONE: {n_pages} halaman HTML, {len(landing_pairs)} landing programmatic, sitemap {5 + len(categories) + len(brands) + len(landing_pairs) + len(products) + len(articles)} URL")
+    print(f"DONE: {n_pages} halaman HTML, {len(landing_pairs)} landing programmatic, sitemap {8 + len(categories) + len(brands) + len(landing_pairs) + len(products) + len(articles)} URL")
 
 if __name__ == "__main__":
     main()

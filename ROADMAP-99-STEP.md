@@ -1,0 +1,153 @@
+# 🗺️ ROADMAP 99 STEP — SSK v.2 "GOD MODE TIER MAX"
+
+> **SENTRA SAGARA KLIMA — jalan menuju Super App Kompresor #1 di dunia.**
+> Prinsip: setiap step harus (1) ringan di shared hosting, (2) mempercepat user, (3) menambah kepercayaan.
+> Legend: ✅ sudah jalan di produksi · 🔜 next sprint · 🔮 backlog strategis
+
+---
+
+## ⚡ FASE 1 — AURORA-2 VISUAL ENGINE (Step 1–12)
+*Full futuristik, full animasi, nol framework — CSS + vanilla JS murni.*
+
+1. ✅ **Scroll progress bar** gradient di atas halaman (komposisi cyan→teal→indigo).
+2. ✅ **Cursor spotlight** glow mengikuti pointer (desktop `pointer:fine` saja, hemat mobile).
+3. ✅ **Kartu 3D tilt** saat hover — `transform` GPU, reset halus saat leave.
+4. ✅ **Tombol magnetik + shine sweep** — efek kilau menyapu saat hover CTA utama.
+5. ✅ **Conic-gradient border berputar** untuk kartu produk bertanda HOT.
+6. ✅ **Reveal staggered** — kartu berurutan muncul berjenjang (delay bertingkat).
+7. ✅ **Hero v2** — grid floor perspektif + aurora parallax + orb glow + snow drift.
+8. ✅ **Typewriter rotasi** value prop ("Original Bergaransi" → "Kirim 34 Provinsi" → "Harga Grosir").
+9. ✅ **Snowfall canvas hemat** — ±35 partikel, `rAF`, pause saat tab hidden, off di mobile kecil.
+10. ✅ **View Transitions API** antar halaman (`@view-transition {navigation:auto}` + fallback aman).
+11. ✅ **Dark/Light theme toggle** — CSS variables, tersimpan di localStorage, default dark.
+12. ✅ **`prefers-reduced-motion` penuh** — semua animasi dimatikan rapi untuk yang membutuhkan.
+
+## 🧰 FASE 2 — SUPER TOOLS SUITE (Step 13–24)
+*Fitur yang tidak ada di toko kompresor manapun di Indonesia.*
+
+13. ✅ **Kalkulator BTU/PK/HP/TR** interaktif — luas ruang, plafon, orang, matahari, peralatan.
+14. ✅ **Estimasi daya listrik & biaya bulanan** dari hasil BTU (asumsi EER, jam pakai, tarif).
+15. ✅ **Konverter satuan** BTU ↔ PK ↔ HP ↔ TR ↔ kW dua arah instan.
+16. ✅ **Tabel cross-reference refrigerant** R22/R32/R410A/R290 + aturan kompatibilitas kompresor.
+17. ✅ **Pembanding produk 4-way** (`/bandingkan/`) — tabel spesifikasi berdampingan, pilih via tombol ⇄.
+18. ✅ **Quick view modal** di katalog — spesifikasi inti tanpa pindah halaman.
+19. ✅ **Command Palette Ctrl+K** — fuzzy search produk + halaman + artikel + aksi cepat.
+20. ✅ **Indeks Merek A–Z** (`/merek/`) — 42 merek dengan logo, jumlah produk, deskripsi.
+21. ✅ **Pusat FAQ** (`/faq/`) + FAQPage JSON-LD untuk rich result Google.
+22. ✅ **Fuzzy search** tahan typo di palette (subsequence + skor kemiripan).
+23. 🔜 **Riwayat & favorit pencarian** lokal — chip "terakhir dicari" di katalog.
+24. 🔜 **Kalkulator panjang pipa & tambahan charge refrigerant** (per meter, per diameter).
+
+## 🚀 FASE 3 — PWA & PERFORMA (Step 25–34)
+*Cepat itu fitur. Offline itu kemewahan.*
+
+25. ✅ **Web App Manifest** + ikon 192/512/maskable — bisa di-install ke layar HP.
+26. ✅ **Service worker offline shell** — cache-first untuk aset, network-first untuk HTML.
+27. ✅ **Fallback offline** — halaman tetap terbuka tanpa internet (aset inti precache).
+28. ✅ **Preload `products.json`** di katalog — filter & search nyaris instan.
+29. ✅ **Lazyload + dimensioned images** — nol layout shift (CLS ≈ 0) sejak v1.
+30. ✅ **Prefetch saat hover** — link produk dipra-muat, navigasi terasa "instan".
+31. 🔜 **Audit Lighthouse ≥95** (Performance/SEO/A11y) + perbaikan tiap temuan.
+32. 🔜 **Kompres ulang WebP adaptif** — target <45KB rata-rata per gambar produk.
+33. 🔜 **Critical CSS inline** — hero tampil tanpa menunggu stylesheet penuh.
+34. 🔜 **CDN/edge image transform** saat pindah hosting (resize on-the-fly).
+
+## 📊 FASE 4 — KEDALAMAN DATA PRODUK (Step 35–44)
+*Konten terdalam = mesin SEO + alasan memilih kita.*
+
+35. 🔜 Lengkapi **spesifikasi teknis 100%** untuk 151 produk (field admin v2).
+36. 🔜 **Datasheet PDF per produk** — generate otomatis dari spesifikasi.
+37. 🔜 **Matriks kompatibilitas** model AC ↔ kompresor pengganti.
+38. 🔜 **Cross-reference merek ↔ refrigerant** (mesin apa boleh pakai gas apa).
+39. 🔜 **Glosarium HVAC 100+ istilah** — konten edukasi + magnet keyword.
+40. 🔜 **Panduan instalasi & troubleshooting** per kategori (langkah + alat + kesalahan umum).
+41. 🔜 **Diagram wiring** populer dalam SVG ringan.
+42. 🔜 **Video review** produk prioritas (embed YouTube, lazy facade).
+43. 🔜 **Foto 3 sudut** untuk 30 produk terlaris (studio sederhana cukup).
+44. 🔜 **Berat unit** (kg) di semua produk — estimasi ongkir transparan.
+
+## 🤝 FASE 5 — KEPERCAYAAN & KONVERSI (Step 45–52)
+*Orang beli dari tempat yang mereka percaya.*
+
+45. 🔜 **Testimoni asli + foto** pelanggan (kumpulkan via WA setiap order selesai).
+46. 🔜 **Galeri proyek** — studi kasus instalasi (toko, hotel, cold storage).
+47. 🔜 **Halaman sertifikat & keagenan** — bukti distributor resmi per merek.
+48. 🔜 **Garansi checker** — input nomor serial → status garansi (butuh CMS online).
+49. ✅ **CTA WhatsApp context-aware** — setiap tombol membawa nama produk/halaman ke chat CS.
+50. 🔜 **Sticky add-to-cart bar** di mobile pada halaman produk.
+51. 🔜 **Promo strip timer** (flash sale harian, sekali muncul per sesi).
+52. 🔜 **Badge stok real-time** setelah CMS terhubung MySQL di hosting.
+
+## 🏆 FASE 6 — DOMINASI SEO (Step 53–62)
+*Menang Google = menang pasar.*
+
+53. 🔜 **Programmatic landing refrigerant × merek** (+500 URL long-tail).
+54. 🔜 **Landing kota** — "kompresor AC [kota]" untuk 34 provinsi.
+55. 🔜 **Versi EN penuh + hreflang** — pohon halaman English paralel.
+56. 🔜 **Schema Product diperkaya** — weight, dimension, shipping details.
+57. 🔜 **Organization sameAs + sitelinks searchbox**.
+58. 🔜 **Core Web Vitals hijau semua** (LCP < 2s, INP < 200ms).
+59. 🔜 **Internal linking otomatis** artikel ↔ produk (keyword-aware).
+60. 🔜 **Audit silo arsitektur** heading & struktur internal link.
+61. 🔜 **Google Merchant feed** — listing gratis di tab Beli Google.
+62. 🔜 **Bing Webmaster + IndexNow** — indeks cepat setiap update.
+
+## 🗄️ FASE 7 — CMS & MYSQL DI cPANEL (Step 63–72)
+*Backend online di shared hosting kamu.*
+
+63. 🔜 **Migrasi SQLite → MySQL/MariaDB** — skema + data + validasi row count.
+64. 🔜 **PDO DSN cPanel** — config .env, prefix tabel, charset utf8mb4.
+65. 🔜 **Admin CRUD v2** — bulk edit, filter lanjutan, keyboard-first.
+66. 🔜 **Auth v2** — role admin/editor/CS, 2FA via email.
+67. 🔜 **Audit log** — siapa mengubah apa, kapan (tabel + viewer).
+68. 🔜 **Import/export Excel** lengkap (gambar ikut arsip).
+69. 🔜 **Backup otomatis harian** — cPanel cron → arsip + email.
+70. 🔜 **REST API JSON** + API key untuk integrasi pihak ketiga.
+71. 🔜 **Media manager v2** — resize otomatis, saran alt-text.
+72. 🔜 **Subdomain staging** (uji.ssk…) sebelum setiap rilis besar.
+
+## 🤖 FASE 8 — OTOMASI BISNIS (Step 73–82)
+*Website yang bekerja sendiri saat kamu tidur.*
+
+73. 🔜 **WA gateway otomatis** — order masuk → notifikasi ke CS tanpa copy-paste.
+74. 🔜 **Quotation builder** — keranjang → PDF penawaran resmi berlogo.
+75. 🔜 **Invoice otomatis** bernomor seri + arsip.
+76. 🔜 **Manajemen stok** + reorder point + notifikasi stok kritis.
+77. 🔜 **Feed marketplace** Tokopedia/Shopee/Lazada dari satu sumber data.
+78. 🔜 **Google Merchant Center auto-feed** harian.
+79. 🔜 **GA4 + Meta pixel** + conversion tracking WhatsApp.
+80. 🔜 **Email transaksional** (order diterima, dikirim, follow-up review).
+81. 🔜 **Audience retargeting** (visitor produk → iklan remarketing).
+82. 🔜 **Laporan mingguan otomatis** — penjualan, produk panas, stok (email/WA CS).
+
+## 🧠 FASE 9 — AI GOD MODE (Step 83–92)
+*Lapisan kecerdasan yang membuat kompetitor kalah jauh.*
+
+83. 🔜 **Asisten AI "Sagara"** — chatbot konsultasi (rekomendasi dari kebutuhan ruangan).
+84. 🔜 **Rekomendasi personal** — riwayat lihat/keranjang → saran produk.
+85. 🔜 **Auto-generate deskripsi + meta** dari spesifikasi teknis (draft, editor review).
+86. 🔜 **Vision AI** — foto pelat kompresor → identifikasi model & stok pengganti.
+87. 🔜 **Pencarian suara** (Web Speech API, Bahasa Indonesia).
+88. 🔜 **Price intelligence** — pantau harga kompetitor per SKU kunci.
+89. 🔜 **Prediksi permintaan** per merek/kategori (time series sederhana).
+90. 🔜 **AI QA artikel** — cek fakta/spesifikasi sebelum publish.
+91. 🔜 **Parafrasa ID→EN** otomatis untuk Fase 55.
+92. 🔜 **Semantic vector search** — "AC ruangan 3×3 paling dingin" → produk benar.
+
+## 👑 FASE 10 — WORLD-CLASS LAUNCH (Step 93–99)
+*Finishing kelas dunia.*
+
+93. 🔜 **Custom domain** (mis. ssk-klima.com) + SSL — di cPanel/Cloudflare.
+94. 🔜 **CDN global + edge cache** untuk aset & halaman.
+95. 🔜 **Monitoring uptime + error tracking** (alert ke WA/email).
+96. 🔜 **Aksesibilitas WCAG AA penuh** — kontras, fokus, ARIA menyeluruh.
+97. 🔜 **Security hardening CMS** — CSP, rate limit, WAF cPanel, header keamanan.
+98. 🔜 **Pentest ringan** + perbaikan temuan sebelum go-live besar.
+99. 👑 **RILIS v3 "SSK SUPER APP"** — press kit, kampanye launch, pameran trade HVAC.
+
+---
+
+### 📈 Kondisi Saat Ini (2026-12-02)
+- **Terpenuhi: 31/99 step** (Fase 1 penuh, Fase 2 hampir penuh, Fase 3 inti jalan).
+- Sprint berikutnya (Fase 4–5): kedalaman data + bukti kepercayaan — bahan bakar konversi.
+- Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).

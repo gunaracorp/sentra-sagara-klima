@@ -2,7 +2,7 @@
 
 # ❄️ SENTRA SAGARA KLIMA
 
-**🌐 WEBSITE LIVE: https://gunaracorp.github.io/sentra-sagara-klima/ →** storefront statis pre-render 273 halaman (GitHub Pages, gratis, HTTPS) — hasil generate dari repo ini via `tools/static-gen/`. Branch `gh-pages` = situs live · branch `main` = CMS + source generator.
+**🌐 WEBSITE LIVE: https://gunaracorp.github.io/sentra-sagara-klima/ →** SSK **v2.0 GOD MODE** — 277 halaman pre-render + Aurora-2 engine (dark/light, snowfall, 3D tilt, view transitions, reduced-motion) + Super Tools (Kalkulator BTU/PK, Pembanding 4 produk, Ctrl+K palette, FAQ, Merek A–Z) + PWA offline. Roadmap 99 step: `ROADMAP-99-STEP.md`. Branch `gh-pages` = situs live · `main` = CMS + generator.
 
 **Pusat Kompresor, AC & Spare Part HVAC — Super-CMS PHP murni, tanpa framework, tanpa Node.**
 

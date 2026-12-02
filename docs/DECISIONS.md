@@ -17,3 +17,12 @@ Format: [tanggal] [area] [keputusan] — alasan (alternatif yang dibuang)
 - [2026-11-18] [SECURITY] CSRF token di semua form POST, escape-first markdown, upload divalidasi finfo + whitelist ekstensi, .htaccess blok *.sqlite/*.log/*.json dari web — defense in depth minimal standar industri.
 - [2026-11-18] [PLACEHOLDER] Nomor WA/telepon/alamat/sosmed kosong di Pengaturan — data ini hanya user yang punya; semua tombol WA otomatis hidup begitu diisi (satu-satunya input yang diminta, bukan blocker).
 - [2026-11-18] [GIT] Repo lama tidak disentuh (read-only); repo baru diisi fresh + aset hasil panen — prinsip #1 data guardian.
+
+## 2026-12-02 — Database pilihan: MySQL/MariaDB
+cPanel shared hosting = dukungan MySQL native (phpMyAdmin, backup, wizard). Postgres di cPanel
+sering semi-dukung & tidak ada fitur yang kita perlukan. PDO sudah dipakai → migrasi skema
+(SQLite→MySQL) rendah risiko. Roadmap Step 63–64.
+
+## 2026-12-02 — GitHub Pages sebagai hosting storefront
+PHP tidak jalan di Pages → storefront jadi 273 halaman pre-render (gh-pages), CMS PHP tetap di main
+untuk fase hosting cPanel. Keranjang→WhatsApp menggantikan checkout PHP saat ini.
