@@ -417,4 +417,38 @@
     }
     cin.addEventListener('input', conv); cu.addEventListener('change', conv); conv();
   }
+
+  /* ---------- SPRINT 2: GLOSARIUM FILTER ---------- */
+  if (PAGE === 'glosarium') {
+    var gIn = d.getElementById('glosSearch'), gCat = d.getElementById('glosCat'), gCnt = d.getElementById('glosCount');
+    var gItems = Array.prototype.slice.call(d.querySelectorAll('.glos-item'));
+    function gFilter() {
+      var q = (gIn.value || '').trim().toLowerCase(), c = gCat.value, n = 0;
+      gItems.forEach(function (it) {
+        var ok = (!c || it.dataset.cat === c) && (!q || it.dataset.term.indexOf(q) !== -1);
+        it.style.display = ok ? '' : 'none';
+        if (ok) n++;
+      });
+      gCnt.textContent = n + ' dari ' + gItems.length + ' istilah' + (q ? ' — untuk “' + gIn.value + '”' : '');
+    }
+    gIn.addEventListener('input', gFilter); gCat.addEventListener('change', gFilter);
+  }
+
+  /* ---------- SPRINT 2: STICKY BUY BAR (mobile) ---------- */
+  var sticky = d.getElementById('stickyBuy'), pCta = d.getElementById('prodCta');
+  if (sticky && pCta && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      var e0 = en[0];
+      sticky.hidden = false;
+      sticky.classList.toggle('show', !e0.isIntersecting && e0.boundingClientRect.top < 0);
+    }, { threshold: 0 }).observe(pCta);
+  }
+
+  /* ---------- SPRINT 2: TOOLKIT CARD → buka palette ---------- */
+  var tk = d.getElementById('toolCmdk');
+  if (tk) tk.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var pb2 = d.getElementById('paletteBtn');
+    if (pb2) pb2.click();
+  });
 })();

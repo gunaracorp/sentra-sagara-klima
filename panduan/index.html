@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan Teknis HVAC — Instalasi &amp; Troubleshooting | SENTRA SAGARA KLIMA</title>
+<meta name="description" content="8 panduan teknis HVAC: kompresor, AC split, refrigerant, spare part, chiller/VRF, mesin pendingin, coil, dan oli + diagram kelistrikan.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://gunaracorp.github.io/sentra-sagara-klima/panduan">
+<meta name="theme-color" content="#050b14">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SENTRA SAGARA KLIMA">
+<meta property="og:title" content="Panduan Teknis HVAC — Instalasi &amp; Troubleshooting | SENTRA SAGARA KLIMA">
+<meta property="og:description" content="8 panduan teknis HVAC: kompresor, AC split, refrigerant, spare part, chiller/VRF, mesin pendingin, coil, dan oli + diagram kelistrikan.">
+<meta property="og:url" content="https://gunaracorp.github.io/sentra-sagara-klima/panduan">
+<meta property="og:image" content="/sentra-sagara-klima/assets/og.jpg">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Panduan Teknis HVAC — Instalasi &amp; Troubleshooting | SENTRA SAGARA KLIMA">
+<meta name="twitter:description" content="8 panduan teknis HVAC: kompresor, AC split, refrigerant, spare part, chiller/VRF, mesin pendingin, coil, dan oli + diagram kelistrikan.">
+<meta name="twitter:image" content="/sentra-sagara-klima/assets/og.jpg">
+<link rel="icon" type="image/svg+xml" href="/sentra-sagara-klima/assets/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="RSS SENTRA SAGARA KLIMA" href="https://gunaracorp.github.io/sentra-sagara-klima/feed.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Beranda","item":"https://gunaracorp.github.io/sentra-sagara-klima/"},{"@type":"ListItem","position":2,"name":"Panduan Teknis","item":"https://gunaracorp.github.io/sentra-sagara-klima/panduan"}]}</script>
+<link rel="manifest" href="/sentra-sagara-klima/manifest.json">
+<link rel="stylesheet" href="/sentra-sagara-klima/assets/css/style.css">
+<link rel="stylesheet" href="/sentra-sagara-klima/assets/css/v2.css">
+</head>
+<body data-page="panduan">
+<div id="progressBar" class="progress-bar" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+<div class="cursor-glow" aria-hidden="true"></div>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="topbar" role="note">🚚 Pengiriman Seluruh Indonesia &nbsp;•&nbsp; ✅ Garansi Resmi &nbsp;•&nbsp; 💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim</div>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="/sentra-sagara-klima/" aria-label="Beranda SENTRA SAGARA KLIMA">
+      <img src="/sentra-sagara-klima/assets/logo.svg" alt="Logo SENTRA SAGARA KLIMA" width="42" height="42">
+      <span class="logo-txt">SENTRA<em>SAGARA</em>KLIMA</span>
+    </a>
+    <form class="search" action="/sentra-sagara-klima/katalog/" role="search" autocomplete="off" data-search>
+      <svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg>
+      <input type="search" name="q" placeholder="Cari kompresor, spare part, refrigerant…" value="" aria-label="Cari produk" data-search-input>
+      <button type="submit" aria-label="Cari">Cari</button>
+      <div class="sugg" id="sugg" hidden></div>
+    </form>
+    <div class="hdr-act">
+      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+        <svg class="ic ic-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic ic-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/></g></svg>
+      </button>
+      <button class="icon-btn" id="paletteBtn" aria-label="Pencarian cepat (Ctrl+K)" title="Pencarian cepat — Ctrl+K"><b style="font-size:15px">⌘</b></button>
+      <a class="icon-btn" href="/sentra-sagara-klima/keranjang/" aria-label="Keranjang belanja">
+        <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6h15l-1.5 9h-12z M6 6 5 3H2m4 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm12 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+        <span class="badge" data-cart-badge></span>
+      </a>
+      <button class="icon-btn nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
+        <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav wrap" id="nav" aria-label="Navigasi utama">
+    <a href="/sentra-sagara-klima/katalog/">Katalog</a><a href="/sentra-sagara-klima/kalkulator/">Kalkulator</a><a href="/sentra-sagara-klima/kategori/ac-split/">AC Split</a><a href="/sentra-sagara-klima/kategori/kompresor/">Kompresor</a><a href="/sentra-sagara-klima/kategori/refrigerant/">Refrigerant</a><a href="/sentra-sagara-klima/kategori/spare-part-ac/">Spare Part AC</a><a href="/sentra-sagara-klima/kategori/chiller-vrv-vrf/">Chiller &amp; VRV/VRF</a><a href="/sentra-sagara-klima/kategori/mesin-pendingin/">Mesin Pendingin</a>
+    <a href="/sentra-sagara-klima/artikel/">Insights</a>
+    <a href="/sentra-sagara-klima/merek/">Merek</a>
+    <a href="/sentra-sagara-klima/tentang/">Tentang</a>
+    <a href="/sentra-sagara-klima/kontak/" class="nav-cta">Konsultasi Gratis</a>
+    <span class="lang"><a href="?lang=id" aria-current="true">ID</a><i>/</i><a href="?lang=en">EN</a></span>
+  </nav>
+</header>
+<main id="main">
+<section class="page-head"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/sentra-sagara-klima/">Beranda</a><span>›</span><b>Toolkit</b><b>Panduan</b></nav><h1>Panduan Teknis — Instalasi &amp; Troubleshooting per Kategori</h1><p class="page-sub">8 panduan praktis dari tim teknis: alat, langkah kerja, tabel gejala→penyebab→tindakan, dan tips lapangan.</p></div></section>
+<section class="sec"><div class="wrap wrap-narrow">
+  <div class="guide-list"><details class="guide-card reveal">
+<summary>🛠️ Panduan Kompresor</summary>
+<div class="guide-body">
+  <p class="guide-intro">Kompresor adalah jantung sistem pendinginan — sebagian besar kegagalan AC berhenti dingin berujung di komponen ini. Panduan ini membantu teknisi &amp; pemilik usaha memilih, memasang, dan menjaga kompresor pengganti agar umurnya panjang.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Manifold gauge + selang</span><span class="compat-chip">Vacuum pump + micron gauge</span><span class="compat-chip">Multimeter (ukur arus &amp; tahanan winding)</span><span class="compat-chip">Torque wrench untuk flare nut</span><span class="compat-chip">Nitrogen + regulator</span><span class="compat-chip">Recovery machine</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Pastikan akar kerusakan dulu: ukur arus, tahanan winding (C-R, C-S, R-S), dan kondisi kapasitor sebelum menyimpulkan kompresor mati — banyak &#039;kompresor rusak&#039; ternyata masalah listrik atau airflow.</li><li>Recovery refrigerant lama dengan recovery machine — jangan dibuang ke atmosfer; catat beratnya sebagai acuan charge baru.</li><li>Cocokkan kompresor pengganti: refrigerant, tegangan/frekuensi, kapasitas (BTU/TR), dan tipe minyak. Unit berbeda refrigerant tidak bisa saling dipakai tanpa konversi.</li><li>Bersihkan sistem: ganti filter drier, flushing bila burnout/kontaminasi, pastikan semua sambungan baru.</li><li>Brazing dengan nitrogen mengalir untuk mencegah karat internal; pasang kompresor dengan baut/torsi sesuai spesifikasi.</li><li>Pressure test dgn nitrogen, lalu vacuum hingga di bawah 500 micron dan tahan 15 menit.</li><li>Isi refrigerant sesuai nameplate dengan timbangan, kemudian haluskan dengan superheat/subcooling.</li><li>Catat arus (ampere) awal normal sebagai pembanding pemeliharaan berikutnya.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Kompresor tidak start, tidak ada bunyi</td><td>Tidak ada tegangan ke terminal (MCB, kabel, kontaktor)</td><td>Trace listrik dulu: cek MCB, kontaktor, dan kabel sebelum ganti kompresor.</td></tr><tr><td>Start lalu langsung trip</td><td>Kapasitor lemah, overload rusak, atau tekanan sistem tinggi</td><td>Ukur kapasitor (±10% toleransi), periksa kondensor kotor &amp; overcharge.</td></tr><tr><td>Winding terbakar (open/short)</td><td>Overheat berkepanjangan, tegangan tidak stabil</td><td>Ganti unit + bersihkan sistem total (flushing + drier baru); perbaiki penyebab overheat.</td></tr><tr><td>Aku normal tapi dingin kurang</td><td>Undercharge atau airflow indoor rendah</td><td>Cek superheat &amp; filter/blower — jangan tambah refrigerant sebelum bocor ditemukan.</td></tr><tr><td>Berisik/menumbuk (slugging)</td><td>Refrigerant cair masuk kompresor</td><td>Cek superheat (harus positif), TXV, dan overcharge.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Sebelum beli kompresor pengganti, foto nameplate (model, refrigerant, tegangan) dan kirim ke CS — salah pilih tipe adalah pemborosan paling mahal di bisnis ini.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/kompresor/">Lihat produk Kompresor →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Kompresor%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan AC Split</summary>
+<div class="guide-body">
+  <p class="guide-intro">AC split ½–2 PK adalah unit yang paling banyak terpasang di Indonesia. Sebagian besar keluhannya bukan kerusakan berat, melainkan perawatan yang tertunda. Panduan ini mencakup instalasi benar + perawatan rutin + diagnosis cepat.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Obeng set &amp; key set</span><span class="compat-chip">Vacuum pump + manifold</span><span class="compat-chip">Flaring tool + cutter</span><span class="compat-chip">Pompa drainase flush / air</span><span class="compat-chip">PSU tester / multimeter</span><span class="compat-chip">Coil cleaner</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Pilih lokasi indoor: hindari sumber panas &amp; pintu; pastikan ada kemiringan pipa drainase turun tanpa bentuk &#039;U&#039; air tersangkut.</li><li>Outdoor harus berventilasi bebas — minimal jarak sesuai manual, tidak terkurung box panas; outdoor panas = listrik membengkak &amp; kompresor pendek umur.</li><li>Flare pipa dengan alat bagus: potong bersih, flare simetris; oles minyak tipis di flare nut sebelum torque.</li><li>Vacuum kering minimal 30 menit (ukur micron bila ada alat) — vacuum adalah langkah paling sering dilewati dan paling mahal akibatnya.</li><li>Isi tambahan refrigerant bila pipa lebih panjang dari bawaan, sesuai gram per meter di manual.</li><li>Uji: bedakan suhu intake &amp; outlet (normal beda 8–12°C saat beban penuh), cek arus, pastikan drainase mengalir.</li><li>Rutin 3–6 bulan: cuci filter, bersihkan coil indoor &amp; outdoor, cek pipa drainase — ini menurunkan konsumsi listrik sampai puluhan persen.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Tidak dingin tapi menyala</td><td>Filter/coil kotor, undercharge, atau kompresor lemah</td><td>Cuci dulu; jika tetap, ukur tekanan &amp; arus.</td></tr><tr><td>Air menetes dari indoor</td><td>Drainase sumbat/kemiringan salah</td><td>Flush drainase; pastikan pipa melandai turun.</td></tr><tr><td>Berembun di pipa/indoor</td><td>Isolasi pipa rusak atau refrigerant kurang</td><td>Ganti isolasi; cek tekanan bila sejuknya tidak merata.</td></tr><tr><td>Bau apek saat menyala</td><td>Coil indoor kotor &amp; drainase mati</td><td>Cuci coil + evaporator cleaner; pastikan air tidak tertahan.</td></tr><tr><td>MCB sering turun</td><td>Kabel/MCB undersized atau kompresor start berat</td><td>Cek kelistrikan &amp; kapasitor sebelum mengganti unit.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Layanan cuci berkala murah, ganti kompresor mahal — jadwalkan perawatan tiap 3–6 bulan untuk unit kerja berat (ruangan penuh debu/rokok lebih sering lagi).</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/ac-split/">Lihat produk AC Split →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20AC%20Split%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan Refrigerant</summary>
+<div class="guide-body">
+  <p class="guide-intro">Refrigerant yang benar = sistem efisien &amp; legal. Refrigerant salah (atau dicampur) mengurangi kapasitas, merusak minyak, dan bisa melanggar regulasi fase-out. Panduan ini ringkasan kerja yang benar.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Tabung refrigerant + timbangan digital</span><span class="compat-chip">Recovery machine + tabung recovery</span><span class="compat-chip">Manifold + micron gauge</span><span class="compat-chip">Leak detector elektronik</span><span class="compat-chip">Nitrogen + tracer gas</span><span class="compat-chip">Label/tandu pengisian</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Selalu gunakan refrigerant sesuai nameplate unit — dilarang mengisi R410A ke sistem R22 atau sebaliknya tanpa konversi lengkap.</li><li>Sebelum membuka sistem: recovery refrigerant sisa ke tabung recovery (bukan venting).</li><li>Temukan bocor dulu (leak detector / nitrogen + tracer) — mengisi ulang sistem bocor adalah uang terbuang dan pelanggaran.</li><li>Pressure test dgn nitrogen setelah perbaikan, lalu vacuum &lt;500 micron.</li><li>Isi refrigerant dgn timbangan sesuai nameplate (bukan &#039;kira-kira dingin&#039;) — untuk charge kecil, tambah per 50 gram.</li><li>Validasi dengan superheat (suction) &amp; subcooling (liquid) sesuai spesifikasi sistem.</li><li>Beri label: jenis refrigerant, berat isi, tanggal — pekerjaan berikutnya akan sangat terbantu.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Charge turun berulang</td><td>Bocor di flare, schrader, atau evaporator korosi</td><td>Cari &amp; perbaiki bocor — bukan sekadar isi ulang.</td></tr><tr><td>Tekanan discharge tinggi</td><td>Non-condensable (udara) atau overcharge</td><td>Recovery + vacuum ulang; keluarkan kelebihan charge.</td></tr><tr><td>Kapasitas rendah dgn tekanan normal</td><td>Refrigerant terkontaminasi/campur</td><td>Recovery total, isi ulang refrigerant baru murni.</td></tr><tr><td>R22 makin mahal/langka</td><td>Fase-out HCFC per Protokol Montreal</td><td>Pertimbangkan konversi unit ke R32/R410A (dgn komponen &amp; minyak yang sesuai) atau penggantian unit.</td></tr><tr><td>Minyak hitam/berbau</td><td>Burnout atau kontaminasi</td><td>Uji asam; bersihkan total + drier baru sebelum restart.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Harga refrigerant naik tiap tahun karena fase-down — sistem bebas bocor bukan cuma ramah lingkungan, tapi juga investasi biaya servis berikutnya.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/refrigerant/">Lihat produk Refrigerant →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Refrigerant%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan Spare Part AC</summary>
+<div class="guide-body">
+  <p class="guide-intro">Mengganti spare part dengan yang benar (bukan sekadar &#039;muhun&#039;) menentukan umur unit. Panduan ini cara memastikan part yang kamu beli benar-benar cocok dan cara pasang dengan aman.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Multimeter</span><span class="compat-chip">Capacitance meter</span><span class="compat-chip">Foto/teseri nameplate unit</span><span class="compat-chip">Obeng set &amp; tang</span><span class="compat-chip">Torque sesuai part</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Catat data unit sebelum order: merek &amp; model lengkap (angka di label), tahun, refrigerant — bukan cuma &#039;AC 1 PK&#039;.</li><li>Untuk PCB/kontrol: cocokkan nomor part (biasanya di papan atau manual), bukan bentuk fisiknya saja.</li><li>Untuk kapasitor: cocokkan μF dan tegangan (boleh lebih tinggi tegangannya, μF harus sama).</li><li>Untuk fan motor: cocokkan tegangan, RPM, arah putaran, diameter shaft, dan jumlah kabel.</li><li>Untuk sensor (thermistor): cocokkan nilai resistansi (mis. 10k/15k) dgn part lama.</li><li>Foto kondisi awal sebelum bongkar — menyelamatkan jam pekerjaan saat pasang ulang kabel.</li><li>Uji fungsi sebelum menutup casing; catat arus normal setelah perbaikan.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Part baru segera rusak lagi</td><td>Akar kerusakan tidak diperbaiki (listrik, kotor, airflow)</td><td>Diagnosis penyebab utama dulu — part ikut rusak kalau penyebabnya masih ada.</td></tr><tr><td>Kapasitor baru tidak mengatasi trip</td><td>Overload lemah, tegangan rendah, atau kompresor lemah</td><td>Ukur arus start &amp; tahanan winding.</td></tr><tr><td>PCB baru tidak responsif</td><td>Salah nomor part atau firmware berbeda</td><td>Cocokkan nomor part persis; foto PCB lama saat order.</td></tr><tr><td>Sensor salah baca</td><td>Nilai thermistor beda</td><td>Cek nilai kΩ part lama dgn multimeter sebelum ganti.</td></tr><tr><td>Part tidak tersedia</td><td>Unit lama/jarang</td><td>Sampaikan model lengkap ke CS — banyak part cross-reference antar merek.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Simpan satu folder foto label + part lama untuk setiap unit yang kamu servis — menyingkat order berikutnya sampai 80% waktu konsultasi.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/spare-part-ac/">Lihat produk Spare Part AC →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Spare%20Part%20AC%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan Chiller &amp; VRV/VRF</summary>
+<div class="guide-body">
+  <p class="guide-intro">Sistem besar = risiko besar kalau salah perawatan. Panduan ini praktik umum yang berlaku untuk chiller dan VRV/VRF komersial — selalu rujuk manual OEM untuk parameter spesifik.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Manifold &amp; alat ukur tekanan digital</span><span class="compat-chip">Clamp meter + data logger</span><span class="compat-chip">Thermal camera (bila ada)</span><span class="compat-chip">Chemical coil cleaner</span><span class="compat-chip">Anemometer airflow</span><span class="compat-chip">Logsheet perawatan</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Bangun logsheet: catat tekanan, suhu supply/return, arus, dan waktu operasi setiap kunjungan — tren lebih penting daripada satu angka.</li><li>Perawatan wajib bulanan: bersihkan filter AHU/FCU (airflow kotor = efisiensi turun di seluruh sistem).</li><li>Quarterly: cuci coil kondensor/evaporator, cek refrigerant charge, verifikasi aliran air (untuk water-cooled: kualitas air &amp; cooling tower).</li><li>VRF: cek alamat indoor (addressing) &amp; komunikasi bila ada indoor tidak responsif; cek jumlah indoor vs kapasitas outdoor.</li><li>Pantau oil return pada pipa panjang — unit terjauh paling rentan kekurangan minyak.</li><li>Uji fungsi pengaman: HP/LP switch, flow switch, sensor — pengaman mati = kompresor tanpa bantalan.</li><li>Evaluasi musiman: perbandingan energi kWh per TR sebelum/sesudah perawatan untuk membuktikan nilai servis ke klien.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Indoor tertentu tidak dingin</td><td>EEV macet, kurang charge di cabang, atau sensor error</td><td>Cek suhu pipa cabang &amp; error log controller.</td></tr><tr><td>Trip berkala di jam panas</td><td>Kondensor kotor atau paparan panas outdoor</td><td>Bersihkan condenser; perbaiki ventilasi lokasi unit.</td></tr><tr><td>Air chiller tidak cukup dingin</td><td>Kurang charge, tube fouling, atau beban melebihi kapasitas</td><td>Bandingkan beban vs kapasitas; cek &amp; bersihkan tube.</td></tr><tr><td>Komunikasi VRF putus-putus</td><td>Kabel bus tidak terstandar / interferensi</td><td>Periksa topologi kabel &amp; grounding, jangan dipoles dengan trial-error.</td></tr><tr><td>Listrik membengkak</td><td>Efisiensi turun dgn perawatan telat</td><td>Audit logsheet: tren arus naik = jadwal cuci tertunda.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Sistem komersial yang punya logsheet rapi mudah diklaim garansi dan mudah di-jadwal-kan perawatan — buat logsheet untuk setiap proyek sejak hari pertama.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/chiller-vrv-vrf/">Lihat produk Chiller &amp; VRV/VRF →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Chiller%20%26%20VRV/VRF%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan Mesin Pendingin (Showcase, Freezer, Cold Storage)</summary>
+<div class="guide-body">
+  <p class="guide-intro">Dari showcase warung sampai cold storage, prinsipnya sama: kompresor kecil bekerja 24 jam. Kegagalan kecil yang diabaikan = stok rusak. Panduan ini fokus keandalan dan pencegahan.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Thermometer digital/logger</span><span class="compat-chip">Manifold gauge</span><span class="compat-chip">Multimeter &amp; clamp meter</span><span class="compat-chip">Vacuum pump</span><span class="compat-chip">Coil brush/cleaner</span><span class="compat-chip">Spare relay, termostat, kapasitor</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Cek suhu harian &amp; catat — perubahan tren lebih cepat terdeteksi dari catatan daripada dari stok yang sudah rusak.</li><li>Bersihkan condenser showcase/freezer tiap 2–4 minggu (paling sering diabaikan; debu dapur/tepung sangat cepat menutup coil).</li><li>Pastikan defrost berjalan sesuai jadwal; es berlebih = isolasi panas hilang &amp; kompresor kerja berat.</li><li>Cek karet pintu/gasket — celah kecil = kompresor 30% lebih lama bekerja.</li><li>Pipa drainase bebas sumbat &amp; tidak beku.</li><li>Uji arus kompresor tiap 3 bulan; arus naik perlahan = condenser kotor atau charge salah.</li><li>Simpan spare kritikal di lokasi: termostat, relay, kapasitor — downtime showcase dihitung per jam stok yang hilang.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Suhu naik perlahan</td><td>Condenser kotor, gasket bocor, atau undercharge</td><td>Cuci coil &amp; cek gasket dulu — dua penyebab tersering.</td></tr><tr><td>Beku berlebih di evaporator</td><td>Defrost gagal / pintu sering dibuka</td><td>Periksa timer/heater defrost &amp; disiplin pintu.</td></tr><tr><td>Nyala-mati cepat</td><td>Termostat macet atau overcharge</td><td>Uji termostat &amp; tekanan.</td></tr><tr><td>Kompresor panas sekali</td><td>Ventilasi kurang atau condenser kotor</td><td>Beri ruang napas unit &amp; cuci coil.</td></tr><tr><td>Air di lantai</td><td>Drainase sumbat/beku</td><td>Bersihkan &amp; beri panas trace bila perlu.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Untuk bisnis pangan, biaya kegagalan kompresor bukan unitnya — tapi seluruh isi simpanan. Spare kritikal wajib di lokasi.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/mesin-pendingin/">Lihat produk Mesin Pendingin (Showcase, Freezer, Cold Storage) →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Mesin%20Pendingin%20%28Showcase%2C%20Freezer%2C%20Cold%20Storage%29%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan Evaporator &amp; Kondensor</summary>
+<div class="guide-body">
+  <p class="guide-intro">Dua heat exchanger ini penentu efisiensi: kotor beberapa milimeter saja sudah bisa menurunkan kapasitas puluhan persen. Panduan ini cara merawat &amp; kapan ganti.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Coil cleaner (chem)</span><span class="compat-chip">Water jet/soft brush</span><span class="compat-chip">Fin comb</span><span class="compat-chip">Anemometer (opsional)</span><span class="compat-chip">Thermal gun</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Jadwal cuci: kondensor outdoor 3–6 bulan, evaporator indoor 3–6 bulan, industri lebih sering.</li><li>Cuci arah aliran: dari sisi kotor ke sisi bersih, jangan dorong debu masuk lebih dalam.</li><li>Gunakan coil cleaner yang sesuai (alkaline untuk kondensor, acid untuk evaporator dgn jamur) lalu bilas bersih.</li><li>Luruskan sirip bengkok dgn fin comb — sirip rapat = airflow kembali normal.</li><li>Periksa kipas: balingan bercak = bearing mulai; motor panas &amp; arus tinggi = ganti sebelum mati.</li><li>Untuk water-cooled: cek kualitas air &amp; jadwal chemical cleaning tube.</li><li>Setelah cuci, bandingkan suhu &amp; arus dengan catatan sebelumnya — bukti efisiensi pulih.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Tetap panas setelah dicuci</td><td>Sump/fin dalam masih tersumbat atau kipas lemah</td><td>Cek arah aliran &amp; kondisi motor fan.</td></tr><tr><td>Sirip terus bengkok</td><td>Handling/tekanan jet terlalu kuat</td><td>Gunakan fin comb &amp; tekanan air sedang.</td></tr><tr><td>Bocor di coil</td><td>Korosi atau goyang/vibrasi</td><td>Ganti coil/unit — patch solder sementara hanya tahan sebentar.</td></tr><tr><td>Kapasitas turun walau bersih</td><td>Airflow ducting terhalang atau charge salah</td><td>Cek ducting, filter, dan tekanan sistem.</td></tr><tr><td>Embun menetes di sisi salah</td><td>Isolasi rusak/lembap</td><td>Ganti isolasi pipa &amp; panel.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Coil bersih adalah &#039;upgrade&#039; termurah di HVAC: biaya kecil, hasil langsung terasa di tagihan listrik.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/evaporator-kondensor/">Lihat produk Evaporator &amp; Kondensor →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Evaporator%20%26%20Kondensor%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details><details class="guide-card reveal">
+<summary>🛠️ Panduan Oli &amp; Cairan (Chemical)</summary>
+<div class="guide-body">
+  <p class="guide-intro">Minyak kompresor &amp; cairan pembersih/anti-karat adalah komponen &#039;tak terlihat&#039; yang menentukan umur sistem. Panduan ini cara memilih dan memakainya dengan benar.</p>
+  <h4>🧰 Alat yang Dibutuhkan</h4><div class="compat"><span class="compat-chip">Oli sesuai refrigerant (POE/PAG/mineral)</span><span class="compat-chip">Flushing agent</span><span class="compat-chip">Nitrogen</span><span class="compat-chip">Corong/kontainer bersih</span><span class="compat-chip">Tester asam (opsional)</span></div>
+  <h4>📋 Langkah Kerja</h4><ol class="guide-steps"><li>Cocokkan jenis minyak dgn refrigerant: HFC (R32/R410A/R134a) → POE; R22 lama → mineral (kecuali OEM bilang lain); otomotif R134a → PAG. Jangan campur.</li><li>Minyak POE higroskopis — buka segel saat akan langsung dipakai, jangan simpan setengah terbuka.</li><li>Saat ganti kompresor, tambahkan minyak sesuai volume yang hilang/keluar dgn sistem (ikuti panduan OEM), bukan sekehendak.</li><li>Flushing sistem hanya dengan flushing agent khusus HVAC — jangan pakai cairan improvisasi.</li><li>Simpan cairan pembersih dgn label tertutup di tempat sejuk; jangan campur chemical beda jenis.</li><li>Catat volume &amp; jenis minyak/cairan yang dipakai di logsheet unit.</li></ol>
+  <h4>🚨 Troubleshooting Cepat</h4>
+  <div style="overflow-x:auto"><table class="guide-table"><thead><tr><th>Gejala</th><th>Kemungkinan penyebab</th><th>Tindakan</th></tr></thead><tbody><tr><td>Minyak cepat jadi hitam</td><td>Burnout / kontaminasi asam</td><td>Uji asam, bersihkan total, ganti drier — bukan sekadar tambah minyak.</td></tr><tr><td>Minyak tak kembali ke kompresor</td><td>Piping/rise tidak sesuai standar</td><td>Perbaiki rute pipa &amp; tambahkan oil separator bila perlu.</td></tr><tr><td>Sistem basah (air masuk)</td><td>POE menyerap air, drier jenuh</td><td>Ganti filter drier, vacuum keras.</td></tr><tr><td>Cairan pembersih merusak coil</td><td>Salah jenis cleaner/terlalu kuat</td><td>Pakai chem sesuai jenis coil &amp; ikuti waktu kontak.</td></tr><tr><td>Anti-karat tidak menempel</td><td>Permukaan berminyak/debu</td><td>Bersihkan permukaan sebelum aplikasi.</td></tr></tbody></table></div>
+  <p class="guide-tip">💡 Minyak yang benar adalah asuransi termurah untuk kompresor mahal — salah satu liter minyak bisa jadi beda antara unit umur 10 tahun dan burnout 6 bulan.</p>
+  <div class="calc-cta"><a class="btn btn-ghost btn-sm" href="/sentra-sagara-klima/kategori/oli-cairan/">Lihat produk Oli &amp; Cairan (Chemical) →</a><a class="btn btn-ghost btn-sm" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20baca%20panduan%20Oli%20%26%20Cairan%20%28Chemical%29%20dan%20mau%20konsultasi.">💬 Konsultasi Gratis</a></div>
+</div></details></div>
+  <div class="glos-sec"><h3>⚡ Dasar Kelistrikan Kompresor (Skema Umum)</h3>
+  <p class="dim">Diagram edukatif umum — <b>selalu ikuti diagram nameplate/manual unit</b> sebelum bekerja. Pekerjaan kelistrikan harus oleh teknisi berpengalaman.</p>
+  <div class="wire-grid"><figure><svg class="wire-svg" viewBox="0 0 540 230" role="img" aria-label="Skema kapasitor run dan terminal kompresor">
+<rect x="30" y="40" width="120" height="150" rx="10" stroke="#22d3ee" fill="none" stroke-width="2"/>
+<text x="90" y="70" text-anchor="middle" fill="#e8f1ff" font-size="13">MCB / Sumber</text>
+<text x="90" y="95" text-anchor="middle" fill="#9fb3d1" font-size="12">L → 220V</text>
+<line x1="150" y1="80" x2="300" y2="80" stroke="#22d3ee" stroke-width="2"/>
+<text x="225" y="72" fill="#9fb3d1" font-size="12">L (live)</text>
+<line x1="150" y1="150" x2="300" y2="150" stroke="#2dd4bf" stroke-width="2"/>
+<text x="225" y="166" fill="#9fb3d1" font-size="12">N (netral)</text>
+<circle cx="330" cy="80" r="26" stroke="#22d3ee" fill="none" stroke-width="2"/>
+<text x="330" y="85" text-anchor="middle" fill="#e8f1ff" font-size="12">C</text>
+<circle cx="330" cy="150" r="26" stroke="#2dd4bf" fill="none" stroke-width="2"/>
+<text x="330" y="155" text-anchor="middle" fill="#e8f1ff" font-size="12">R</text>
+<rect x="420" y="35" width="70" height="40" rx="6" stroke="#818cf8" fill="none" stroke-width="2"/>
+<text x="455" y="60" text-anchor="middle" fill="#e8f1ff" font-size="12">Kapasitor</text>
+<line x1="420" y1="55" x2="356" y2="80" stroke="#818cf8" stroke-width="2"/>
+<line x1="420" y1="70" x2="356" y2="150" stroke="#818cf8" stroke-width="2"/>
+<rect x="300" y="185" width="120" height="36" rx="8" stroke="#22d3ee" fill="none" stroke-width="2"/>
+<text x="360" y="208" text-anchor="middle" fill="#e8f1ff" font-size="12">Terminal Kompresor</text>
+<line x1="330" y1="106" x2="330" y2="185" stroke="#22d3ee" stroke-width="2"/>
+<line x1="330" y1="176" x2="330" y2="185" stroke="#22d3ee" stroke-width="2"/>
+<line x1="330" y1="106" x2="330" y2="120" stroke="#22d3ee" stroke-width="2"/>
+<line x1="356" y1="150" x2="360" y2="185" stroke="#2dd4bf" stroke-width="2"/>
+<text x="480" y="200" fill="#9fb3d1" font-size="11">R = Run · C = Common</text>
+</svg><figcaption>1 · Kapasitor &amp; terminal C-R-S</figcaption></figure>
+  <figure><svg class="wire-svg" viewBox="0 0 540 230" role="img" aria-label="Skema relay start dan overload protector">
+<rect x="30" y="40" width="120" height="150" rx="10" stroke="#22d3ee" fill="none" stroke-width="2"/>
+<text x="90" y="70" text-anchor="middle" fill="#e8f1ff" font-size="13">MCB / Sumber</text>
+<line x1="150" y1="80" x2="260" y2="80" stroke="#22d3ee" stroke-width="2"/>
+<rect x="260" y="60" width="90" height="40" rx="6" stroke="#818cf8" fill="none" stroke-width="2"/>
+<text x="305" y="85" text-anchor="middle" fill="#e8f1ff" font-size="12">Relay Start</text>
+<line x1="350" y1="80" x2="430" y2="80" stroke="#22d3ee" stroke-width="2"/>
+<text x="390" y="72" fill="#9fb3d1" font-size="12">ke Terminal S</text>
+<line x1="150" y1="150" x2="200" y2="150" stroke="#f87171" stroke-width="2"/>
+<rect x="200" y="130" width="110" height="40" rx="6" stroke="#f87171" fill="none" stroke-width="2"/>
+<text x="255" y="155" text-anchor="middle" fill="#e8f1ff" font-size="12">Overload</text>
+<line x1="310" y1="150" x2="430" y2="150" stroke="#f87171" stroke-width="2"/>
+<text x="370" y="142" fill="#9fb3d1" font-size="12">ke Terminal C</text>
+<rect x="430" y="90" width="80" height="90" rx="10" stroke="#22d3ee" fill="none" stroke-width="2"/>
+<text x="470" y="130" text-anchor="middle" fill="#e8f1ff" font-size="12">Kompresor</text>
+<text x="470" y="150" text-anchor="middle" fill="#9fb3d1" font-size="11">C · R · S</text>
+<text x="270" y="215" fill="#9fb3d1" font-size="11">Overload terpasang seri — memutus saat arus berlebih</text>
+</svg><figcaption>2 · Relay start + overload protector</figcaption></figure>
+  <figure><svg class="wire-svg" viewBox="0 0 540 230" role="img" aria-label="Skema termostat dan kontaktor">
+<rect x="30" y="40" width="130" height="110" rx="10" stroke="#22d3ee" fill="none" stroke-width="2"/>
+<text x="95" y="70" text-anchor="middle" fill="#e8f1ff" font-size="13">Termostat /</text>
+<text x="95" y="90" text-anchor="middle" fill="#e8f1ff" font-size="13">Kontroler</text>
+<text x="95" y="115" text-anchor="middle" fill="#9fb3d1" font-size="11">sensor ruangan</text>
+<line x1="160" y1="80" x2="280" y2="80" stroke="#22d3ee" stroke-width="2"/>
+<text x="220" y="72" fill="#9fb3d1" font-size="12">sinyal coil</text>
+<rect x="280" y="60" width="100" height="40" rx="6" stroke="#818cf8" fill="none" stroke-width="2"/>
+<text x="330" y="85" text-anchor="middle" fill="#e8f1ff" font-size="12">Kontaktor</text>
+<line x1="380" y1="80" x2="470" y2="80" stroke="#22d3ee" stroke-width="2"/>
+<text x="425" y="72" fill="#9fb3d1" font-size="12">L → kompresor</text>
+<line x1="95" y1="150" x2="95" y2="190" stroke="#2dd4bf" stroke-width="2"/>
+<line x1="95" y1="190" x2="330" y2="190" stroke="#2dd4bf" stroke-width="2"/>
+<line x1="330" y1="190" x2="330" y2="100" stroke="#2dd4bf" stroke-width="2"/>
+<text x="200" y="205" fill="#9fb3d1" font-size="11">N</text>
+<text x="270" y="30" fill="#9fb3d1" font-size="12">Set point tercapai → kontakor putus → kompresor berhenti</text>
+</svg><figcaption>3 · Termostat &amp; kontaktor</figcaption></figure></div></div>
+  <div class="art-cta reveal"><strong>Masih buntu? Ceritakan gejalanya ke tim kami.</strong>
+    <a class="btn btn-wa" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20butuh%20bantuan%20teknis%3A%20%28jelaskan%20gejala%20unitnya%29" target="_blank" rel="noopener">💬 Konsultasi Teknis Gratis</a></div>
+</div></section>
+</main>
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <div class="ftr-col ftr-brand">
+      <a class="logo" href="/sentra-sagara-klima/"><img src="/sentra-sagara-klima/assets/logo.svg" alt="" width="36" height="36"><span class="logo-txt">SENTRA<em>SAGARA</em>KLIMA</span></a>
+      <p>Pusat Kompresor, AC &amp; Spare Part HVAC. Produk original dengan garansi resmi, dikirim ke seluruh Indonesia.</p>
+    </div>
+    <div class="ftr-col"><h4>Kategori</h4><ul>
+      <li><a href="/sentra-sagara-klima/kategori/ac-split/">AC Split</a></li><li><a href="/sentra-sagara-klima/kategori/kompresor/">Kompresor</a></li><li><a href="/sentra-sagara-klima/kategori/refrigerant/">Refrigerant</a></li><li><a href="/sentra-sagara-klima/kategori/spare-part-ac/">Spare Part AC</a></li><li><a href="/sentra-sagara-klima/kategori/chiller-vrv-vrf/">Chiller &amp; VRV/VRF</a></li><li><a href="/sentra-sagara-klima/kategori/mesin-pendingin/">Mesin Pendingin</a></li><li><a href="/sentra-sagara-klima/kategori/pipa-fitting/">Pipa &amp; Fitting</a></li>
+    </ul></div>
+    <div class="ftr-col"><h4>Perusahaan</h4><ul>
+      <li><a href="/sentra-sagara-klima/tentang/">Tentang Kami</a></li><li><a href="/sentra-sagara-klima/artikel/">Insights &amp; Panduan</a></li>
+      <li><a href="/sentra-sagara-klima/kontak/">Kontak &amp; Konsultasi</a></li><li><a href="/sentra-sagara-klima/katalog?sort=popular/">Produk Terlaris</a></li>
+      <li><a href="/sentra-sagara-klima/kalkulator/">Kalkulator BTU/PK</a></li><li><a href="/sentra-sagara-klima/bandingkan/">Pembanding Produk</a></li>
+      <li><a href="/sentra-sagara-klima/merek/">Merek A–Z</a></li><li><a href="/sentra-sagara-klima/faq/">Pusat FAQ</a></li>
+      <li><a href="/sentra-sagara-klima/kompatibilitas/">Kompatibilitas</a></li><li><a href="/sentra-sagara-klima/glosarium/">Glosarium HVAC</a></li>
+      <li><a href="/sentra-sagara-klima/panduan/">Panduan Teknis</a></li>
+    </ul></div>
+    <div class="ftr-col"><h4>Hubungi Kami</h4><ul class="ftr-contact">
+      <li>💬 <a href="https://wa.me/6281220030092?text=Halo%2C%20saya%20mau%20tanya%20produk." rel="noopener">WhatsApp +62 812-2003-0092</a> — Acep Sihabudin</li><li>💬 <a href="https://wa.me/6281316516524?text=Halo%2C%20saya%20mau%20tanya%20produk." rel="noopener">WhatsApp +62 813-1651-6524</a> — H. Gugun Gunara, S.E., M.M</li>
+      <li>🚚 Kirim ke 34 provinsi</li>
+    </ul>
+    <p class="pay">Transfer Bank • QRIS • COD • Midtrans <small>(segera)</small></p>
+    </div>
+  </div>
+  <div class="wrap ftr-legal">
+    <span>© 2026 SENTRA SAGARA KLIMA — Semua hak dilindungi.</span>
+    <span><a href="https://gunaracorp.github.io/sentra-sagara-klima/sitemap.xml">Sitemap</a> · <a href="https://gunaracorp.github.io/sentra-sagara-klima/feed.xml">RSS</a></span>
+  </div>
+</footer>
+<a class="wa-float" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20mau%20konsultasi%20produk%20HVAC." target="_blank" rel="noopener" aria-label="Chat WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.5 28l6.3-1.7c1.6.9 3.4 1.3 5.2 1.3 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm6.9 16.6c-.3.8-1.5 1.5-2.1 1.6-.5.1-1.2.1-1.9-.1-.5-.1-1.1-.3-1.9-.7-3.3-1.4-5.4-4.8-5.6-5s-.8-1.1-.8-2.1.5-1.5.7-1.7c.2-.2.5-.3.6-.3h.5c.2 0 .4-.1.6.4s.7 1.7.8 1.8c0 .1.1.3 0 .4-.3.7-.7.9-.5 1.2.8 1.3 1.7 2 3.1 2.7.2.1.4.1.5-.1s.6-.7.8-.9c.2-.2.3-.2.5-.1l2.1 1c.2.1.4.2.4.3.1.1.1.6-.3 1.6z"/></svg><span>Chat CS</span></a>
+<div class="cmdk" id="cmdk" hidden role="dialog" aria-modal="true" aria-label="Pencarian cepat">
+  <div class="cmdk-backdrop"></div>
+  <div class="cmdk-panel">
+    <div class="cmdk-head"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg><input id="cmdkInput" placeholder="Cari produk, merek, artikel, aksi…" autocomplete="off" aria-label="Ketik untuk mencari"><kbd>ESC</kbd></div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-foot"><span>↑↓ navigasi</span><span>↵ buka</span><span>Ctrl+K toggle</span></div>
+  </div>
+</div>
+<div class="cmp-bar" id="cmpBar" hidden></div>
+<div class="qv-modal" id="qvModal" hidden><div class="qv-backdrop"></div><div class="qv-panel"><button class="qv-close" aria-label="Tutup">✕</button><div id="qvBody"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/sentra-sagara-klima/assets/js/static-app.js" defer></script>
+<script src="/sentra-sagara-klima/assets/js/static-v2.js" defer></script>
+</body>
+</html>
