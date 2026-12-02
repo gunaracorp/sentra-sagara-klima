@@ -23,10 +23,15 @@
 <link rel="alternate" type="application/rss+xml" title="RSS SENTRA SAGARA KLIMA" href="https://gunaracorp.github.io/sentra-sagara-klima/feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Evaporator AC Split 1.5 PK Universal","sku":"EVP-UNI-15PK","url":"https://gunaracorp.github.io/sentra-sagara-klima/produk/evaporator-ac-split-1.5pk-universal","image":["https://gunaracorp.github.io/sentra-sagara-klima/sentra-sagara-klima/assets/img/products/product-sparepart.webp"],"description":"Evaporator AC Split 1.5 PK Universal","brand":{"@type":"Brand","name":"Universal"},"offers":{"@type":"Offer","url":"https://gunaracorp.github.io/sentra-sagara-klima/produk/evaporator-ac-split-1.5pk-universal","priceCurrency":"IDR","price":1350000,"availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"SENTRA SAGARA KLIMA"}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Beranda","item":"/sentra-sagara-klima/"},{"@type":"ListItem","position":2,"name":"Katalog","item":"/sentra-sagara-klima/katalog/"},{"@type":"ListItem","position":3,"name":"Spare Part AC","item":"/sentra-sagara-klima/kategori/spare-part-ac/"},{"@type":"ListItem","position":4,"name":"Universal","item":"/sentra-sagara-klima/merek/universal/"}]}</script>
+<link rel="manifest" href="/sentra-sagara-klima/manifest.json">
 <link rel="stylesheet" href="/sentra-sagara-klima/assets/css/style.css">
+<link rel="stylesheet" href="/sentra-sagara-klima/assets/css/v2.css">
 </head>
 <body data-page="">
+<div id="progressBar" class="progress-bar" aria-hidden="true"></div>
 <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+<div class="cursor-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Langsung ke konten</a>
 <div class="topbar" role="note">🚚 Pengiriman Seluruh Indonesia &nbsp;•&nbsp; ✅ Garansi Resmi &nbsp;•&nbsp; 💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim</div>
 <header class="hdr">
@@ -42,6 +47,11 @@
       <div class="sugg" id="sugg" hidden></div>
     </form>
     <div class="hdr-act">
+      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+        <svg class="ic ic-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic ic-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/></g></svg>
+      </button>
+      <button class="icon-btn" id="paletteBtn" aria-label="Pencarian cepat (Ctrl+K)" title="Pencarian cepat — Ctrl+K"><b style="font-size:15px">⌘</b></button>
       <a class="icon-btn" href="/sentra-sagara-klima/keranjang/" aria-label="Keranjang belanja">
         <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6h15l-1.5 9h-12z M6 6 5 3H2m4 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm12 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
         <span class="badge" data-cart-badge></span>
@@ -52,8 +62,9 @@
     </div>
   </div>
   <nav class="nav wrap" id="nav" aria-label="Navigasi utama">
-    <a href="/sentra-sagara-klima/katalog/">Katalog</a><a href="/sentra-sagara-klima/kategori/ac-split/">AC Split</a><a href="/sentra-sagara-klima/kategori/kompresor/">Kompresor</a><a href="/sentra-sagara-klima/kategori/refrigerant/">Refrigerant</a><a href="/sentra-sagara-klima/kategori/spare-part-ac/">Spare Part AC</a><a href="/sentra-sagara-klima/kategori/chiller-vrv-vrf/">Chiller &amp; VRV/VRF</a><a href="/sentra-sagara-klima/kategori/mesin-pendingin/">Mesin Pendingin</a>
+    <a href="/sentra-sagara-klima/katalog/">Katalog</a><a href="/sentra-sagara-klima/kalkulator/">Kalkulator</a><a href="/sentra-sagara-klima/kategori/ac-split/">AC Split</a><a href="/sentra-sagara-klima/kategori/kompresor/">Kompresor</a><a href="/sentra-sagara-klima/kategori/refrigerant/">Refrigerant</a><a href="/sentra-sagara-klima/kategori/spare-part-ac/">Spare Part AC</a><a href="/sentra-sagara-klima/kategori/chiller-vrv-vrf/">Chiller &amp; VRV/VRF</a><a href="/sentra-sagara-klima/kategori/mesin-pendingin/">Mesin Pendingin</a>
     <a href="/sentra-sagara-klima/artikel/">Insights</a>
+    <a href="/sentra-sagara-klima/merek/">Merek</a>
     <a href="/sentra-sagara-klima/tentang/">Tentang</a>
     <a href="/sentra-sagara-klima/kontak/" class="nav-cta">Konsultasi Gratis</a>
     <span class="lang"><a href="?lang=id" aria-current="true">ID</a><i>/</i><a href="?lang=en">EN</a></span>
@@ -177,6 +188,8 @@
     <div class="ftr-col"><h4>Perusahaan</h4><ul>
       <li><a href="/sentra-sagara-klima/tentang/">Tentang Kami</a></li><li><a href="/sentra-sagara-klima/artikel/">Insights &amp; Panduan</a></li>
       <li><a href="/sentra-sagara-klima/kontak/">Kontak &amp; Konsultasi</a></li><li><a href="/sentra-sagara-klima/katalog?sort=popular/">Produk Terlaris</a></li>
+      <li><a href="/sentra-sagara-klima/kalkulator/">Kalkulator BTU/PK</a></li><li><a href="/sentra-sagara-klima/bandingkan/">Pembanding Produk</a></li>
+      <li><a href="/sentra-sagara-klima/merek/">Merek A–Z</a></li><li><a href="/sentra-sagara-klima/faq/">Pusat FAQ</a></li>
     </ul></div>
     <div class="ftr-col"><h4>Hubungi Kami</h4><ul class="ftr-contact">
       <li>💬 <a href="https://wa.me/6281220030092?text=Halo%2C%20saya%20mau%20tanya%20produk." rel="noopener">WhatsApp +62 812-2003-0092</a> — Acep Sihabudin</li><li>💬 <a href="https://wa.me/6281316516524?text=Halo%2C%20saya%20mau%20tanya%20produk." rel="noopener">WhatsApp +62 813-1651-6524</a> — H. Gugun Gunara, S.E., M.M</li>
@@ -191,7 +204,18 @@
   </div>
 </footer>
 <a class="wa-float" href="https://wa.me/6281220030092?text=Halo%2C%20saya%20mau%20konsultasi%20produk%20HVAC." target="_blank" rel="noopener" aria-label="Chat WhatsApp"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.5 28l6.3-1.7c1.6.9 3.4 1.3 5.2 1.3 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm6.9 16.6c-.3.8-1.5 1.5-2.1 1.6-.5.1-1.2.1-1.9-.1-.5-.1-1.1-.3-1.9-.7-3.3-1.4-5.4-4.8-5.6-5s-.8-1.1-.8-2.1.5-1.5.7-1.7c.2-.2.5-.3.6-.3h.5c.2 0 .4-.1.6.4s.7 1.7.8 1.8c0 .1.1.3 0 .4-.3.7-.7.9-.5 1.2.8 1.3 1.7 2 3.1 2.7.2.1.4.1.5-.1s.6-.7.8-.9c.2-.2.3-.2.5-.1l2.1 1c.2.1.4.2.4.3.1.1.1.6-.3 1.6z"/></svg><span>Chat CS</span></a>
+<div class="cmdk" id="cmdk" hidden role="dialog" aria-modal="true" aria-label="Pencarian cepat">
+  <div class="cmdk-backdrop"></div>
+  <div class="cmdk-panel">
+    <div class="cmdk-head"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg><input id="cmdkInput" placeholder="Cari produk, merek, artikel, aksi…" autocomplete="off" aria-label="Ketik untuk mencari"><kbd>ESC</kbd></div>
+    <div class="cmdk-list" id="cmdkList"></div>
+    <div class="cmdk-foot"><span>↑↓ navigasi</span><span>↵ buka</span><span>Ctrl+K toggle</span></div>
+  </div>
+</div>
+<div class="cmp-bar" id="cmpBar" hidden></div>
+<div class="qv-modal" id="qvModal" hidden><div class="qv-backdrop"></div><div class="qv-panel"><button class="qv-close" aria-label="Tutup">✕</button><div id="qvBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/sentra-sagara-klima/assets/js/static-app.js" defer></script>
+<script src="/sentra-sagara-klima/assets/js/static-v2.js" defer></script>
 </body>
 </html>
