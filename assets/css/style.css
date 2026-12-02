@@ -334,8 +334,9 @@ h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
 .art-card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; color: var(--txt); display: flex; flex-direction: column; gap: 8px; transition: transform .3s, border-color .3s, box-shadow .3s; }
 .art-card:hover { transform: translateY(-4px); border-color: rgba(34, 211, 238, .4); box-shadow: var(--glow); color: var(--txt); }
 .art-card img { border-radius: var(--r-sm); aspect-ratio: 16/9; object-fit: cover; }
-.art-card h2, .art-card h3 { font-size: 1.02rem; margin: 0; }
+.art-card h2, .art-card h3, .art-card .art-h { font-size: 1.02rem; margin: 0; font-weight: 700; }
 .art-card p { color: var(--dim); font-size: .88rem; margin: 0; flex: 1; }
+.art-card p.art-h { color: var(--txt); flex: none; }
 .art-card small, .art-meta { color: var(--dim); font-size: .78rem; }
 .art-tag { display: inline-flex; background: rgba(45, 212, 191, .12); color: var(--acc2); border-radius: 999px; padding: 3px 10px; font-size: .72rem; font-weight: 700; width: fit-content; }
 .art-tags { display: flex; gap: 8px; flex-wrap: wrap; }

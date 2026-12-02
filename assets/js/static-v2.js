@@ -109,7 +109,7 @@
   /* ---------- 8. TYPEWRITER ROTASI ---------- */
   var rot = d.getElementById('typeRot');
   if (rot && !RM) {
-    var phrases = ['Produk 100% original & bergaransi resmi', 'Kirim ke 34 provinsi — packing aman',
+    var phrases = ['Produk 100% original & bergaransi resmi', 'Kirim ke 38 provinsi — packing aman',
       'Harga grosir untuk tukang & kontraktor', 'Konsultasi teknis gratis sebelum order', 'CS respons cepat di WhatsApp'];
     var pi = 0, ci = 0, del = false;
     (function typeLoop() {
