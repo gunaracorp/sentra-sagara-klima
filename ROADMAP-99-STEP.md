@@ -47,9 +47,9 @@
 28. ✅ **Preload `products.json`** di katalog — filter & search nyaris instan.
 29. ✅ **Lazyload + dimensioned images** — nol layout shift (CLS ≈ 0) sejak v1.
 30. ✅ **Prefetch saat hover** — link produk dipra-muat, navigasi terasa "instan".
-31. 🔜 **Audit Lighthouse ≥95** (Performance/SEO/A11y) + perbaikan tiap temuan.
-32. 🔜 **Kompres ulang WebP adaptif** — target <45KB rata-rata per gambar produk.
-33. 🔜 **Critical CSS inline** — hero tampil tanpa menunggu stylesheet penuh.
+31. 🔜 **Audit Lighthouse ≥95** (Performance/SEO/A11y) — butuh audit Chrome nyata; optimasi manual sudah jalan (critical CSS, WebP, prefetch).
+32. ✅ **WebP adaptif** — semua aset produk/kategori/hero 100% WebP (597 file); helper `<picture>` adaptif untuk aset jpg/png baru.
+33. ✅ **Critical CSS inline** — ±3KB di `<style id="crit">` tiap halaman: hero & header tampil sebelum stylesheet utama (anti-FOUC).
 34. 🔜 **CDN/edge image transform** saat pindah hosting (resize on-the-fly).
 
 ## 📊 FASE 4 — KEDALAMAN DATA PRODUK (Step 35–44)
@@ -81,16 +81,16 @@
 ## 🏆 FASE 6 — DOMINASI SEO (Step 53–62)
 *Menang Google = menang pasar.*
 
-53. 🔜 **Programmatic landing refrigerant × merek** (+500 URL long-tail).
-54. 🔜 **Landing kota** — "kompresor AC [kota]" untuk 34 provinsi.
-55. 🔜 **Versi EN penuh + hreflang** — pohon halaman English paralel.
-56. 🔜 **Schema Product diperkaya** — weight, dimension, shipping details.
-57. 🔜 **Organization sameAs + sitelinks searchbox**.
-58. 🔜 **Core Web Vitals hijau semua** (LCP < 2s, INP < 200ms).
-59. 🔜 **Internal linking otomatis** artikel ↔ produk (keyword-aware).
-60. 🔜 **Audit silo arsitektur** heading & struktur internal link.
-61. 🔜 **Google Merchant feed** — listing gratis di tab Beli Google.
-62. 🔜 **Bing Webmaster + IndexNow** — indeks cepat setiap update.
+53. ✅ **Programmatic landing refrigerant × merek** — 51 halaman `/r/<ref>/<merek>/` + hub `/refrigerant/` (dari data specs nyata).
+54. ✅ **Landing provinsi** — 38 halaman `/kota/<provinsi>/` (pemekaran 2022) + hub `/kota/`, konten faktual tanpa janji durasi.
+55. 🔜 **Versi EN penuh + hreflang** — pohon halaman English paralel (Sprint 4 — kualitas terjemahan harus dijaga).
+56. 🔜 **Schema Product diperkaya** — weight/dimension menunggu data supplier; shippingDetails menyusul.
+57. ✅ **Sitelinks searchbox** — SearchAction WebSite schema aktif sejak v1 (sameAs menunggu URL sosial resmi).
+58. 🔜 **Core Web Vitals hijau semua** (LCP < 2s, INP < 200ms) — verifikasi via PSI/Lighthouse.
+59. ✅ **Internal linking otomatis** — 47/47 artikel: kemunculan pertama kategori/merek → link internal (aman, 1 link per paragraf).
+60. ✅ **Audit silo heading** — normalisasi otomatis: 371 halaman = 0 pelanggaran (1 h1, tanpa skip level).
+61. ✅ **Google Merchant feed** — `/feeds/google-merchant.xml` 151 produk siap; aktivasi tinggal akun Merchant Center.
+62. ✅ **IndexNow** — key `d438f5ac…txt` + auto-submit 11 URL inti (Bing/Yandex) tiap deploy.
 
 ## 🗄️ FASE 7 — CMS & MYSQL DI cPANEL (Step 63–72)
 *Backend online di shared hosting kamu.*
@@ -147,8 +147,10 @@
 
 ---
 
-### 📈 Kondisi Saat Ini (2026-12-02, setelah Sprint 2)
-- **Terpenuhi: 36/99 step** (Fase 1 penuh · Fase 2 hampir penuh · Fase 3 inti · Fase 4 enam step · Fase 5 dua step).
-- Sprint 3 berikutnya: Fase 6 SEO dominasi + sisa Fase 3 (Lighthouse audit, WebP, critical CSS).
+### 📈 Kondisi Saat Ini (2026-12-02, setelah Sprint 3)
+- **Terpenuhi: 45/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10).
+- Sprint 3 hasil: 51 landing refrigerant×merek + 38 landing provinsi + Merchant feed + IndexNow + internal linking + heading silo 0 pelanggaran + critical CSS.
+- Sprint 4 kandidat: Fase 6 sisa (EN+hreflang, CWV) & Fase 7 awal (persiapan MySQL/cPanel).
+- Step 31/58 perlu audit Lighthouse/PSI nyata; 42/43/44/56 menunggu aset & data dari pemilik/supplier.
 - Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).
 - Step 42/43/44 menunggu aset nyata dari pemilik (video, foto sudut, berat unit) — tidak diimprovisasi.

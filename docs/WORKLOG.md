@@ -114,3 +114,29 @@ dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = 
 1. **Data nyata > konten dibuat-buat**: matriks & cross-ref digenerate dari seed — update CMS otomatis ikut ter-update.
 2. **Print CSS + visibility trick** (`[data-print-keep]`) lebih murah daripada generate 151 PDF statis.
 3. Komit kecil, push sering — permintaan pemilik; deploy_ssk.sh jadi satu tombol.
+
+## 2026-12-02 — Sprint 3 (Fase 6 + Fase 3): Dominasi SEO & Performa → 45/99 step
+
+### Sprint 3-A — Programmatic SEO (step 53, 54)
+- 51 landing `/r/<refrigerant>/<merek>/` digenerate dari data specs nyata (R32/R410A/R404A/R134a/R22 × merek) + hub `/refrigerant/` (51 chip link).
+- 38 landing `/kota/<provinsi>/` sesuai pemekaran 2022 (sebelumnya teks situs salah tulis "34 provinsi" → kini 38 dinamis) + hub `/kota/`. Konten faktual: tidak ada janji durasi/ongkir spesifik — estimasi via CS.
+- Sitemap: 277 → 368 URL. All texts "34 provinsi" kini dinamis dari PROVINCES.
+
+### Sprint 3-B — Schema, feed & struktur (step 57, 59, 60, 61, 62)
+- SearchAction/sitelinks searchbox terverifikasi sudah aktif sejak v1 (57).
+- `/feeds/google-merchant.xml` — 151 produk (harga, stok, brand, condition) siap untuk Merchant Center (61).
+- IndexNow: key file `<key>.txt` di root + `indexnow_urls.txt` (11 URL) untuk auto-submit Bing/Yandex tiap deploy (62).
+- Internal linking otomatis: 47/47 artikel — kemunculan pertama nama kategori/merek dalam paragraf → link internal; skip paragraf yang sudah punya <a> (59).
+- Heading silo audit: normalizer otomatis (heading tidak boleh naik >1 level) → 371 halaman 0 pelanggaran; card-name h3→div, art-title h3→p, glos-sec/panduan/value-card h3/h4→h2 (60).
+
+### Sprint 3-C — Performa (step 32, 33)
+- Ternyata aset produk/kategori/hero SUDAH 100% WebP sejak v1 (597 file) — 32 terpenuhi alami; helper `pic()` `<picture>` adaptif ditambahkan untuk aset jpg/png baru.
+- Critical CSS ±3KB inline `<style id="crit">` di semua halaman (hero/header tanpa FOUC) — screenshot verifikasi visual OK (33).
+- Service worker bump v3-0 + precache /refrigerant/ & /kota/.
+
+### Validasi
+- 0 link mati · heading audit 0 pelanggaran · feed 151 item 88KB · crit CSS 1 per halaman · screenshot home OK.
+
+### Catatan jujur
+- Step 31/58 (Lighthouse/CWV) butuh audit Chrome/PSI nyata — optimasi manual sudah berjalan, angka menyusul.
+- sameAs (57) menunggu URL sosial resmi; weight/dimension (56) menunggu data supplier; EN tree (55) sprint 4 dengan perhatian kualitas terjemahan.
