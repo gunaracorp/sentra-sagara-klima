@@ -125,6 +125,8 @@ function default_settings(): array {
         'maintenance' => '0',
         'notify_email' => '',
         'currency' => 'IDR',
+        '2fa_enabled' => '0',     // 1 = login admin wajib kode email 6 digit (step 66)
+        'backup_token' => '',     // token URL untuk cron/backup.php via HTTP (kosong = hanya CLI)
     ];
 }
 

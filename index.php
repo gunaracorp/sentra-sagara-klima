@@ -81,6 +81,14 @@ if ($route === '/api/search') {
     exit;
 }
 
+/* ---------- REST API v1 (step 70) ---------- */
+
+if (str_starts_with($route, '/api/v1')) {
+    require SSK_ROOT . '/app/api.php';
+    ssk_api($route);
+    exit;
+}
+
 /* ---------- Keranjang (POST) ---------- */
 
 if ($route === '/keranjang' && $_SERVER['REQUEST_METHOD'] === 'POST') {

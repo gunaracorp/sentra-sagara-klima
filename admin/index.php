@@ -45,7 +45,9 @@ if (!$hasUsers) {
         } else {
             db()->prepare('INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?,?,?,?,?)')
                 ->execute([$name, $email, password_hash($pass, PASSWORD_DEFAULT), 'admin', date('c')]);
-            $_SESSION['uid'] = (int)db()->lastInsertId();
+            $uid = (int)db()->lastInsertId();
+            audit_log('setup', 'user', $uid, 'admin pertama dibuat: ' . $email);
+            $_SESSION['uid'] = $uid;
             session_regenerate_id(true);
             flash('Selamat datang! Akun admin pertama berhasil dibuat.');
             redirect('/admin');
@@ -60,6 +62,7 @@ if (!$hasUsers) {
 $p = $_GET['p'] ?? 'dashboard';
 
 if (($p ?? '') === 'logout') {
+    audit_log('logout', 'user', (int)($_SESSION['uid'] ?? 0), '');
     session_destroy();
     header('Location: ' . url('/'));
     exit;
@@ -67,21 +70,60 @@ if (($p ?? '') === 'logout') {
 
 if (!is_admin()) {
     $error = null;
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['login'] ?? '') === '1') {
+
+    /* Langkah 2 dari 2FA: verifikasi kode email (step 66) */
+    if (isset($_SESSION['2fa']) && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['twofa'] ?? '') === '1') {
+        verify_csrf();
+        $s = $_SESSION['2fa'];
+        if (time() > (int)$s['exp']) {
+            unset($_SESSION['2fa']);
+            $error = 'Kode kedaluwarsa — silakan login ulang.';
+        } elseif (hash_equals((string)$s['code'], trim((string)($_POST['code'] ?? '')))) {
+            $uid = (int)$s['uid'];
+            unset($_SESSION['2fa']);
+            session_regenerate_id(true);
+            $_SESSION['uid'] = $uid;
+            audit_log('login', 'user', $uid, '2FA ok');
+            flash('Halo! Login dua langkah berhasil.');
+            redirect('/admin');
+        } else {
+            audit_log('login_2fa_gagal', 'user', (int)$s['uid'], 'kode salah');
+            $error = 'Kode salah — coba lagi.';
+        }
+    }
+
+    if ($error === null && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['login'] ?? '') === '1') {
         verify_csrf();
         sleep(1); // anti brute-force
         $st = db()->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
         $st->execute([trim($_POST['email'] ?? '')]);
         $u = $st->fetch(PDO::FETCH_ASSOC);
         if ($u && password_verify((string)($_POST['password'] ?? ''), $u['password_hash'])) {
+            if (setting('2fa_enabled') === '1') {
+                /* 2FA aktif: kirim kode email dulu, belum boleh masuk (step 66) */
+                $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $_SESSION['2fa'] = ['uid' => (int)$u['id'], 'code' => $code, 'exp' => time() + 300];
+                audit_log('login_2fa_kirim', 'user', (int)$u['id'], $u['email']);
+                $sent = @mail($u['email'], '[' . setting('site_name') . '] Kode verifikasi login',
+                    "Kode 2FA kamu: $code\n\nBerlaku 5 menit. Abaikan email ini jika kamu tidak sedang login.\n",
+                    'From: no-reply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+                admin_page('twofa', ['error' => $sent ? null : 'Email server mungkin belum terkonfigurasi — cek folder spam, atau matikan 2FA di Pengaturan.']);
+                exit;
+            }
             session_regenerate_id(true);
             $_SESSION['uid'] = (int)$u['id'];
+            audit_log('login', 'user', (int)$u['id'], '');
             flash('Halo, ' . $u['name'] . '!');
             redirect('/admin');
         }
+        audit_log('login_gagal', 'user', null, 'email: ' . trim((string)($_POST['email'] ?? '')));
         $error = 'Email atau password salah.';
     }
-    admin_page('login', ['error' => $error]);
+    if (!isset($_SESSION['2fa'])) {
+        admin_page('login', ['error' => $error]);
+        exit;
+    }
+    admin_page('twofa', ['error' => $error]);
     exit;
 }
 
@@ -105,6 +147,7 @@ switch ($p) {
             verify_csrf();
             $result = crud_save($res, $id, $_POST);
             if ($result['ok']) {
+                audit_log(($id ? 'update_' : 'create_') . $key, $key, (int)($result['id'] ?? $id), (string)($_POST['name'] ?? ''));
                 flash(($id ? 'Perubahan' : 'Entri baru') . ' tersimpan.');
                 redirect('/admin?p=resource&r=' . $key);
             }
@@ -114,9 +157,34 @@ switch ($p) {
             admin_page('form', compact('key', 'res', 'row', 'errors'));
             break;
         }
+        /* Bulk edit: aksi massal dari checkbox di daftar (step 65) */
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'bulk') {
+            verify_csrf();
+            $ids = array_map('intval', (array)($_POST['ids'] ?? []));
+            $act = (string)($_POST['bulk_act'] ?? '');
+            $colMap = ['publish' => ['published', 1], 'unpublish' => ['published', 0],
+                       'feature' => ['featured', 1], 'unfeature' => ['featured', 0]];
+            $fieldNames = array_column($res['fields'], 'name');
+            $done = 0;
+            if ($ids) {
+                foreach ($ids as $bid) {
+                    if ($act === 'delete') { crud_delete($res, $bid); $done++; }
+                    elseif (isset($colMap[$act]) && in_array($colMap[$act][0], $fieldNames, true)) {
+                        db()->prepare("UPDATE {$res['table']} SET {$colMap[$act][0]} = ? WHERE id = ?")
+                            ->execute([$colMap[$act][1], $bid]);
+                        $done++;
+                    }
+                }
+            }
+            audit_log('bulk_' . $act, $key, null, count($ids) . ' target, ' . $done . ' berhasil');
+            flash("$done entri diproses.");
+            redirect('/admin?p=resource&r=' . $key);
+        }
         if ($a === 'del' && $id) {
             verify_csrf();
+            $victim = crud_get($res, $id);
             crud_delete($res, $id);
+            audit_log('delete_' . $key, $key, $id, (string)($victim['name'] ?? ($victim['title'] ?? ($victim['question'] ?? ''))));
             flash('Entri dihapus.');
             redirect('/admin?p=resource&r=' . $key);
         }
@@ -138,8 +206,10 @@ switch ($p) {
     case 'orders':
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             verify_csrf();
+            $oid = (int)($_POST['oid'] ?? 0);
             db()->prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?')
-                ->execute([$_POST['status'] ?? 'baru', date('c'), (int)($_POST['oid'] ?? 0)]);
+                ->execute([$_POST['status'] ?? 'baru', date('c'), $oid]);
+            audit_log('order_status', 'order', $oid, 'status → ' . ($_POST['status'] ?? 'baru'));
             flash('Status pesanan diperbarui.');
             redirect('/admin?p=orders');
         }
@@ -167,6 +237,7 @@ switch ($p) {
             verify_csrf();
             if (!empty($_FILES['csv']['tmp_name'])) {
                 $report = csv_import_products($_FILES['csv']['tmp_name']);
+                audit_log('import', 'products', null, 'import CSV: ' . (is_array($report) ? count($report) . ' baris laporan' : 'selesai'));
                 admin_page('import', ['report' => $report]);
                 break;
             }
@@ -187,14 +258,90 @@ switch ($p) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             verify_csrf();
             $allowed = array_keys(default_settings());
+            $changed = [];
             foreach ($_POST as $k => $v) {
-                if (in_array($k, $allowed, true)) save_setting($k, trim((string)$v));
+                if (in_array($k, $allowed, true)) { save_setting($k, trim((string)$v)); $changed[] = $k; }
             }
+            audit_log('settings', 'site', null, 'diperbarui: ' . implode(', ', $changed));
             flash('Pengaturan tersimpan.');
             redirect('/admin?p=settings');
         }
         admin_page('settings', ['defs' => default_settings()]);
         break;
+
+    /* ---------- Audit log viewer (step 67) ---------- */
+    case 'audit':
+        $fa = trim($_GET['action'] ?? '');
+        $where = $fa !== '' ? 'WHERE action LIKE ' . db()->quote('%' . $fa . '%') : '';
+        $logs = db()->query("SELECT * FROM audit_log $where ORDER BY id DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
+        admin_page('audit', ['logs' => $logs, 'fa' => $fa]);
+        break;
+
+    /* ---------- REST API keys (step 70) ---------- */
+    case 'api':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            verify_csrf();
+            $act = (string)($_POST['act'] ?? '');
+            if ($act === 'gen') {
+                $name = trim($_POST['name'] ?? '') ?: 'API key';
+                $plain = 'ssk_sk_' . bin2hex(random_bytes(24));
+                db()->prepare('INSERT INTO api_keys (name, prefix, key_hash, scopes, active, created_at) VALUES (?,?,?,?,1,?)')
+                    ->execute([$name, substr($plain, 0, 11), hash('sha256', $plain), 'read', date('c')]);
+                audit_log('api_key_create', 'api_key', (int)db()->lastInsertId(), $name);
+                flash('Key dibuat — SALIN SEKARANG, tidak ditampilkan lagi: ' . $plain);
+            } elseif ($act === 'revoke') {
+                db()->prepare('UPDATE api_keys SET active = 0 WHERE id = ?')->execute([(int)($_POST['kid'] ?? 0)]);
+                audit_log('api_key_revoke', 'api_key', (int)($_POST['kid'] ?? 0), '');
+                flash('Key dinonaktifkan.');
+            } elseif ($act === 'del') {
+                db()->prepare('DELETE FROM api_keys WHERE id = ?')->execute([(int)($_POST['kid'] ?? 0)]);
+                audit_log('api_key_delete', 'api_key', (int)($_POST['kid'] ?? 0), '');
+                flash('Key dihapus.');
+            }
+            redirect('/admin?p=api');
+        }
+        $keys = db()->query('SELECT id, name, prefix, scopes, last_used_at, active, created_at FROM api_keys ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
+        admin_page('api', ['keys' => $keys]);
+        break;
+
+    /* ---------- Export lengkap (step 68) ---------- */
+    case 'export_orders':
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="orders-' . date('Ymd-Hi') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
+        fputcsv($out, ['code', 'tanggal', 'nama', 'telepon', 'email', 'alamat', 'catatan', 'subtotal', 'ongkir', 'pajak', 'total', 'status', 'pembayaran']);
+        foreach (db()->query('SELECT * FROM orders ORDER BY id DESC') as $o) {
+            fputcsv($out, [$o['code'], $o['created_at'], $o['name'], $o['phone'], $o['email'], $o['address'], $o['note'],
+                           $o['subtotal'], $o['shipping'], $o['tax'], $o['total'], $o['status'], $o['payment_method']]);
+        }
+        fputcsv($out, []);
+        fputcsv($out, ['== DETAIL ITEM ==']);
+        fputcsv($out, ['kode_pesanan', 'produk', 'sku', 'harga', 'qty']);
+        foreach (db()->query('SELECT o.code, i.name, i.sku, i.price, i.qty FROM order_items i JOIN orders o ON o.id = i.order_id') as $r) {
+            fputcsv($out, array_values($r));
+        }
+        audit_log('export', 'orders', null, 'CSV lengkap + items');
+        fclose($out);
+        exit;
+
+    case 'export_csv':
+        $res2 = admin_resources()[$_GET['r'] ?? 'product'] ?? null;
+        if (!$res2) { flash('Resource tidak dikenal.', 'error'); redirect('/admin'); }
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . ($_GET['r'] ?? 'product') . '-' . date('Ymd-Hi') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        $cols = array_merge(['id'], array_column($res2['fields'], 'name'), ['created_at', 'updated_at']);
+        fputcsv($out, $cols);
+        foreach (db()->query('SELECT * FROM ' . $res2['table'] . ' ORDER BY id DESC') as $r) {
+            fputcsv($out, array_map(fn($c) => is_array($r[$c] ?? null) ? json_encode($r[$c], JSON_UNESCAPED_UNICODE) : ($r[$c] ?? ''), $cols));
+        }
+        audit_log('export', ($_GET['r'] ?? 'product'), null, 'CSV semua entri');
+        fclose($out);
+        exit;
+
+    default:
 
     case 'media':
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'del') {

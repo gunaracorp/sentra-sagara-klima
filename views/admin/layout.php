@@ -33,7 +33,10 @@
       <span class="grp">Penjualan</span>
       <a href="?p=orders" class="<?= ($p ?? '') === 'orders' || ($p ?? '') === 'order' ? 'on' : '' ?>">🧾 Pesanan</a>
       <a href="?p=messages" class="<?= ($p ?? '') === 'messages' ? 'on' : '' ?>">✉️ Pesan CS</a>
+      <a href="?p=export_orders" target="_blank">📤 Export Pesanan</a>
       <span class="grp">Sistem</span>
+      <a href="?p=audit" class="<?= ($p ?? '') === 'audit' ? 'on' : '' ?>">🔒 Audit Log</a>
+      <a href="?p=api" class="<?= ($p ?? '') === 'api' ? 'on' : '' ?>">🔑 API</a>
       <a href="?p=settings" class="<?= ($p ?? '') === 'settings' ? 'on' : '' ?>">⚙️ Pengaturan</a>
       <a href="?p=resource&r=redirect" class="<?= ($_GET['r'] ?? '') === 'redirect' ? 'on' : '' ?>">🔀 Redirect</a>
       <a href="?p=resource&r=testimonial" class="<?= ($_GET['r'] ?? '') === 'testimonial' ? 'on' : '' ?>">⭐ Testimoni</a>

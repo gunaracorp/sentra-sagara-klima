@@ -31,6 +31,13 @@
   <div class="frow"><label class="flabel">Catatan Ongkir</label><textarea name="shipping_note" rows="2"><?= e(setting('shipping_note')) ?></textarea></div>
   <div class="frow"><label class="flabel">Email Notifikasi Pesanan</label><input type="email" name="notify_email" value="<?= e(setting('notify_email')) ?>"></div>
 
+  <h2>🔐 Keamanan &amp; Backup</h2>
+  <div class="frow"><label class="flabel">2FA Email <small class="dim">kode 6 digit dikirim ke email admin tiap login (butuh fungsi mail() hosting)</small></label>
+    <label class="chip"><input type="checkbox" name="2fa_enabled" value="1"<?= setting('2fa_enabled') === '1' ? ' checked' : '' ?>> <span><?= setting('2fa_enabled') === '1' ? 'Aktif — login dua langkah' : 'Nonaktif' ?></span></label></div>
+  <div class="frow"><label class="flabel">Backup Token <small class="dim">untuk cron/backup.php via HTTP (?token=…) — kosongkan bila backup hanya via CLI</small></label>
+    <input type="text" name="backup_token" value="<?= e(setting('backup_token')) ?>">
+    <button class="btn btn-ghost btn-sm" type="button" onclick="this.previousElementSibling.value=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)">🎲 Generate</button></div>
+
   <h2>🛠️ Mode</h2>
   <div class="frow"><label class="flabel">Maintenance Mode</label><label class="chip"><input type="checkbox" name="maintenance" value="1"<?= setting('maintenance') === '1' ? ' checked' : '' ?>> <span><?= setting('maintenance') === '1' ? 'Aktif (toko tertutup sementara)' : 'Nonaktif' ?></span></label></div>
 

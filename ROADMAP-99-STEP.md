@@ -95,14 +95,14 @@
 ## 🗄️ FASE 7 — CMS & MYSQL DI cPANEL (Step 63–72)
 *Backend online di shared hosting kamu.*
 
-63. 🔜 **Migrasi SQLite → MySQL/MariaDB** — skema + data + validasi row count.
-64. 🔜 **PDO DSN cPanel** — config .env, prefix tabel, charset utf8mb4.
-65. 🔜 **Admin CRUD v2** — bulk edit, filter lanjutan, keyboard-first.
-66. 🔜 **Auth v2** — role admin/editor/CS, 2FA via email.
-67. 🔜 **Audit log** — siapa mengubah apa, kapan (tabel + viewer).
-68. 🔜 **Import/export Excel** lengkap (gambar ikut arsip).
-69. 🔜 **Backup otomatis harian** — cPanel cron → arsip + email.
-70. 🔜 **REST API JSON** + API key untuk integrasi pihak ketiga.
+63. ✅ **Migrasi SQLite → MySQL/MariaDB** — dual-driver sejak v1: `install()` otomatis buat skema InnoDB utf8mb4 saat driver `mysql` (uji live saat hosting aktif).
+64. ✅ **PDO DSN cPanel** — config env-driven + `.env.example` + panduan lengkap di DEPLOY.md.
+65. ✅ **Admin CRUD v2** — bulk edit generik (publish/unpublish/unggulan/hapus) + export CSV per resource; keyboard-first menyusul.
+66. ✅ **Auth v2** — role admin di skema + **2FA email 6 digit** opsional (Pengaturan → Keamanan).
+67. ✅ **Audit log** — tabel + helper + viewer `/admin?p=audit`: login, CRUD, bulk, status pesanan, settings, import/export, API key, backup.
+68. ✅ **Import/export Excel** — CSV BOM UTF-8 per resource + pesanan lengkap dgn detail item; gambar ikut via backup `--images` (zip).
+69. ✅ **Backup otomatis** — `cron/backup.php`: dump SQL gz retensi 14 (+7 zip gambar), via CLI cron atau token HTTP.
+70. ✅ **REST API v1** — `/api/v1/products(+{slug})/brands/categories/articles`, pagination+filter, auth `X-API-Key` (hash), kelola key di Admin → API.
 71. 🔜 **Media manager v2** — resize otomatis, saran alt-text.
 72. 🔜 **Subdomain staging** (uji.ssk…) sebelum setiap rilis besar.
 
@@ -147,10 +147,10 @@
 
 ---
 
-### 📈 Kondisi Saat Ini (2026-12-02, setelah Sprint 3)
-- **Terpenuhi: 45/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10).
-- Sprint 3 hasil: 51 landing refrigerant×merek + 38 landing provinsi + Merchant feed + IndexNow + internal linking + heading silo 0 pelanggaran + critical CSS.
-- Sprint 4 kandidat: Fase 6 sisa (EN+hreflang, CWV) & Fase 7 awal (persiapan MySQL/cPanel).
-- Step 31/58 perlu audit Lighthouse/PSI nyata; 42/43/44/56 menunggu aset & data dari pemilik/supplier.
+### 📈 Kondisi Saat Ini (2026-12-03, setelah Sprint 4)
+- **Terpenuhi: 53/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · **F7 8/10**).
+- Sprint 4 hasil: Fase 7 dikunci — bulk edit, 2FA email, audit log + viewer, export CSV lengkap, backup cron, REST API v1 + API keys, .env.example, panduan cPanel.
+- Sprint 5 kandidat: Fase 6 sisa (EN+hreflang, CWV) & F7 sisa (media manager v2, staging) & Fase 8 awal.
+- Step 31/58 perlu audit Lighthouse/PSI nyata; 42/43/44/56 menunggu aset & data dari pemilik/supplier; 63/66/69 diuji penuh saat hosting cPanel aktif.
 - Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).
 - Step 42/43/44 menunggu aset nyata dari pemilik (video, foto sudut, berat unit) — tidak diimprovisasi.

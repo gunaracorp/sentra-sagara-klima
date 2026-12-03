@@ -28,7 +28,7 @@ Target: hosting cPanel biasa (PHP 8.1+, Apache/LiteSpeed). Biaya tambahan: **Rp 
    - Telepon, email, alamat, Instagram/Tokopedia/Shopee
    - Snippet Google Analytics 4 / meta verifikasi Search Console (opsional)
 
-**Pakai MySQL?** Edit `config.php` → ganti `'driver' => 'sqlite'` jadi `'mysql'` dan isi host/nama DB/user/password. Schema dibuat otomatis pada request pertama.
+**Pakai MySQL?** Edit `config.php` → ganti `'driver' => 'sqlite'` jadi `'mysql'` dan isi host/nama DB/user/password. Schema dibuat otomatis pada request pertama. Contoh lengkap ada di `.env.example`.
 
 ## C. Aktifkan HTTPS + Domain (wajib untuk SEO)
 
@@ -36,17 +36,28 @@ Target: hosting cPanel biasa (PHP 8.1+, Apache/LiteSpeed). Biaya tambahan: **Rp 
 2. Setelah SSL aktif, buka `.htaccess` → buka komentar 2 baris "Paksa HTTPS".
 3. Google Search Console → *Add property* → `https://domainmu.com` → verifikasi (pakai snippet di Pengaturan admin) → submit sitemap: `https://domainmu.com/sitemap.xml`.
 
-## D. Cron Backup Mingguan (2 menit, gratis)
+## D. Cron Backup Otomatis (Fase 7 — step 69)
 
-cPanel → *Cron Jobs* → tambah (ganti `domainmu`):
+Backup SQL semua tabel + retensi 14 file. cPanel → *Cron Jobs*:
 ```cron
-0 3 * * 1 zip -rq ~/backups/klima-$(date +\%Y\%m\%d).zip ~/public_html/data ~/public_html/uploads -x "*.log"
+0 2 * * *  php /home/USER/public_html/cron/backup.php
 ```
+Arsip gambar sekalian (retensi 7 zip): tambahkan `--images`. Tanpa CLI, backup via HTTP: isi *Pengaturan → Backup Token* lalu `https://domainmu.com/cron/backup.php?token=…`.
+
+## E. REST API v1 (step 70)
+
+1. Admin → **🔑 API** → Generate Key → salin (plaintext hanya tampil sekali; tersimpan sebagai hash).
+2. Konsumsi: `GET https://domainmu.com/api/v1/products?page=1&per_page=25&brand=daikin` dengan header `X-API-Key`.
+   Endpoint lain: `/api/v1/products/{slug}`, `/api/v1/brands`, `/api/v1/categories`, `/api/v1/articles`.
+
+## F. Keamanan Opsional
+
+- **2FA email**: Admin → Pengaturan → 🔐 Keamanan → aktifkan — setiap login admin butuh kode 6 digit via email (butuh `mail()` hosting aktif).
+- **Audit Log**: Admin → 🔒 Audit — rekam login, CRUD, bulk, status pesanan, pengaturan, import/export, API key, backup.
+
+## G. SOP Harian (sebagai solo operator)
 Backup DB + upload-an tiap Senin jam 03.00. Simpan minimal 4 file terakhir.
 
-> Kalau sudah pakai MySQL: backup via cPanel *phpMyAdmin* → Export, atau cron `mysqldump`.
-
-## E. SOP Harian (sebagai solo operator)
 
 | Kapan | Lakukan |
 |---|---|
@@ -57,7 +68,7 @@ Backup DB + upload-an tiap Senin jam 03.00. Simpan minimal 4 file terakhir.
 | Mingguan | cek Stok Menipis di dashboard; cek Search Console Coverage |
 | Bulanan | cek file backup; update konten landing terbaik |
 
-## F. Troubleshooting
+## H. Troubleshooting
 
 | Gejala | Solusi |
 |---|---|

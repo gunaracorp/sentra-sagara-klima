@@ -36,6 +36,8 @@ function install(): void {
         "order_items (id $auto, order_id INT, product_id INT NULL, name VARCHAR(255), sku VARCHAR(80), price INT, qty INT)",
         "contact_messages (id $auto, name VARCHAR(150), email VARCHAR(190), phone VARCHAR(40), subject VARCHAR(255), message $text, is_read INT DEFAULT 0, created_at VARCHAR(30))",
         "redirects (id $auto, from_path VARCHAR(255) UNIQUE, to_path VARCHAR(255), type INT DEFAULT 301, active INT DEFAULT 1)",
+        "audit_log (id $auto, user_id INT NULL, user_name VARCHAR(120), action VARCHAR(60), entity VARCHAR(60), entity_id INT NULL, detail VARCHAR(500), ip VARCHAR(60), created_at VARCHAR(30))",
+        "api_keys (id $auto, name VARCHAR(120), prefix VARCHAR(16), key_hash VARCHAR(64), scopes VARCHAR(120) DEFAULT 'read', last_used_at VARCHAR(30) NULL, active INT DEFAULT 1, created_at VARCHAR(30))",
     ];
 
     foreach ($tables as $t) {

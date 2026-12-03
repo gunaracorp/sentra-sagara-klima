@@ -248,3 +248,18 @@ function paginate(int $total, int $per, int $page, string $baseQuery = ''): arra
             'prev' => $page > 1 ? '?' . http_build_query(array_merge($_GET, ['page' => $page - 1])) : null,
             'next' => $page < $pages ? '?' . http_build_query(array_merge($_GET, ['page' => $page + 1])) : null];
 }
+
+/* ---------- Audit log (Fase 7 — step 67): siapa mengubah apa, kapan ---------- */
+
+function audit_log(string $action, string $entity = '', ?int $entityId = null, string $detail = ''): void {
+    try {
+        $u = current_user();
+        $st = db()->prepare('INSERT INTO audit_log (user_id, user_name, action, entity, entity_id, detail, ip, created_at) VALUES (?,?,?,?,?,?,?,?)');
+        $st->execute([
+            $u['id'] ?? null, $u['name'] ?? 'sistem', $action, $entity, $entityId,
+            mb_substr($detail, 0, 500), $_SERVER['REMOTE_ADDR'] ?? '', date('c'),
+        ]);
+    } catch (Throwable) {
+        // audit tidak boleh mematahkan aplikasi
+    }
+}

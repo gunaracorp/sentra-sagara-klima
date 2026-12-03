@@ -140,3 +140,31 @@ dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = 
 ### Catatan jujur
 - Step 31/58 (Lighthouse/CWV) butuh audit Chrome/PSI nyata — optimasi manual sudah berjalan, angka menyusul.
 - sameAs (57) menunggu URL sosial resmi; weight/dimension (56) menunggu data supplier; EN tree (55) sprint 4 dengan perhatian kualitas terjemahan.
+
+## 2026-12-03 — Sprint 4 (Fase 7): CMS & MySQL siap cPanel → 53/99 step
+
+### Yang ditemukan
+- Repo ternyata sudah membawa CMS PHP lengkap dari proyek asal (front controller + admin panel + dual-driver SQLite/MySQL + i18n id/en) — Sprint 4 jadi UPGRADE, bukan bangun dari nol.
+
+### 4-A — Fondasi (63, 64)
+- Skema: tabel baru `audit_log` + `api_keys` (dual-driver, ikut auto-install).
+- `audit_log()` helper (helpers.php) — tidak boleh mematahkan aplikasi (try/catch).
+- Settings default baru: `2fa_enabled`, `backup_token`. `.env.example` + DEPLOY.md revisi (A–H).
+
+### 4-B — Admin & API (65, 66, 67, 70)
+- **Bulk edit generik** (list.php + dispatcher): publish/unpublish/unggulan/hapus via checkbox; form dinamis JS, CSRF, audit `bulk_*`.
+- **2FA email opsional**: password benar → kode 6 digit via mail() → form verifikasi (views/admin/twofa.php); audit `login_2fa_*`; matikan via Pengaturan.
+- **Audit viewer** `/admin?p=audit` + filter action; hook: login sukses/gagal/2FA, setup, logout, create/update/delete semua resource, bulk, status pesanan, settings, import, export, api key, backup.
+- **REST API v1** (app/api.php + route `/api/v1`): products (pagination, filter brand/category/q, JSON-decode specs/images), detail, brands, categories, articles; auth `X-API-Key` (hash sha256, prefix identifikasi, last_used_at); kelola key di Admin → 🔑 API (generate/revoke/delete, plaintext sekali).
+
+### 4-C — Export & backup (68, 69)
+- Export CSV BOM UTF-8: per-resource (semua kolom) + pesanan lengkap dengan detail item.
+- `cron/backup.php`: dump semua tabel → gzip (retensi 14) + `--images` zip uploads (retensi 7); CLI cron atau HTTP `?token=` (setting backup_token); audit 'backup'.
+
+### Keterbatasan yang jujur
+- PHP tidak tersedia di sandbox (php/dnf/yum kosong; static binary tidak didapat) → kode diuji via review sintaks manual menyeluruh, belum dieksekusi. Uji penuh (login, CRUD, bulk, 2FA, API, backup, MySQL) tinggal buka /admin di cPanel — auto-install menjalankan skema baru pada request pertama.
+- Situs statis gh-pages tidak berubah → tidak ada redeploy.
+
+### Files
+- Baru: app/api.php, cron/backup.php, views/admin/{audit,api,twofa}.php, .env.example
+- Ubah: app/{schema,bootstrap,helpers}.php, admin/index.php, index.php, views/admin/{layout,list,settings}.php, DEPLOY.md, ROADMAP, WORKLOG
