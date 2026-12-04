@@ -50,6 +50,12 @@ Arsip gambar sekalian (retensi 7 zip): tambahkan `--images`. Tanpa CLI, backup v
 ```
 Pakai token yang sama; atau HTTP `https://domainmu.com/cron/report.php?token=…`.
 
+**Auto-check feed marketplace** (step 78 — uji 4 feed harian, alert email/WA bila rusak):
+```cron
+45 6 * * *  php /home/USER/public_html/cron/feeds.php
+```
+URL feed ada di Admin → 🛒 Feed Marketplace (Tokopedia TSV, Shopee CSV, Lazada CSV, Google Merchant XML — semua dari 1 sumber data produk).
+
 ## E. REST API v1 (step 70)
 
 1. Admin → **🔑 API** → Generate Key → salin (plaintext hanya tampil sekali; tersimpan sebagai hash).

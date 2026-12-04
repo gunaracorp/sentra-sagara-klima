@@ -353,6 +353,13 @@ switch ($p) {
 
     default:
 
+    case 'feeds':
+        admin_page('feeds', [
+            'rows' => (int)db()->query('SELECT COUNT(*) FROM products WHERE published = 1')->fetchColumn(),
+            'base' => base_url(),
+        ]);
+        break;
+
     case 'media':
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'resize_all') {
             verify_csrf();

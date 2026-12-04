@@ -406,3 +406,87 @@ function ssk_alt_suggestion(string $filename): string {
     $base = preg_replace('/^\d{8}-/', '', pathinfo($filename, PATHINFO_FILENAME));
     return trim(ucwords(str_replace(['-', '_'], ' ', $base))) ?: 'Gambar produk';
 }
+
+/* ---------- Fase 8: feed marketplace — satu sumber data (step 77/78) ---------- */
+
+function feed_rows(): array {
+    $out = [];
+    foreach (all_products() as $p) {
+        $desc = trim((string)($p['short_desc'] ?: strip_tags((string)($p['description'] ?? ''))));
+        if ($desc === '') $desc = $p['name'];
+        $desc = mb_substr($desc, 0, 3000);
+        $out[] = [
+            'sku' => ($p['sku'] ?? '') !== '' ? $p['sku'] : 'SSK-' . strtoupper(substr(md5($p['slug']), 0, 8)),
+            'name' => (string)$p['name'],
+            'desc' => $desc,
+            'price' => (int)$p['price'],
+            'stock' => $p['stock'] === null ? 999 : max(0, (int)$p['stock']),
+            'link' => url('/produk/' . $p['slug']),
+            'image' => url($p['images'][0] ?? '/assets/img/placeholder.webp'),
+            'brand' => (string)($p['_brand_name'] ?? ''),
+            'cat' => (string)($p['_cat_name'] ?? ''),
+            'min_order' => max(1, (int)($p['min_order'] ?? 1)),
+        ];
+    }
+    return $out;
+}
+
+function feed_clean(string $v): string {
+    return str_replace(["\t", "\r", "\n"], ' ', trim($v));
+}
+
+function feed_csv(string $header, array $rows): string {
+    $fh = fopen('php://temp', 'r+');
+    fwrite($fh, "\xEF\xBB\xBF"); // BOM agar Excel/Shopee baca UTF-8 dengan benar
+    fputcsv($fh, explode(',', $header));
+    foreach ($rows as $r) fputcsv($fh, $r);
+    rewind($fh);
+    return (string)stream_get_contents($fh);
+}
+
+function feed_tokopedia_tsv(): string {
+    $hdr = "Nama Produk\tKategori Tokopedia (sesuaikan)\tHarga (Rp)\tBerat (gram)\tStok\tDeskripsi\tURL Gambar Utama\tKondisi\tMin. Pemesanan\tSKU";
+    $lines = [$hdr];
+    foreach (feed_rows() as $r) {
+        $lines[] = implode("\t", [feed_clean($r['name']), feed_clean($r['cat'] ?: 'Elektronik'), number_format($r['price'], 0, ',', ''), '1000', $r['stock'], feed_clean($r['desc']), $r['image'], 'Baru', $r['min_order'], $r['sku']]);
+    }
+    return "\xEF\xBB\xBF" . implode("\r\n", $lines) . "\r\n";
+}
+
+function feed_shopee_csv(): string {
+    $rows = [];
+    foreach (feed_rows() as $r) {
+        $rows[] = [$r['sku'], $r['name'], $r['cat'] ?: 'Elektronik', $r['price'], $r['stock'], $r['desc'], $r['image'], '1.0', 'Baru'];
+    }
+    return feed_csv('Seller SKU,Product Name,Category,Price (IDR),Stock,Product Description,Main Image URL,Weight (kg),Condition', $rows);
+}
+
+function feed_lazada_csv(): string {
+    $rows = [];
+    foreach (feed_rows() as $r) {
+        $rows[] = [$r['sku'], $r['name'], $r['price'], $r['stock'], $r['image'], $r['desc'], $r['brand'], $r['cat'] ?: 'Elektronik', '1.0', 'active'];
+    }
+    return feed_csv('seller_sku,name,price,quantity,primary_image,description,brand,categories,weight_kg,status', $rows);
+}
+
+function feed_merchant_xml(): string {
+    $rows = feed_rows();
+    $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $x .= '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>' . "\n";
+    $x .= '<title>' . e(setting('site_name')) . ' — Produk</title><link>' . e(url('/')) . "</link>\n";
+    $x .= '<description>Feed Google Merchant — ' . e(setting('site_name')) . "</description>\n";
+    foreach ($rows as $r) {
+        $x .= "<item>\n";
+        $x .= '  <g:id>' . e($r['sku']) . "</g:id>\n";
+        $x .= '  <title>' . e($r['name']) . "</title>\n";
+        $x .= '  <description>' . e($r['desc']) . "</description>\n";
+        $x .= '  <link>' . e($r['link']) . "</link>\n";
+        $x .= '  <g:image_link>' . e($r['image']) . "</g:image_link>\n";
+        $x .= '  <g:price>' . $r['price'] . ' IDR</g:price>' . "\n";
+        $x .= '  <g:availability>' . ($r['stock'] > 0 ? 'in stock' : 'out of stock') . "</g:availability>\n";
+        if ($r['brand'] !== '') $x .= '  <g:brand>' . e($r['brand']) . "</g:brand>\n";
+        $x .= '  <g:condition>new</g:condition>' . "\n";
+        $x .= "</item>\n";
+    }
+    return $x . "</channel></rss>\n";
+}

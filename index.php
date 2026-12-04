@@ -89,6 +89,22 @@ if (str_starts_with($route, '/api/v1')) {
     exit;
 }
 
+/* ---------- Feed marketplace & Google Merchant (Fase 8 — step 77/78) ---------- */
+
+if (preg_match('#^/feeds/([a-z\-]+\.(?:tsv|csv|xml))$#', $route, $fM)) {
+    $map = ['tokopedia.tsv' => 'tokopedia', 'shopee.csv' => 'shopee', 'lazada.csv' => 'lazada', 'google-merchant.xml' => 'merchant'];
+    if (!isset($map[$fM[1]])) { http_response_code(404); exit('404'); }
+    header('Content-Type: ' . (str_ends_with($fM[1], '.xml') ? 'application/xml' : 'text/plain') . '; charset=UTF-8');
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
+    echo match ($map[$fM[1]]) {
+        'tokopedia' => feed_tokopedia_tsv(),
+        'shopee' => feed_shopee_csv(),
+        'lazada' => feed_lazada_csv(),
+        default => feed_merchant_xml(),
+    };
+    exit;
+}
+
 /* ---------- Dokumen cetak: invoice & penawaran (Fase 8 — step 74/75) ---------- */
 
 if (preg_match('#^/invoice/([A-Za-z0-9\-]+)$#', $route, $invM)) {
