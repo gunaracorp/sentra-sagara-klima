@@ -10,6 +10,46 @@ function fv(array|null $row, string $k): string {
   <a class="btn btn-ghost" href="?p=resource&r=<?= e($key) ?>">← Kembali</a>
 </div>
 
+<?php if ($key === 'product' && $isEdit): ?>
+<div class="panel" id="ai-gen">
+  <b>✨ AI God Mode</b> <small class="dim">— draft otomatis dari spesifikasi teknis (step 85). Review sebelum simpan.</small><br>
+  <button type="button" class="btn btn-ghost" id="ai-gen-btn" style="margin-top:6px">✨ Generate Draft Deskripsi + Meta</button>
+  <span id="ai-gen-status" class="dim"></span>
+</div>
+<script>
+(function () {
+  var b = document.getElementById('ai-gen-btn');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var f = document.querySelector('form.formgen');
+    if (!f) return;
+    var csrf = f.querySelector('input[name="_csrf"]');
+    var st = document.getElementById('ai-gen-status');
+    b.disabled = true; st.textContent = 'Membuat draft…';
+    var body = new FormData();
+    body.append('id', '<?= (int)($row['id'] ?? 0) ?>');
+    if (csrf) body.append('_csrf', csrf.value);
+    fetch('?p=product_gen', { method: 'POST', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        b.disabled = false;
+        if (d.error) { st.textContent = d.error; return; }
+        var setv = function (n, v, onlyEmpty) {
+          var el = f.querySelector('[name="' + n + '"]');
+          if (el && v && !(onlyEmpty && el.value)) el.value = v;
+        };
+        setv('description', d.description);
+        setv('short_desc', d.meta_description, true);
+        setv('meta_title', d.meta_title);
+        setv('meta_description', d.meta_description);
+        st.textContent = 'Draft terisi — silakan review & simpan ✔';
+      })
+      .catch(function () { b.disabled = false; st.textContent = 'Gagal — coba lagi.'; });
+  });
+})();
+</script>
+<?php endif; ?>
+
 <?php if ($errors): ?>
 <div class="adm-flash err">
   <ul><?php foreach ($errors as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul>

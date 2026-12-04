@@ -81,6 +81,29 @@ if ($route === '/api/search') {
     exit;
 }
 
+/* ---------- AI God Mode: Sagara + rekomendasi (Fase 9 — step 83/84) ---------- */
+
+if ($route === '/api/sagara') {
+    header('Content-Type: application/json; charset=UTF-8');
+    $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+    $msg = trim((string)($in['message'] ?? ''));
+    if ($msg === '' || mb_strlen($msg) > 500) {
+        http_response_code(422);
+        echo json_encode(['error' => 'Pesan wajib 1–500 karakter.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    echo json_encode(sagara_reply($msg), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($route === '/api/recommend') {
+    header('Content-Type: application/json; charset=UTF-8');
+    $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+    $skus = array_slice(array_filter(array_map('strval', (array)($in['skus'] ?? []))), 0, 12);
+    echo json_encode(['html' => ai_recommend_html($skus)], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 /* ---------- REST API v1 (step 70) ---------- */
 
 if (str_starts_with($route, '/api/v1')) {

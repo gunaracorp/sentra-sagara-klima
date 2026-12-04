@@ -15,7 +15,7 @@ $crumbs[$p['_brand_name'] ?? 'Merek'] = $p['_brand_slug'] ? url('merek/' . $p['_
 $crumbs[$p['name']] = url('produk/' . $p['slug']);
 
 /* Dynamic remarketing data (step 81) — dibaca tracking_head() di layout */
-$GLOBALS['SSK_TRACK_PRODUCT'] = ['sku' => $p['sku'], 'slug' => $p['slug'], 'name' => $p['name'], 'price' => $p['price']];
+$GLOBALS['SSK_TRACK_PRODUCT'] = ['sku' => $p['sku'], 'slug' => $p['slug'], 'name' => $p['name'], 'price' => $p['price'], 'brand' => $p['_brand_name'] ?? '', 'cat' => $p['_cat_name'] ?? ''];
 
 page('produk', ['p' => $p, 'related' => $related, 'waUrl' => $waUrl, 'crumbs' => $crumbs], [
     'title' => $p['meta_title'] ?: $p['name'],

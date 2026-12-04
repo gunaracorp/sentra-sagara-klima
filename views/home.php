@@ -33,6 +33,13 @@
   </div>
 </section>
 
+<section class="sec" id="ssk-recs" hidden>
+  <div class="wrap">
+    <header class="sec-head reveal"><h2>🧠 Rekomendasi Untukmu</h2><small class="dim">berdasarkan produk yang kamu lihat</small></header>
+    <div class="grid" id="ssk-recs-grid"></div>
+  </div>
+</section>
+
 <section class="sec">
   <div class="wrap">
     <header class="sec-head reveal"><h2>Pilih Kategori</h2><a class="sec-more" href="<?= url('katalog') ?>">Lihat semua →</a></header>

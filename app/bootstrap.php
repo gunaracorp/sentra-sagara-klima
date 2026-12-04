@@ -135,6 +135,10 @@ function default_settings(): array {
         'return_days' => '7',     // retur barang (hari) — masuk schema hasMerchantReturnPolicy produk
         'shipping_flat' => '0',   // ongkos dasar flat IDR (0 = gratis) — masuk schema shippingDetails
         'business_hours' => '',   // jam operasional: "Mo-Fr 08:00-17:00; Sa 08:00-14:00" — schema Store openingHours
+        'sagara_enabled' => '1',  // 1 = widget asisten AI Sagara tampil di storefront (step 83)
+        'ai_endpoint' => '',      // URL API kompatibel OpenAI — kosong = rule engine lokal (step 83)
+        'ai_key' => '',           // API key untuk ai_endpoint
+        'ai_model' => '',         // nama model, mis. gpt-4o-mini (default bila kosong)
     ];
 }
 
@@ -153,3 +157,4 @@ migrate_light();
 
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/ai.php';

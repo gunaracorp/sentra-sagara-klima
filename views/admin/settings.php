@@ -45,6 +45,12 @@
   <div class="frow"><label class="flabel">GA4 Measurement ID <small class="dim">format G-XXXXXXX — kosong = tag GA4 tak dimuat</small></label><input type="text" name="ga4_id" value="<?= e(setting('ga4_id')) ?>" placeholder="G-XXXXXXXXXX"></div>
   <div class="frow"><label class="flabel">Meta Pixel ID <small class="dim">untuk remarketing & konversi WhatsApp — kosong = pixel tak dimuat</small></label><input type="text" name="meta_pixel_id" value="<?= e(setting('meta_pixel_id')) ?>" placeholder="123456789012345"></div>
 
+  <h2>🧠 AI God Mode (Fase 9)</h2>
+  <div class="frow"><label class="flabel">Widget Asisten Sagara <small class="dim">1 = chatbot konsultasi tampil di storefront (step 83)</small></label><input type="text" name="sagara_enabled" value="<?= e(setting('sagara_enabled')) ?>" placeholder="1"></div>
+  <div class="frow"><label class="flabel">AI Endpoint (opsional) <small class="dim">API kompatibel OpenAI — kosong = rule engine lokal pintar tanpa biaya</small></label><input type="text" name="ai_endpoint" value="<?= e(setting('ai_endpoint')) ?>" placeholder="https://api.openai.com/v1/chat/completions"></div>
+  <div class="frow"><label class="flabel">AI API Key</label><input type="text" name="ai_key" value="<?= e(setting('ai_key')) ?>"></div>
+  <div class="frow"><label class="flabel">AI Model</label><input type="text" name="ai_model" value="<?= e(setting('ai_model')) ?>" placeholder="gpt-4o-mini"></div>
+
   <h2>🤖 Otomasi (Fase 8)</h2>
   <div class="frow"><label class="flabel">WA Gateway URL <small class="dim">webhook POST kompatibel Fonnte/Wablas — kosong = notifikasi WA nonaktif</small></label><input type="text" name="wa_gateway_url" value="<?= e(setting('wa_gateway_url')) ?>" placeholder="https://api.fonnte.com/send"></div>
   <div class="frow"><label class="flabel">WA Gateway Token</label><input type="text" name="wa_gateway_token" value="<?= e(setting('wa_gateway_token')) ?>"></div>

@@ -360,6 +360,18 @@ switch ($p) {
         ]);
         break;
 
+    case 'product_gen':
+        verify_csrf();
+        header('Content-Type: application/json; charset=UTF-8');
+        $st = db()->prepare('SELECT * FROM products WHERE id = ? LIMIT 1');
+        $st->execute([(int)($_POST['id'] ?? 0)]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) { http_response_code(404); echo json_encode(['error' => 'Produk tidak ditemukan'], JSON_UNESCAPED_UNICODE); break; }
+        $out = ai_generate_product(annotate_products([$r])[0]);
+        audit_log('ai_generate', 'product', (int)$r['id'], 'draft deskripsi+meta dibuat dari specs');
+        echo json_encode($out, JSON_UNESCAPED_UNICODE);
+        break;
+
     case 'media':
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'resize_all') {
             verify_csrf();

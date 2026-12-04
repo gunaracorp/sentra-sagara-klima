@@ -118,6 +118,10 @@ $qs = $_GET;
 <?php endif; ?>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<?php if (!empty($GLOBALS['SSK_TRACK_PRODUCT'])): $tp = $GLOBALS['SSK_TRACK_PRODUCT']; ?>
+<script>window.SSK_VIEW=<?= json_encode($tp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.SSK_BASE=<?= json_encode(base_url()) ?>;</script>
+<?php endif; ?>
 <script src="<?= asset('assets/js/app.js') ?>" defer></script>
+<?php if (setting('sagara_enabled') === '1'): ?><script src="<?= asset('assets/js/sagara.js') ?>" defer></script><?php endif; ?>
 </body>
 </html>
