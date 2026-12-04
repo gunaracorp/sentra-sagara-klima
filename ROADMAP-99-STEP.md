@@ -123,9 +123,9 @@
 ## 🧠 FASE 9 — AI GOD MODE (Step 83–92)
 *Lapisan kecerdasan yang membuat kompetitor kalah jauh.*
 
-83. 🔜 **Asisten AI "Sagara"** — chatbot konsultasi (rekomendasi dari kebutuhan ruangan).
-84. 🔜 **Rekomendasi personal** — riwayat lihat/keranjang → saran produk.
-85. 🔜 **Auto-generate deskripsi + meta** dari spesifikasi teknis (draft, editor review).
+83. ✅ **Asisten AI "Sagara"** — widget chat storefront: hitung PK dari luas ruangan, deteksi merek (Bitzer/Copeland/dst), intent harga/garansi/kirim/retur/kontak, pencarian produk — rule engine lokal nol-biaya + opsi LLM kompatibel OpenAI via Pengaturan.
+84. ✅ **Rekomendasi personal** — riwayat lihat disimpan di localStorage → blok "Rekomendasi Untukmu" di home via `/api/recommend` (kartu produk riil dari katalog).
+85. ✅ **Auto-generate deskripsi + meta** — tombol "✨ Generate Draft" di editor produk: deskripsi 3 paragraf + meta title/description dari specs (kapasitas, refrigerant, tegangan, aplikasi, garansi) — editor review sebelum simpan.
 86. 🔜 **Vision AI** — foto pelat kompresor → identifikasi model & stok pengganti.
 87. 🔜 **Pencarian suara** (Web Speech API, Bahasa Indonesia).
 88. 🔜 **Price intelligence** — pantau harga kompetitor per SKU kunci.
@@ -147,10 +147,11 @@
 
 ---
 
-### 📈 Kondisi Saat Ini (2026-12-04, setelah Sprint 6)
-- **Terpenuhi: 64/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · F7 8/10 · **F8 10/10 PENUH**).
-- Sprint 6 hasil: GOD MODE installer `install.php` (wizard 3 langkah ala WordPress, auto CREATE DATABASE, admin+config+lock) + PANDUAN-INSTALL.md + feed marketplace 4 toko dari 1 sumber data (77) + cron auto-check feed (78) + GA4/pixel/konversi WA (79) + retargeting dinamis (81).
-- Sprint 7 kandidat: Fase 9 AI GOD MODE awal (83 asisten Sagara, 85 auto-generate deskripsi, 84 rekomendasi) & Fase 6 sisa (55 EN+hreflang).
-- Step 31/58 perlu audit PSI nyata; 42/43/44/56 menunggu aset & data supplier; 72 staging menunggu cPanel; feeds/GA4/pixel diuji live di hosting + akun marketplace.
+### 📈 Kondisi Saat Ini (2026-12-04, setelah Sprint 7)
+- **Terpenuhi: 67/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · F7 8/10 · F8 10/10 · **F9 3/10**).
+- Sprint 6 hasil: GOD MODE installer + PANDUAN-INSTALL.md + feed marketplace 4 toko + cron auto-check + GA4/pixel/konversi WA + retargeting dinamis + SEO ENGINE v2 (gabungan Rank Math+Yoast+AIOSEO, schema kompresor industri penuh).
+- Sprint 7 hasil: asisten AI Sagara (83), rekomendasi personal (84), auto-generate deskripsi+meta (85) — semua rule engine lokal nol biaya, opsi LLM via Pengaturan.
+- Sprint 8 kandidat: Fase 9 lanjut (87 pencarian suara, 89 prediksi permintaan, 88 price intelligence) & Fase 6 sisa (55 EN+hreflang).
+- Step 31/58 perlu audit PSI nyata; 42/43/44/56 menunggu aset & data supplier; 72 staging menunggu cPanel; Sagara/rekomendasi diuji live di hosting.
 - Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).
 - Step 42/43/44 menunggu aset nyata dari pemilik (video, foto sudut, berat unit) — tidak diimprovisasi.

@@ -228,3 +228,23 @@ Konsensus 2025–26: **Rank Math #1** untuk kebanyakan situs (schema terlengkap,
 
 ### Verifikasi
 - php-parser OK ×4 file. Logika parser berat/jam/JSON-LD Bitzer CSH8573-720 diuji via mirror Python: weight 420 KGM ✓, 8 additionalProperty ✓, openingHours Mo-Fr/Sa ✓.
+
+## 2026-12-04 — Sprint 7: Fase 9 AI GOD MODE (awal) → 67/99
+
+### Step 83 — Asisten AI "Sagara"
+- Widget chat storefront (`assets/js/sagara.js`, vanilla, mobile-first, hormat reduced-motion) + API `/api/sagara`.
+- Rule engine lokal (`app/ai.php`): kalkulator luas→BTU→PK (±600 BTU/m², kelipatan 0,5), deteksi 16 merek kompresor, intent chiller/kompresor/spare part/condensing/evaporator, info harga/garansi/retur/kirim/kontak (dari settings), pencarian produk berbobot (nama+sku skor 3, specs skor 1).
+- Nol biaya nol API. Opsi LLM: setting `ai_endpoint`+`ai_key`+`ai_model` (kompatibel OpenAI) — jawab LLM dengan konteks katalog 15 produk, gagal → otomatis fallback rule engine. Toggle `sagara_enabled`.
+- Kartu produk di chat: gambar, brand, SKU, harga, link.
+
+### Step 84 — Rekomendasi personal
+- Riwayat lihat produk → localStorage (`ssk_viewed`, maks 20, dedup by SKU) via bridge `SSK_VIEW` di layout.
+- Blok "🧠 Rekomendasi Untukmu" di home (hidden bila tanpa riwayat) ← `/api/recommend` POST skus → kartu `partials/product-card` riil (riwayat dulu, diisi produk satu kategori/merek/featured).
+
+### Step 85 — Auto-generate deskripsi + meta
+- Admin → editor produk → tombol "✨ Generate Draft Deskripsi + Meta" (`?p=product_gen`, CSRF + audit log).
+- `ai_generate_product()`: 3 paragraf ID dari specs (kapasitas, refrigerant, tegangan, daya, aplikasi, suhu kerja, berat, kompatibilitas, garansi) + meta title ≤60 + meta description ≤158 dengan harga & stok. JS mengisi form (short_desc hanya bila kosong) — editor wajib review sebelum simpan.
+
+### Verifikasi
+- php-parser OK ×9 file + `node --check` sagara.js OK.
+- Mirror Python: 24 m² → 14.000 BTU ≈ 1,5 PK ✓; API 422 bila pesan kosong/>500 char.
