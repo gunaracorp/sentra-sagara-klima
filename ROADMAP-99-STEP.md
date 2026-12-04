@@ -113,8 +113,8 @@
 74. ✅ **Quotation builder** — `/penawaran` dari keranjang: nomor QTN, logo, berlaku 7 hari, CWA konfirmasi; PDF via cetak browser (print-optimized).
 75. ✅ **Invoice otomatis** bernomor seri `INV-YYYYMMDD-00001` + arsip di DB + halaman publik `/invoice/{kode}` siap cetak.
 76. ✅ **Manajemen stok** — kolom reorder point per produk + dashboard stok kritis dinamis + notifikasi email/WA saat stok menembus batas.
-77. 🔜 **Feed marketplace** Tokopedia/Shopee/Lazada dari satu sumber data.
-78. 🔜 **Google Merchant Center auto-feed** harian.
+77. ✅ **Feed marketplace** — `/feeds/tokopedia.tsv` · `/feeds/shopee.csv` · `/feeds/lazada.csv` dari satu sumber data produk aktif (BOM UTF-8, siap upload Seller Center).
+78. ✅ **Google Merchant Center auto-feed** — feed XML live dari DB (selalu segar; Merchant Center tinggal *scheduled fetch*) + `cron/feeds.php` health-check harian 4 feed dengan alert email/WA.
 79. ✅ **GA4 + Meta pixel** — field khusus di Pengaturan (G-… / Pixel ID) + auto-inject tag + konversi `whatsapp_click` (gtag & fbq).
 80. ✅ **Email transaksional** — order diterima (customer), status dikonfirmasi/dikirim/selesai (follow-up review)/batal — semua via status change di admin, ter-audit.
 81. ✅ **Audience retargeting** — event `ViewContent`/`view_item` dinamis per halaman produk (SKU, harga) → audiens Meta/Google siap diiklankan.
