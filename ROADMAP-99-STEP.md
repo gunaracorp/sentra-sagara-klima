@@ -103,22 +103,22 @@
 68. ✅ **Import/export Excel** — CSV BOM UTF-8 per resource + pesanan lengkap dgn detail item; gambar ikut via backup `--images` (zip).
 69. ✅ **Backup otomatis** — `cron/backup.php`: dump SQL gz retensi 14 (+7 zip gambar), via CLI cron atau token HTTP.
 70. ✅ **REST API v1** — `/api/v1/products(+{slug})/brands/categories/articles`, pagination+filter, auth `X-API-Key` (hash), kelola key di Admin → API.
-71. 🔜 **Media manager v2** — resize otomatis, saran alt-text.
-72. 🔜 **Subdomain staging** (uji.ssk…) sebelum setiap rilis besar.
+71. ✅ **Media manager v2** — resize otomatis ≤1600px saat upload (GD, skip gif/svg) + tombol batch resize + saran alt-text di media library.
+72. 🔜 **Subdomain staging** (uji.ssk…) — menunggu akses cPanel; panduan bisa mengikuti DEPLOY.md.
 
 ## 🤖 FASE 8 — OTOMASI BISNIS (Step 73–82)
 *Website yang bekerja sendiri saat kamu tidur.*
 
-73. 🔜 **WA gateway otomatis** — order masuk → notifikasi ke CS tanpa copy-paste.
-74. 🔜 **Quotation builder** — keranjang → PDF penawaran resmi berlogo.
-75. 🔜 **Invoice otomatis** bernomor seri + arsip.
-76. 🔜 **Manajemen stok** + reorder point + notifikasi stok kritis.
+73. ✅ **WA gateway otomatis** — order baru & stok kritis & laporan → webhook POST kompatibel Fonnte/Wablas (Pengaturan → Otomasi); fallback WA deep-link tetap ada.
+74. ✅ **Quotation builder** — `/penawaran` dari keranjang: nomor QTN, logo, berlaku 7 hari, CWA konfirmasi; PDF via cetak browser (print-optimized).
+75. ✅ **Invoice otomatis** bernomor seri `INV-YYYYMMDD-00001` + arsip di DB + halaman publik `/invoice/{kode}` siap cetak.
+76. ✅ **Manajemen stok** — kolom reorder point per produk + dashboard stok kritis dinamis + notifikasi email/WA saat stok menembus batas.
 77. 🔜 **Feed marketplace** Tokopedia/Shopee/Lazada dari satu sumber data.
 78. 🔜 **Google Merchant Center auto-feed** harian.
 79. 🔜 **GA4 + Meta pixel** + conversion tracking WhatsApp.
-80. 🔜 **Email transaksional** (order diterima, dikirim, follow-up review).
+80. ✅ **Email transaksional** — order diterima (customer), status dikonfirmasi/dikirim/selesai (follow-up review)/batal — semua via status change di admin, ter-audit.
 81. 🔜 **Audience retargeting** (visitor produk → iklan remarketing).
-82. 🔜 **Laporan mingguan otomatis** — penjualan, produk panas, stok (email/WA CS).
+82. ✅ **Laporan mingguan otomatis** — `cron/report.php`: penjualan, terlaris, stok kritis → email/WA + arsip `data/reports/` (retensi 12).
 
 ## 🧠 FASE 9 — AI GOD MODE (Step 83–92)
 *Lapisan kecerdasan yang membuat kompetitor kalah jauh.*
@@ -147,10 +147,10 @@
 
 ---
 
-### 📈 Kondisi Saat Ini (2026-12-03, setelah Sprint 4)
-- **Terpenuhi: 53/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · **F7 8/10**).
-- Sprint 4 hasil: Fase 7 dikunci — bulk edit, 2FA email, audit log + viewer, export CSV lengkap, backup cron, REST API v1 + API keys, .env.example, panduan cPanel.
-- Sprint 5 kandidat: Fase 6 sisa (EN+hreflang, CWV) & F7 sisa (media manager v2, staging) & Fase 8 awal.
-- Step 31/58 perlu audit Lighthouse/PSI nyata; 42/43/44/56 menunggu aset & data dari pemilik/supplier; 63/66/69 diuji penuh saat hosting cPanel aktif.
+### 📈 Kondisi Saat Ini (2026-12-04, setelah Sprint 5)
+- **Terpenuhi: 60/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · F7 8/10 · **F8 7/10**).
+- Sprint 5 hasil: invoice seri otomatis + surat penawaran + email transaksional + WA gateway + reorder point + stok kritis + laporan mingguan cron + media resize/alt + fix MySQL (reserved `key`, migration kolom DB lama).
+- Sprint 6 kandidat: Fase 8 sisa (77 feed marketplace, 78 Merchant auto-feed, 79 GA4/pixel, 81 retargeting) & Fase 6 sisa (EN+hreflang).
+- Step 31/58 perlu audit PSI nyata; 42/43/44/56 menunggu aset & data supplier; 72 staging menunggu cPanel; email/WA/MySQL diuji live di hosting.
 - Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).
 - Step 42/43/44 menunggu aset nyata dari pemilik (video, foto sudut, berat unit) — tidak diimprovisasi.

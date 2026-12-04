@@ -168,3 +168,26 @@ dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = 
 ### Files
 - Baru: app/api.php, cron/backup.php, views/admin/{audit,api,twofa}.php, .env.example
 - Ubah: app/{schema,bootstrap,helpers}.php, admin/index.php, index.php, views/admin/{layout,list,settings}.php, DEPLOY.md, ROADMAP, WORKLOG
+
+## 2026-12-04 — Sprint 5 (Fase 8): Otomasi Bisnis → 60/99 step
+
+### Sprint 5-A (74, 75, 80) — commit 85ff04b
+- **Invoice seri otomatis (75)**: `create_order` menulis `invoice_no = INV-YYYYMMDD-00001` (id sebagai seri); halaman publik cetak `/invoice/{code}` (standalone print-HTML berlogo, auto-print) + link di admin order-detail.
+- **Surat penawaran (74)**: `/penawaran` dari keranjang — nomor QTN, logo, berlaku 7 hari, tabel harga, catatan PPN/ongkir/grosir, CTA WA + tombol cetak PDF (browser print; PDF server-side menyusul bila butuh).
+- **Email transaksional (80)**: `send_mail()` + template per status (baru/dikonfirmasi/dikirim/selesai=review/batal); dikirim saat checkout & saat admin ubah status; ter-audit `email_order`.
+
+### Sprint 5-B (71, 73, 76, 82) — commit kedua
+- **Reorder point (76)**: kolom `products.reorder_point` (migration ringan), field admin, dashboard stok kritis dinamis (`CASE`), notifikasi email+WA saat stok menembus batas setelah order.
+- **WA gateway (73)**: `wa_gateway_send()` webhook POST kompatibel Fonnte/Wablas (Pengaturan → 🤖 Otomasi); notif pesanan baru + stok kritis + laporan.
+- **Laporan mingguan (82)**: `cron/report.php` — penjualan 7 hari, terlaris, stok kritis → email + WA + arsip `data/reports/` retensi 12; cron/HTTP token (pakai backup_token).
+- **Media manager v2 (71)**: resize otomatis ≤1600px saat upload (GD, skip gif/svg), tombol batch resize, saran alt-text dari nama file di media library.
+
+### Fix penting pre-existing (bonus)
+- **MySQL reserved `key`**: semua query settings kini pakai backtick `` `key` `` (SQLite & MySQL kompatibel) — jalur driver mysql kini konsisten.
+- **Migration ringan di DB lama**: sebelumnya hanya jalan saat install() pertama; sekarang `migrate_light()` dipanggil setiap request dari bootstrap → kolom baru (reorder_point, invoice_no) otomatis ada di DB lama.
+- `INSERT OR IGNORE` → fallback `INSERT IGNORE` (MySQL) di seeding settings.
+
+### Keterbatasan yang jujur
+- PHP runtime tak tersedia di sandbox → verifikasi via php-parser (20/20 file lolos) + review manual; email/WA/GD/cron diuji live di cPanel.
+- PDF invoice/penawaran = cetak browser (print-optimized); server-side PDF menunggu kebutuhan nyata.
+- Situs statis gh-pages tidak berubah → tanpa redeploy.
