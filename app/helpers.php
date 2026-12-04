@@ -166,6 +166,7 @@ function upload_image(string $field, string $subdir = 'media'): ?string {
     if (!is_dir($dir)) mkdir($dir, 0775, true);
     $name = date('Ymd') . '-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
     if (!move_uploaded_file($tmp, "$dir/$name")) { flash('Gagal menyimpan file.', 'error'); return null; }
+    ssk_img_resize("$dir/$name"); // step 71: resize otomatis saat upload
     return '/uploads/' . trim($subdir, '/') . '/' . $name;
 }
 
@@ -354,4 +355,54 @@ function doc_brand_header(string $docTitle): void {
     if ($logo) echo '<img src="' . e(url($logo)) . '" alt="' . e(setting('site_name')) . '">';
     echo '<h1>' . e(setting('site_name')) . '</h1><div class="dim">' . e(setting('tagline')) . '</div></div>';
     echo '<div class="dim ta-r"><b>' . e($docTitle) . '</b><br>' . nl2br(e(setting('address') ?: '')) . '<br>' . e(setting('phone') ?: '') . ' · ' . e(setting('email') ?: '') . '</div></div>';
+}
+
+/* ---------- Fase 8 lanjutan: WA gateway + resize gambar (step 71/73/76) ---------- */
+
+/* Kirim via WA gateway (webhook POST kompatibel Fonnte/Wablas). Nonaktif jika URL kosong. */
+function wa_gateway_send(string $target, string $message): bool {
+    $url = trim(setting('wa_gateway_url'));
+    if ($url === '' || $target === '') return false;
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query(['target' => preg_replace('/\D/', '', $target), 'message' => $message]),
+        CURLOPT_HTTPHEADER => ['Authorization: ' . setting('wa_gateway_token')],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 10,
+    ]);
+    $res = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    return $res !== false && $code >= 200 && $code < 300;
+}
+
+/* Resize gambar ke lebar maks 1600px saat upload/batch (step 71). Diam jika GD tidak tersedia. */
+function ssk_img_resize(string $path, int $max = 1600): bool {
+    if (!function_exists('imagecreatefromjpeg') || !is_file($path)) return false;
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (in_array($ext, ['gif', 'svg'], true)) return false;
+    $info = @getimagesize($path);
+    if (!$info || $info[0] <= $max) return false;
+    [$w, $h] = $info;
+    $dst = imagecreatetruecolor($max, (int)round($h * ($max / $w)));
+    switch ($ext) {
+        case 'jpg': case 'jpeg': $src = @imagecreatefromjpeg($path); $fn = 'imagejpeg'; break;
+        case 'png':
+            $src = @imagecreatefrompng($path);
+            imagealphablending($dst, false); imagesavealpha($dst, true); $fn = 'imagepng'; break;
+        case 'webp': $src = @imagecreatefromwebp($path); $fn = 'imagewebp'; break;
+        default: imagedestroy($dst); return false;
+    }
+    if (!$src) { imagedestroy($dst); return false; }
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, (int)imagesx($dst), (int)imagesy($dst), $w, $h);
+    $ok = $fn($dst, $path, $fn === 'imagepng' ? 6 : 82);
+    imagedestroy($src); imagedestroy($dst);
+    return (bool)$ok;
+}
+
+/* Saran alt-text dari nama file (step 71): 20260101-kompresor-daikin.jpg → "Kompresor Daikin" */
+function ssk_alt_suggestion(string $filename): string {
+    $base = preg_replace('/^\d{8}-/', '', pathinfo($filename, PATHINFO_FILENAME));
+    return trim(ucwords(str_replace(['-', '_'], ' ', $base))) ?: 'Gambar produk';
 }

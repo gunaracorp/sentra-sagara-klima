@@ -237,6 +237,20 @@ function create_order(array $d, array $items): string {
             $pdo->prepare('UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL')->execute([$i['qty'], $i['product_id']]);
         }
     }
+    /* Stok kritis → notifikasi email + WA gateway (step 76/73) */
+    $crit = [];
+    foreach ($items as $i) {
+        if (empty($i['product_id'])) continue;
+        $r = $pdo->query('SELECT name, stock, CASE WHEN reorder_point IS NOT NULL AND reorder_point > 0 THEN reorder_point ELSE 5 END AS thr FROM products WHERE id = ' . (int)$i['product_id'])->fetch(PDO::FETCH_ASSOC);
+        if ($r && $r['stock'] !== null && (int)$r['stock'] <= (int)$r['thr']) {
+            $crit[] = "{$r['name']} sisa {$r['stock']} (reorder point {$r['thr']})";
+        }
+    }
+    if ($crit) {
+        $msg = "⚠️ STOK KRITIS setelah pesanan $code:\n- " . implode("\n- ", $crit) . "\nCek: " . url('/admin?p=resource&r=product');
+        if (setting('notify_email')) send_mail(setting('notify_email'), '[' . setting('site_name') . "] Stok kritis — pesanan $code", $msg);
+        wa_gateway_send(setting('wa_number'), $msg);
+    }
     return $code;
 }
 
@@ -263,7 +277,7 @@ function dashboard_stats(): array {
     $s['orders_new'] = (int)$pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'baru'")->fetchColumn();
     $s['orders_total'] = (int)$pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn();
     $s['revenue'] = (int)$pdo->query("SELECT COALESCE(SUM(total),0) FROM orders WHERE status != 'batal'")->fetchColumn();
-    $s['low_stock'] = $pdo->query('SELECT name, slug, stock FROM products WHERE stock IS NOT NULL AND stock <= 5 AND published = 1 ORDER BY stock ASC LIMIT 8')->fetchAll(PDO::FETCH_ASSOC);
+    $s['low_stock'] = $pdo->query('SELECT name, slug, stock, reorder_point FROM products WHERE stock IS NOT NULL AND stock <= CASE WHEN reorder_point IS NOT NULL AND reorder_point > 0 THEN reorder_point ELSE 5 END AND published = 1 ORDER BY stock ASC LIMIT 8')->fetchAll(PDO::FETCH_ASSOC);
     $s['top_viewed'] = $pdo->query('SELECT name, slug, views FROM products WHERE published = 1 ORDER BY views DESC LIMIT 8')->fetchAll(PDO::FETCH_ASSOC);
     $s['recent_orders'] = $pdo->query('SELECT id, code, name, total, status, created_at FROM orders ORDER BY id DESC LIMIT 8')->fetchAll(PDO::FETCH_ASSOC);
     // order 14 hari terakhir untuk grafik

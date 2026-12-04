@@ -31,6 +31,7 @@ function admin_resources(): array {
                 ['name' => 'stock', 'label' => 'Stok', 'type' => 'number', 'hint' => 'Kosongkan jika stok tak terbatas'],
                 ['name' => 'unit', 'label' => 'Satuan', 'type' => 'text'],
                 ['name' => 'min_order', 'label' => 'Min. Order', 'type' => 'number'],
+                ['name' => 'reorder_point', 'label' => 'Reorder Point', 'type' => 'number', 'hint' => 'Batas stok kritis untuk notifikasi — kosongkan = pakai batas 5'],
                 ['name' => 'short_desc', 'label' => 'Deskripsi Singkat', 'type' => 'textarea'],
                 ['name' => 'description', 'label' => 'Deskripsi Lengkap (Markdown)', 'type' => 'editor'],
                 ['name' => 'specs', 'label' => 'Spesifikasi Teknis', 'type' => 'kv'],

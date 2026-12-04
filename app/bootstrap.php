@@ -74,12 +74,12 @@ function settings(): array {
     if ($s === null) {
         $s = default_settings();
         try {
-            foreach (db()->query('SELECT key, value FROM settings') as $row) {
+            foreach (db()->query('SELECT `key`, value FROM settings') as $row) {
                 $s[$row['key']] = $row['value'];
             }
         } catch (Throwable) {
             install(); // database belum ada → instal otomatis
-            foreach (db()->query('SELECT key, value FROM settings') as $row) $s[$row['key']] = $row['value'];
+            foreach (db()->query('SELECT `key`, value FROM settings') as $row) $s[$row['key']] = $row['value'];
         }
     }
     return $s;
@@ -91,12 +91,13 @@ function setting(string $key, string $default = ''): string {
 }
 
 function save_setting(string $key, string $value): void {
-    $st = db()->prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+    /* `key` = reserved word MySQL → selalu pakai backtick (kompatibel SQLite) */
+    $st = db()->prepare('INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value');
     try {
         $st->execute([$key, $value]);
     } catch (PDOException) {
         // MySQL: sintaks ON CONFLICT berbeda
-        $st = db()->prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');
+        $st = db()->prepare('INSERT INTO settings (`key`, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');
         $st->execute([$key, $value]);
     }
 }
@@ -127,6 +128,8 @@ function default_settings(): array {
         'currency' => 'IDR',
         '2fa_enabled' => '0',     // 1 = login admin wajib kode email 6 digit (step 66)
         'backup_token' => '',     // token URL untuk cron/backup.php via HTTP (kosong = hanya CLI)
+        'wa_gateway_url' => '',   // webhook WA kompatibel Fonnte/Wablas — kosong = WA gateway nonaktif (step 73)
+        'wa_gateway_token' => '', // token/Authorization untuk WA gateway
     ];
 }
 
@@ -140,6 +143,8 @@ try {
 } catch (Throwable) {
     install();
 }
+/* Migration ringan WAJIB jalan di setiap request — DB lama tetap dapat kolom versi baru */
+migrate_light();
 
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/seo.php';

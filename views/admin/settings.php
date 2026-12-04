@@ -38,6 +38,10 @@
     <input type="text" name="backup_token" value="<?= e(setting('backup_token')) ?>">
     <button class="btn btn-ghost btn-sm" type="button" onclick="this.previousElementSibling.value=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)">🎲 Generate</button></div>
 
+  <h2>🤖 Otomasi (Fase 8)</h2>
+  <div class="frow"><label class="flabel">WA Gateway URL <small class="dim">webhook POST kompatibel Fonnte/Wablas — kosong = notifikasi WA nonaktif</small></label><input type="text" name="wa_gateway_url" value="<?= e(setting('wa_gateway_url')) ?>" placeholder="https://api.fonnte.com/send"></div>
+  <div class="frow"><label class="flabel">WA Gateway Token</label><input type="text" name="wa_gateway_token" value="<?= e(setting('wa_gateway_token')) ?>"></div>
+
   <h2>🛠️ Mode</h2>
   <div class="frow"><label class="flabel">Maintenance Mode</label><label class="chip"><input type="checkbox" name="maintenance" value="1"<?= setting('maintenance') === '1' ? ' checked' : '' ?>> <span><?= setting('maintenance') === '1' ? 'Aktif (toko tertutup sementara)' : 'Nonaktif' ?></span></label></div>
 

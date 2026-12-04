@@ -213,6 +213,10 @@ if ($route === '/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     /* Email transaksional ke customer (step 80) */
     $newOrder = get_order($code);
     if ($newOrder) send_order_email($newOrder, 'baru');
+    /* Notifikasi WA gateway ke CS (step 73) — tanpa copy-paste */
+    if (setting('wa_number')) {
+        wa_gateway_send(setting('wa_number'), "🔔 PESANAN BARU $code\n{$d['name']} · {$d['phone']}\n" . money($d['total']) . "\nInvoice: " . url('/invoice/' . $code));
+    }
     redirect('checkout/sukses/' . $code);
 }
 

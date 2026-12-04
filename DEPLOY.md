@@ -44,6 +44,12 @@ Backup SQL semua tabel + retensi 14 file. cPanel → *Cron Jobs*:
 ```
 Arsip gambar sekalian (retensi 7 zip): tambahkan `--images`. Tanpa CLI, backup via HTTP: isi *Pengaturan → Backup Token* lalu `https://domainmu.com/cron/backup.php?token=…`.
 
+**Laporan mingguan otomatis** (step 82 — penjualan 7 hari, produk panas, stok kritis → email/WA CS + arsip `data/reports/`):
+```cron
+30 7 * * 1  php /home/USER/public_html/cron/report.php
+```
+Pakai token yang sama; atau HTTP `https://domainmu.com/cron/report.php?token=…`.
+
 ## E. REST API v1 (step 70)
 
 1. Admin → **🔑 API** → Generate Key → salin (plaintext hanya tampil sekali; tersimpan sebagai hash).

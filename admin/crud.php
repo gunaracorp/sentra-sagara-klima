@@ -163,5 +163,7 @@ function upload_image_multi(string $field, int $i, string $subdir): ?string {
     $dir = ssk_config()['upload_dir'] . '/' . trim($subdir, '/');
     if (!is_dir($dir)) mkdir($dir, 0775, true);
     $name = date('Ymd') . '-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
-    return move_uploaded_file($tmp, "$dir/$name") ? '/uploads/' . trim($subdir, '/') . '/' . $name : null;
+    $moved = move_uploaded_file($tmp, "$dir/$name");
+    if ($moved) ssk_img_resize("$dir/$name"); // step 71: resize otomatis saat upload
+    return $moved ? '/uploads/' . trim($subdir, '/') . '/' . $name : null;
 }

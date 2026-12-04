@@ -354,6 +354,16 @@ switch ($p) {
     default:
 
     case 'media':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'resize_all') {
+            verify_csrf();
+            $n = 0;
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(ssk_config()['upload_dir'], FilesystemIterator::SKIP_DOTS)) as $f) {
+                if ($f->isFile() && ssk_img_resize($f->getPathname())) $n++;
+            }
+            audit_log('media_resize', 'media', null, "$n gambar di-resize ≤1600px");
+            flash("$n gambar di-resize ke lebar maks 1600px.");
+            redirect('/admin?p=media');
+        }
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'del') {
             verify_csrf();
             $path = realpath(SSK_ROOT . '/' . ltrim((string)($_POST['path'] ?? ''), '/'));

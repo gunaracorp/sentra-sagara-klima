@@ -19,7 +19,7 @@ function install(): void {
         "categories (id $auto, slug VARCHAR(190) UNIQUE, name VARCHAR(190), parent_id INT NULL, description $text, image VARCHAR(255), sort INT DEFAULT 0)",
         "brands (id $auto, slug VARCHAR(190) UNIQUE, name VARCHAR(190), logo VARCHAR(255), description $text, sort INT DEFAULT 0)",
         "products (id $auto, sku VARCHAR(80), slug VARCHAR(220) UNIQUE, name VARCHAR(255), brand_id INT NULL, category_id INT NULL,
-            price INT DEFAULT 0, compare_at INT NULL, stock INT NULL, unit VARCHAR(30) DEFAULT 'unit', min_order INT DEFAULT 1,
+            price INT DEFAULT 0, compare_at INT NULL, stock INT NULL, reorder_point INT DEFAULT 0, unit VARCHAR(30) DEFAULT 'unit', min_order INT DEFAULT 1,
             short_desc $text, description $text, specs $text, features $text, compatible $text, tiers $text,
             badge VARCHAR(60), warranty VARCHAR(120), images $text, rating REAL NULL, reviews INT DEFAULT 0, sold INT DEFAULT 0,
             featured INT DEFAULT 0, is_new INT DEFAULT 0, published INT DEFAULT 1, views INT DEFAULT 0,
@@ -29,7 +29,7 @@ function install(): void {
             meta_title VARCHAR(255), meta_description VARCHAR(300), views INT DEFAULT 0, created_at VARCHAR(30))",
         "testimonials (id $auto, name VARCHAR(120), role VARCHAR(190), content $text, rating INT DEFAULT 5, approved INT DEFAULT 1)",
         "faqs (id $auto, question $text, answer $text, sort INT DEFAULT 0)",
-        "orders (id $auto, code VARCHAR(30) UNIQUE, name VARCHAR(150), phone VARCHAR(40), email VARCHAR(190), address $text, note $text,
+        "orders (id $auto, code VARCHAR(30) UNIQUE, invoice_no VARCHAR(40) DEFAULT '', name VARCHAR(150), phone VARCHAR(40), email VARCHAR(190), address $text, note $text,
             subtotal INT DEFAULT 0, shipping INT DEFAULT 0, tax INT DEFAULT 0, total INT DEFAULT 0,
             status VARCHAR(30) DEFAULT 'baru', payment_method VARCHAR(60) DEFAULT 'transfer', ip VARCHAR(60),
             created_at VARCHAR(30), updated_at VARCHAR(30))",
@@ -55,16 +55,33 @@ function install(): void {
         try { $pdo->exec("CREATE INDEX idx_{$tbl}_{$col} ON {$tbl} ({$col})"); } catch (Throwable) {}
     }
 
-    // Migration ringan: kolom yang ditambahkan di versi baru dijamin ada (aman dijalankan ulang)
-    foreach ([['products', 'images', $text]] as [$t, $c, $type]) {
-        try { $pdo->exec("ALTER TABLE $t ADD COLUMN $c $type"); } catch (Throwable) {}
-    }
+    // Migration ringan: kolom yang ditambahkan di versi baru dijamin ada (juga dipanggil setiap request dari bootstrap)
+    migrate_light();
 
     seed_data($driver);
 
-    // Pengaturan default (hanya jika belum ada)
-    $st = $pdo->prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
-    foreach (default_settings() as $k => $v) $st->execute([$k, $v]);
+    // Pengaturan default (hanya jika belum ada) — `key` reserved di MySQL, wajib backtick
+    $st = $pdo->prepare('INSERT OR IGNORE INTO settings (`key`, value) VALUES (?, ?)');
+    foreach (default_settings() as $k => $v) {
+        try {
+            $st->execute([$k, $v]);
+        } catch (PDOException) {
+            $st = $pdo->prepare('INSERT IGNORE INTO settings (`key`, value) VALUES (?, ?)');
+            $st->execute([$k, $v]);
+        }
+    }
+}
+
+/* Migration ringan — dipanggil dari install() DAN bootstrap (DB lama ikut dapat kolom baru) */
+function migrate_light(): void {
+    $text = ssk_config()['db']['driver'] === 'mysql' ? 'LONGTEXT' : 'TEXT';
+    foreach ([
+        ['products', 'images', $text],
+        ['products', 'reorder_point', 'INT DEFAULT 0'],
+        ['orders', 'invoice_no', "VARCHAR(40) DEFAULT ''"],
+    ] as [$t, $c, $type]) {
+        try { db()->exec("ALTER TABLE $t ADD COLUMN $c $type"); } catch (Throwable) {}
+    }
 }
 
 function seed_data(string $driver): void {
