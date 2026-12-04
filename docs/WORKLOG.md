@@ -191,3 +191,24 @@ dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = 
 - PHP runtime tak tersedia di sandbox → verifikasi via php-parser (20/20 file lolos) + review manual; email/WA/GD/cron diuji live di cPanel.
 - PDF invoice/penawaran = cetak browser (print-optimized); server-side PDF menunggu kebutuhan nyata.
 - Situs statis gh-pages tidak berubah → tanpa redeploy.
+
+## 2026-12-04 — Sprint 6: GOD MODE Installer + Feed Marketplace + Tracking → 64/99, Fase 8 TUNTAS
+
+### Sprint 6-A — GOD MODE Installer (bonus di luar step)
+- `install.php`: wizard 3 langkah (syarat server → database → toko & admin), gaya WordPress 5-minute install.
+  - SQLite = 0 database; MySQL cPanel = 1 database + 1 user (jawaban untuk pemilik toko).
+  - God mode: **auto CREATE DATABASE** bila user punya hak, tulis config.php otomatis, schema 13 tabel + seed + akun admin + settings toko sekaligus, `install.lock` pengaman, deteksi "sudah terinstall".
+- `PANDUAN-INSTALL.md`: jalur A (SQLite) & B (MySQL cPanel step-by-step), checklist pasca-install, troubleshooting, perbandingan vs WordPress.
+
+### Sprint 6-B (77, 78)
+- **Feed marketplace 1 sumber data (77)**: `/feeds/tokopedia.tsv` (BOM+TSV), `/feeds/shopee.csv`, `/feeds/lazada.csv`, `/feeds/google-merchant.xml` (RSS g:) — semua live dari produk aktif, selalu segar. Halaman Admin → 🛒 Feed Marketplace berisi URL + cara aktivasi tiap marketplace.
+- **Auto-check harian (78)**: `cron/feeds.php` uji 4 feed (HTTP 200 + ukuran) → alert email/WA bila rusak; log `data/logs/feed-check.log`. Merchant Center cukup diset *scheduled fetch* sekali.
+
+### Sprint 6-C (79, 81)
+- **GA4 + Meta Pixel (79)**: field `ga4_id` & `meta_pixel_id` di Pengaturan → tag di-inject otomatis di layout; klik link WhatsApp dicatat sebagai `whatsapp_click` (gtag) & `WhatsAppClick` (fbq) — konversi terukur.
+- **Retargeting dinamis (81)**: halaman produk mengirim `ViewContent`/`view_item` (content_ids=SKU, value=harga) → audiens remarketing Meta/Google siap dibuat.
+- Nol impact saat ID kosong (tag tak dimuat sama sekali — tetap cepat).
+
+### Verifikasi
+- php-parser OK untuk semua file baru/ubah (installer, feeds, cron, layout, produk, settings, bootstrap).
+- Tanpa PHP runtime di sandbox → uji live di cPanel (installer, feed URL, cron, tag tracking).

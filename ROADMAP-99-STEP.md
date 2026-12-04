@@ -115,9 +115,9 @@
 76. ✅ **Manajemen stok** — kolom reorder point per produk + dashboard stok kritis dinamis + notifikasi email/WA saat stok menembus batas.
 77. 🔜 **Feed marketplace** Tokopedia/Shopee/Lazada dari satu sumber data.
 78. 🔜 **Google Merchant Center auto-feed** harian.
-79. 🔜 **GA4 + Meta pixel** + conversion tracking WhatsApp.
+79. ✅ **GA4 + Meta pixel** — field khusus di Pengaturan (G-… / Pixel ID) + auto-inject tag + konversi `whatsapp_click` (gtag & fbq).
 80. ✅ **Email transaksional** — order diterima (customer), status dikonfirmasi/dikirim/selesai (follow-up review)/batal — semua via status change di admin, ter-audit.
-81. 🔜 **Audience retargeting** (visitor produk → iklan remarketing).
+81. ✅ **Audience retargeting** — event `ViewContent`/`view_item` dinamis per halaman produk (SKU, harga) → audiens Meta/Google siap diiklankan.
 82. ✅ **Laporan mingguan otomatis** — `cron/report.php`: penjualan, terlaris, stok kritis → email/WA + arsip `data/reports/` (retensi 12).
 
 ## 🧠 FASE 9 — AI GOD MODE (Step 83–92)
@@ -147,10 +147,10 @@
 
 ---
 
-### 📈 Kondisi Saat Ini (2026-12-04, setelah Sprint 5)
-- **Terpenuhi: 60/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · F7 8/10 · **F8 7/10**).
-- Sprint 5 hasil: invoice seri otomatis + surat penawaran + email transaksional + WA gateway + reorder point + stok kritis + laporan mingguan cron + media resize/alt + fix MySQL (reserved `key`, migration kolom DB lama).
-- Sprint 6 kandidat: Fase 8 sisa (77 feed marketplace, 78 Merchant auto-feed, 79 GA4/pixel, 81 retargeting) & Fase 6 sisa (EN+hreflang).
-- Step 31/58 perlu audit PSI nyata; 42/43/44/56 menunggu aset & data supplier; 72 staging menunggu cPanel; email/WA/MySQL diuji live di hosting.
+### 📈 Kondisi Saat Ini (2026-12-04, setelah Sprint 6)
+- **Terpenuhi: 64/99 step** (F1 penuh · F2 hampir · F3 9/10 · F4 6/10 · F5 2/8 · F6 6/10 · F7 8/10 · **F8 10/10 PENUH**).
+- Sprint 6 hasil: GOD MODE installer `install.php` (wizard 3 langkah ala WordPress, auto CREATE DATABASE, admin+config+lock) + PANDUAN-INSTALL.md + feed marketplace 4 toko dari 1 sumber data (77) + cron auto-check feed (78) + GA4/pixel/konversi WA (79) + retargeting dinamis (81).
+- Sprint 7 kandidat: Fase 9 AI GOD MODE awal (83 asisten Sagara, 85 auto-generate deskripsi, 84 rekomendasi) & Fase 6 sisa (55 EN+hreflang).
+- Step 31/58 perlu audit PSI nyata; 42/43/44/56 menunggu aset & data supplier; 72 staging menunggu cPanel; feeds/GA4/pixel diuji live di hosting + akun marketplace.
 - Fase 7 = momen pindah hosting: CMS admin online dengan **MySQL** (keputusan teknis lihat `docs/DECISIONS.md`).
 - Step 42/43/44 menunggu aset nyata dari pemilik (video, foto sudut, berat unit) — tidak diimprovisasi.
