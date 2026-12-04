@@ -38,6 +38,10 @@
     <input type="text" name="backup_token" value="<?= e(setting('backup_token')) ?>">
     <button class="btn btn-ghost btn-sm" type="button" onclick="this.previousElementSibling.value=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)">🎲 Generate</button></div>
 
+  <h2>📈 Marketing & Retargeting (Fase 8)</h2>
+  <div class="frow"><label class="flabel">GA4 Measurement ID <small class="dim">format G-XXXXXXX — kosong = tag GA4 tak dimuat</small></label><input type="text" name="ga4_id" value="<?= e(setting('ga4_id')) ?>" placeholder="G-XXXXXXXXXX"></div>
+  <div class="frow"><label class="flabel">Meta Pixel ID <small class="dim">untuk remarketing & konversi WhatsApp — kosong = pixel tak dimuat</small></label><input type="text" name="meta_pixel_id" value="<?= e(setting('meta_pixel_id')) ?>" placeholder="123456789012345"></div>
+
   <h2>🤖 Otomasi (Fase 8)</h2>
   <div class="frow"><label class="flabel">WA Gateway URL <small class="dim">webhook POST kompatibel Fonnte/Wablas — kosong = notifikasi WA nonaktif</small></label><input type="text" name="wa_gateway_url" value="<?= e(setting('wa_gateway_url')) ?>" placeholder="https://api.fonnte.com/send"></div>
   <div class="frow"><label class="flabel">WA Gateway Token</label><input type="text" name="wa_gateway_token" value="<?= e(setting('wa_gateway_token')) ?>"></div>

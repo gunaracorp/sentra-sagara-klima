@@ -490,3 +490,30 @@ function feed_merchant_xml(): string {
     }
     return $x . "</channel></rss>\n";
 }
+
+/* ---------- Fase 8: GA4 + Meta pixel + WA conversion + remarketing (step 79/81) ---------- */
+
+function tracking_head(): string {
+    $ga = trim(setting('ga4_id'));
+    $px = trim(setting('meta_pixel_id'));
+    if ($ga === '' && $px === '') return '';
+    $out = '';
+    if ($ga !== '') {
+        $out .= '<!-- GA4 -->' . "\n";
+        $out .= '<script async src="https://www.googletagmanager.com/gtag/js?id=' . e($ga) . '"></script>' . "\n";
+        $out .= "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','" . e($ga) . "');</script>\n";
+    }
+    if ($px !== '') {
+        $out .= "<!-- Meta Pixel -->\n<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','" . e($px) . "');fbq('track','PageView');</script>\n";
+    }
+    /* Conversion tracking klik WhatsApp (step 79) */
+    $out .= "<script>\ndocument.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest?ev.target.closest('a[href*=\"wa.me\"],a[href*=\"api.whatsapp.com\"]'):null;if(!a)return;if(window.gtag)gtag('event','whatsapp_click',{event_category:'contact',event_label:location.pathname});if(window.fbq)fbq('trackCustom','WhatsAppClick',{source_page:location.pathname});});\n</script>\n";
+    /* Dynamic remarketing halaman produk (step 81) */
+    if (!empty($GLOBALS['SSK_TRACK_PRODUCT'])) {
+        $tp = $GLOBALS['SSK_TRACK_PRODUCT'];
+        $id = ($tp['sku'] ?? '') !== '' ? $tp['sku'] : (string)$tp['slug'];
+        $j = json_encode(['content_name' => (string)$tp['name'], 'content_ids' => [$id], 'content_type' => 'product', 'value' => (int)$tp['price'], 'currency' => 'IDR'], JSON_UNESCAPED_UNICODE);
+        $out .= "<script>if(window.fbq)fbq('track','ViewContent',$j);if(window.gtag)gtag('event','view_item',$j);</script>\n";
+    }
+    return $out;
+}

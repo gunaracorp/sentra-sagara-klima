@@ -9,6 +9,7 @@ $qs = $_GET;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?= seo_head($seo ?? []) ?>
+<?= tracking_head() ?>
 <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
 </head>
 <?php $flashes = get_flashes(); ?>

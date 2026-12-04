@@ -130,6 +130,8 @@ function default_settings(): array {
         'backup_token' => '',     // token URL untuk cron/backup.php via HTTP (kosong = hanya CLI)
         'wa_gateway_url' => '',   // webhook WA kompatibel Fonnte/Wablas — kosong = WA gateway nonaktif (step 73)
         'wa_gateway_token' => '', // token/Authorization untuk WA gateway
+        'ga4_id' => '',           // GA4 Measurement ID (G-XXXXXXX) — kosong = tak dimuat (step 79)
+        'meta_pixel_id' => '',    // Meta Pixel ID untuk remarketing (step 79/81)
     ];
 }
 
