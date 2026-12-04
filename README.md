@@ -16,6 +16,8 @@ Kompresor AC · Spare Part · Refrigerant · Chiller · Aksesoris — 151 produk
 
 ## 🚀 Apa Ini?
 
+**⚡ Install 5 menit ala WordPress (lebih canggih): buka `install.php` → 3 langkah → semua 13 tabel + admin otomatis. Panduan lengkap: `PANDUAN-INSTALL.md` (cukup 1 database MySQL, atau SQLite tanpa database sama sekali).**
+
 Website toko + CMS pribadi yang di-**merge dari 3 situs lama** (BMP, Juragan Kompresor, KompresNusa) menjadi satu platform. Dibangun PHP murni (tanpa framework) supaya:
 
 1. **Jalan di shared hosting mana pun** (cPanel, PHP 8.1+) — upload, selesai.
