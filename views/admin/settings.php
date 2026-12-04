@@ -23,6 +23,9 @@
   <div class="frow"><label class="flabel">Akhiran Judul SEO</label><input type="text" name="seo_title_suffix" value="<?= e(setting('seo_title_suffix')) ?>"></div>
   <div class="frow"><label class="flabel">Meta Default</label><textarea name="meta_default" rows="2"><?= e(setting('meta_default')) ?></textarea></div>
   <div class="frow"><label class="flabel">Gambar OG Default <small class="dim">path, mis. /assets/img/hero/hero-main.webp</small></label><input type="text" name="og_image" value="<?= e(setting('og_image')) ?>"></div>
+  <div class="frow"><label class="flabel">Jam Operasional (Local SEO) <small class="dim">format: Mo-Fr 08:00-17:00; Sa 08:00-14:00</small></label><input type="text" name="business_hours" value="<?= e(setting('business_hours')) ?>" placeholder="Mo-Fr 08:00-17:00; Sa 08:00-14:00"></div>
+  <div class="frow"><label class="flabel">Retur Barang (hari) <small class="dim">masuk schema produk Google (MerchantReturnDays)</small></label><input type="text" name="return_days" value="<?= e(setting('return_days')) ?>"></div>
+  <div class="frow"><label class="flabel">Ongkos Kirim Flat (IDR) <small class="dim">0 = gratis — masuk schema shippingDetails produk</small></label><input type="text" name="shipping_flat" value="<?= e(setting('shipping_flat')) ?>"></div>
   <div class="frow"><label class="flabel">Snippet Analytics / Verifikasi <small class="dim">tempel tag GA4 atau meta verifikasi Search Console</small></label><textarea name="analytics_snippet" rows="3"><?= e(setting('analytics_snippet')) ?></textarea></div>
 
   <h2>🧾 Transaksi</h2>

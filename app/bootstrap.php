@@ -132,6 +132,9 @@ function default_settings(): array {
         'wa_gateway_token' => '', // token/Authorization untuk WA gateway
         'ga4_id' => '',           // GA4 Measurement ID (G-XXXXXXX) — kosong = tak dimuat (step 79)
         'meta_pixel_id' => '',    // Meta Pixel ID untuk remarketing (step 79/81)
+        'return_days' => '7',     // retur barang (hari) — masuk schema hasMerchantReturnPolicy produk
+        'shipping_flat' => '0',   // ongkos dasar flat IDR (0 = gratis) — masuk schema shippingDetails
+        'business_hours' => '',   // jam operasional: "Mo-Fr 08:00-17:00; Sa 08:00-14:00" — schema Store openingHours
     ];
 }
 

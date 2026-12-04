@@ -212,3 +212,19 @@ dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = 
 ### Verifikasi
 - php-parser OK untuk semua file baru/ubah (installer, feeds, cron, layout, produk, settings, bootstrap).
 - Tanpa PHP runtime di sandbox → uji live di cPanel (installer, feed URL, cron, tag tracking).
+
+## 2026-12-04 — SEO ENGINE v2: Gabungan 3 Plugin WP Teratas (Rank Math + Yoast + AIOSEO), spesial kompresor besar
+
+### Riset (jujur, dari pencarian web)
+Konsensus 2025–26: **Rank Math #1** untuk kebanyakan situs (schema terlengkap, redirects, multi-keyword, versi gratis kaya) — elsner.com Dec 2026 & rankworker.com. **Yoast** terkuat di readability/metadata/image sitemap. **AIOSEO** terkuat di local SEO/OG product/sitemap. (Catatan: aioseo.com sendiri mengklaim #1 — bias vendor, diabaikan.)
+
+### Fitur gabungan yang diimplementasikan (app/seo.php v2)
+- **Rank Math-style**: Product schema diperkaya — `mpn` + `model` = kode model (mis. Bitzer CSH8573-720), `category`, `itemCondition`, `additionalProperty` (semua spesifikasi teknis: refrigerant, tegangan, daya, aplikasi...), `weight` QuantitativeValue KGM dari specs, `priceValidUntil` +1 tahun, meta keywords per produk.
+- **Yoast-style**: robots `max-snippet:-1, max-image-preview:large, max-video-preview:-1`, image sitemap (6 gambar/produk + cover artikel), og:image width/height dari file, RSS alternate.
+- **AIOSEO-style**: Local SEO — `openingHoursSpecification` (setting "Mo-Fr 08:00-17:00; Sa 08:00-14:00" di-parse), areaServed Indonesia, OG Product tags (`product:price/availability/brand/category/retailer_item_id`) + Twitter product data (Harga/Ketersediaan).
+- **Google Merchant-ready (2024+ requirement)**: `hasMerchantReturnPolicy` (return_days dari Pengaturan, default 7 hari) + `shippingDetails` (shipping_flat IDR + deliveryTime) di tiap Offer — yang di WP butuh plugin tambahan.
+- hreflang x-default + id-ID (siap EN step 55).
+- Pengaturan baru: Jam Operasional, Retur (hari), Ongkir Flat — semua feed schema otomatis.
+
+### Verifikasi
+- php-parser OK ×4 file. Logika parser berat/jam/JSON-LD Bitzer CSH8573-720 diuji via mirror Python: weight 420 KGM ✓, 8 additionalProperty ✓, openingHours Mo-Fr/Sa ✓.

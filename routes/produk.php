@@ -22,5 +22,18 @@ page('produk', ['p' => $p, 'related' => $related, 'waUrl' => $waUrl, 'crumbs' =>
     'description' => $p['meta_description'] ?: excerpt($p['short_desc'] ?: $p['description'], 158),
     'image' => $p['images'][0],
     'type' => 'product',
+    'keywords' => implode(', ', array_filter([
+        $p['name'], $p['sku'], $p['_brand_name'] ?? '',
+        trim(($p['_brand_name'] ?? '') . ' ' . ($p['_cat_name'] ?? '')),
+        'kompresor ' . ($p['_brand_name'] ?? ''),
+        'jual spare part HVAC Indonesia',
+    ])),
+    'product_data' => [
+        'price' => $p['price'],
+        'in_stock' => ($p['stock'] === null || $p['stock'] > 0),
+        'brand' => $p['_brand_name'] ?? '',
+        'category' => $p['_cat_name'] ?? '',
+        'sku' => $p['sku'],
+    ],
     'jsonld' => [ld_product($p), ld_breadcrumb($crumbs)],
 ]);
