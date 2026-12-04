@@ -263,3 +263,95 @@ function audit_log(string $action, string $entity = '', ?int $entityId = null, s
         // audit tidak boleh mematahkan aplikasi
     }
 }
+
+/* ---------- Fase 8: email transaksional + dokumen cetak (step 74/75/80) ---------- */
+
+function send_mail(string $to, string $subject, string $body): bool {
+    if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    $from = 'no-reply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body,
+        "From: " . setting('site_name') . " <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\n");
+    if (!$ok) error_log("[mail] gagal ke $to — $subject");
+    return $ok;
+}
+
+/* Nomor invoice seri otomatis: INV-YYYYMMDD-00001 (id order sebagai penomoran) */
+function order_invoice_no(array $o): string {
+    if (!empty($o['invoice_no'])) return (string)$o['invoice_no'];
+    $no = 'INV-' . date('Ymd', strtotime((string)$o['created_at'])) . '-' . str_pad((string)$o['id'], 5, '0', STR_PAD_LEFT);
+    db()->prepare('UPDATE orders SET invoice_no = ? WHERE id = ? AND (invoice_no IS NULL OR invoice_no = \'\')')
+        ->execute([$no, (int)$o['id']]);
+    return $no;
+}
+
+/* Body email per status pesanan (step 80) */
+function order_email_body(array $o, string $event): array {
+    $site = setting('site_name');
+    $lines = [];
+    foreach ($o['items'] as $i) $lines[] = "- {$i['name']} x{$i['qty']} = " . money($i['price'] * $i['qty']);
+    $items = implode("\n", $lines);
+    $inv = url('/invoice/' . $o['code']);
+    $foot = "\n\nButuh bantuan? Balas email ini atau hubungi kami" . (setting('wa_number') ? ' via WhatsApp: wa.me/' . preg_replace('/\D/', '', setting('wa_number')) : '') . ".\n-- $site";
+    switch ($event) {
+        case 'baru':
+            return ["[$site] Pesanan $o[code] diterima",
+                "Halo {$o['name']},\n\nTerima kasih! Pesanan kamu sudah kami terima.\n\n$items\n\nSubtotal: " . money($o['subtotal']) . ($o['tax'] > 0 ? "\nPPN: " . money($o['tax']) : '') . "\nTotal (belum termasuk ongkir): " . money($o['total']) . "\n\nTim CS akan menghubungi kamu untuk konfirmasi stok & ongkir.\nInvoice: $inv$foot"];
+        case 'dikonfirmasi':
+            return ["[$site] Pesanan $o[code] dikonfirmasi",
+                "Halo {$o['name']},\n\nPesanan kamu sudah dikonfirmasi dan menunggu pembayaran.\nTotal pembayaran: " . money($o['total']) . " + ongkir.\n\nInvoice: $inv$foot"];
+        case 'dikirim':
+            return ["[$site] Pesanan $o[code] sedang dikirim",
+                "Halo {$o['name']},\n\nPesanan kamu sedang dalam perjalanan. Nomor resi akan dikirim via WhatsApp.\n\nInvoice: $inv$foot"];
+        case 'selesai':
+            return ["[$site] Pesanan $o[code] selesai — bagaimana pengalamanmu?",
+                "Halo {$o['name']},\n\nPesanan kamu sudah selesai. Senang sekali kalau kamu mau memberi ulasan produk yang kamu beli — ulasanmu membantu pembeli lain.\n\nTerima kasih sudah berbelanja di $site.$foot"];
+        case 'batal':
+            return ["[$site] Pesanan $o[code] dibatalkan",
+                "Halo {$o['name']},\n\nSesuai permintaan/tinjauan kami, pesanan $o[code] dibatalkan. Kalau ini tidak sesuai, hubungi kami ya.$foot"];
+    }
+    return [];
+}
+
+function send_order_email(array $o, string $event): void {
+    if (empty($o['email'])) return;
+    $m = order_email_body($o, $event);
+    if ($m && send_mail($o['email'], $m[0], $m[1])) {
+        audit_log('email_order', 'order', (int)$o['id'], "$event → {$o['email']}");
+    }
+}
+
+/* ---------- Kerangka HTML dokumen cetak (invoice/penawaran) ---------- */
+
+function print_doc_start(string $title): void {
+    header('Content-Type: text/html; charset=UTF-8');
+    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($title) ?></title><meta name="robots" content="noindex, nofollow"><style>
+*{box-sizing:border-box}body{font:14px/1.6 -apple-system,'Segoe UI',Arial,sans-serif;color:#13222e;margin:0;background:#eef2f6}
+.doc{max-width:780px;margin:24px auto;background:#fff;padding:44px 48px;border-radius:10px;box-shadow:0 2px 14px rgba(20,40,60,.08)}
+.brand{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #0b6ec9;padding-bottom:16px}
+.brand img{max-height:56px;width:auto}.brand h1{font-size:1.25rem;margin:0}.brand .dim{color:#5b6b7a;font-size:.85rem}
+.docmeta{margin:18px 0;font-size:.9rem;color:#33475b}
+.docmeta table td{padding:2px 0}.docmeta td:first-child{color:#64748b;width:140px}
+.doc table.items{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem}
+.doc table.items th{background:#0b6ec9;color:#fff;text-align:left;padding:8px 10px}
+.doc table.items td{border-bottom:1px solid #e3eaf0;padding:8px 10px;vertical-align:top}
+.doc .tot{font-weight:700;background:#f0f6fc}.doc .ta-r{text-align:right}
+.note{font-size:.85rem;color:#5b6b7a;border:1px dashed #c3d3e0;border-radius:8px;padding:12px 14px;margin:18px 0}
+.bar{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:0;cursor:pointer;font-size:.9rem;text-decoration:none}
+.btn-p{background:#0b6ec9;color:#fff}.btn-w{background:#25d366;color:#fff}
+@media print{body{background:#fff}.doc{margin:0;max-width:none;box-shadow:none;border-radius:0}.bar{display:none!important}}
+</style></head><body onload="window.print()"><div class="doc"><?php
+}
+
+function print_doc_end(): void {
+    echo '</div></body></html>';
+}
+
+function doc_brand_header(string $docTitle): void {
+    $logo = setting('og_image');
+    echo '<div class="brand"><div>';
+    if ($logo) echo '<img src="' . e(url($logo)) . '" alt="' . e(setting('site_name')) . '">';
+    echo '<h1>' . e(setting('site_name')) . '</h1><div class="dim">' . e(setting('tagline')) . '</div></div>';
+    echo '<div class="dim ta-r"><b>' . e($docTitle) . '</b><br>' . nl2br(e(setting('address') ?: '')) . '<br>' . e(setting('phone') ?: '') . ' · ' . e(setting('email') ?: '') . '</div></div>';
+}

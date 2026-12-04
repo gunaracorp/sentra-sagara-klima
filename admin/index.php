@@ -207,9 +207,19 @@ switch ($p) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             verify_csrf();
             $oid = (int)($_POST['oid'] ?? 0);
+            $status = (string)($_POST['status'] ?? 'baru');
             db()->prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?')
-                ->execute([$_POST['status'] ?? 'baru', date('c'), $oid]);
-            audit_log('order_status', 'order', $oid, 'status → ' . ($_POST['status'] ?? 'baru'));
+                ->execute([$status, date('c'), $oid]);
+            audit_log('order_status', 'order', $oid, 'status → ' . $status);
+            /* Email transaksional per status ke customer (step 80) */
+            $st2 = db()->prepare('SELECT * FROM orders WHERE id = ?');
+            $st2->execute([$oid]);
+            if ($o = $st2->fetch(PDO::FETCH_ASSOC)) {
+                $st3 = db()->prepare('SELECT * FROM order_items WHERE order_id = ?');
+                $st3->execute([$oid]);
+                $o['items'] = $st3->fetchAll(PDO::FETCH_ASSOC);
+                send_order_email($o, $status);
+            }
             flash('Status pesanan diperbarui.');
             redirect('/admin?p=orders');
         }

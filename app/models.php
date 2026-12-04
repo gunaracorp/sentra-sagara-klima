@@ -226,6 +226,9 @@ function create_order(array $d, array $items): string {
             $d['subtotal'], $d['shipping'] ?? 0, $d['tax'] ?? 0, $d['total'], 'baru',
             $d['payment_method'] ?? 'transfer', $_SERVER['REMOTE_ADDR'] ?? '', date('c'), date('c')]);
     $oid = $pdo->lastInsertId();
+    /* Invoice seri otomatis (step 75): INV-YYYYMMDD-00001 */
+    $pdo->prepare('UPDATE orders SET invoice_no = ? WHERE id = ?')
+        ->execute(['INV-' . date('Ymd') . '-' . str_pad((string)$oid, 5, '0', STR_PAD_LEFT), (int)$oid]);
     $st = $pdo->prepare('INSERT INTO order_items (order_id, product_id, name, sku, price, qty) VALUES (?,?,?,?,?,?)');
     foreach ($items as $i) $st->execute([$oid, $i['product_id'] ?? null, $i['name'], $i['sku'] ?? '', $i['price'], $i['qty']]);
     // kurangi stok (jika stok diatur)

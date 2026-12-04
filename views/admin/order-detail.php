@@ -7,9 +7,11 @@
   <h1>🧾 <?= e($order['code']) ?> <span class="pill pill-<?= e($order['status']) ?>"><?= e($order['status']) ?></span></h1>
   <div class="adm-actions">
     <a class="btn btn-ghost" href="?p=orders">← Daftar</a>
+    <?php if (function_exists('order_invoice_no') && $order['invoice_no']): ?><a class="btn btn-ghost" href="<?= e(url('/invoice/' . $order['code'])) ?>" target="_blank">🧾 Invoice resmi</a><?php endif; ?>
     <button class="btn btn-primary" onclick="window.print()">🖨 Cetak Invoice</button>
   </div>
 </div>
+<?php if (!empty($order['invoice_no'])): ?><p class="dim" style="margin:-6px 0 12px">Nomor invoice seri otomatis: <code><?= e($order['invoice_no']) ?></code></p><?php endif; ?>
 
 <div class="dash-cols">
   <div class="panel">

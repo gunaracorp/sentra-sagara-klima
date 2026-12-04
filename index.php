@@ -89,6 +89,59 @@ if (str_starts_with($route, '/api/v1')) {
     exit;
 }
 
+/* ---------- Dokumen cetak: invoice & penawaran (Fase 8 — step 74/75) ---------- */
+
+if (preg_match('#^/invoice/([A-Za-z0-9\-]+)$#', $route, $invM)) {
+    $o = get_order($invM[1]);
+    if (!$o) { http_response_code(404); echo '404 — dokumen tidak ditemukan'; exit; }
+    print_doc_start('Invoice ' . $o['code']);
+    doc_brand_header('INVOICE');
+    echo '<div class="docmeta"><table>';
+    echo '<tr><td>Nomor Invoice</td><td><b>' . e(order_invoice_no($o)) . '</b></td></tr>';
+    echo '<tr><td>Kode Pesanan</td><td>' . e($o['code']) . '</td></tr>';
+    echo '<tr><td>Tanggal</td><td>' . e(substr((string)$o['created_at'], 0, 10)) . '</td></tr>';
+    echo '<tr><td>Status</td><td>' . e((string)$o['status']) . '</td></tr>';
+    echo '<tr><td>Kepada</td><td><b>' . e($o['name']) . '</b><br>' . e($o['phone']) . ($o['email'] ? '<br>' . e($o['email']) : '') . '<br>' . nl2br(e($o['address'])) . '</td></tr></table></div>';
+    echo '<table class="items"><tr><th>Produk</th><th class="ta-r">Harga</th><th class="ta-r">Qty</th><th class="ta-r">Jumlah</th></tr>';
+    foreach ($o['items'] as $i) {
+        echo '<tr><td>' . e($i['name']) . '</td><td class="ta-r">' . money($i['price']) . '</td><td class="ta-r">' . (int)$i['qty'] . '</td><td class="ta-r">' . money($i['price'] * $i['qty']) . '</td></tr>';
+    }
+    echo '<tr><td colspan="3">Subtotal</td><td class="ta-r">' . money($o['subtotal']) . '</td></tr>';
+    if ((int)$o['tax'] > 0) echo '<tr><td colspan="3">PPN</td><td class="ta-r">' . money($o['tax']) . '</td></tr>';
+    if ((int)$o['shipping'] > 0) echo '<tr><td colspan="3">Ongkir</td><td class="ta-r">' . money($o['shipping']) . '</td></tr>';
+    echo '<tr class="tot"><td colspan="3">TOTAL</td><td class="ta-r">' . money($o['total']) . '</td></tr></table>';
+    echo '<div class="note">' . e(setting('shipping_note')) . '<br>Metode pembayaran: <b>' . e((string)$o['payment_method']) . '</b>. Dokumen ini sah tanpa tanda tangan basah.</div>';
+    echo '<div class="bar no-print"><button class="btn btn-p" onclick="window.print()">🖨 Cetak / Simpan PDF</button></div>';
+    print_doc_end();
+    exit;
+}
+
+if ($route === '/penawaran') {
+    $cart = cart_items();
+    if (!$cart) redirect('keranjang');
+    $qtnNo = 'QTN-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
+    $subtotal = 0;
+    foreach ($cart as $c) $subtotal += $c['price'] * $c['qty'];
+    print_doc_start('Penawaran ' . $qtnNo);
+    doc_brand_header('SURAT PENAWARAN');
+    echo '<div class="docmeta"><table>';
+    echo '<tr><td>Nomor Penawaran</td><td><b>' . e($qtnNo) . '</b></td></tr>';
+    echo '<tr><td>Tanggal</td><td>' . date('d M Y') . '</td></tr>';
+    echo '<tr><td>Berlaku Hingga</td><td>' . date('d M Y', strtotime('+7 days')) . '</td></tr></table></div>';
+    echo '<table class="items"><tr><th>Produk</th><th class="ta-r">Harga Satuan</th><th class="ta-r">Qty</th><th class="ta-r">Jumlah</th></tr>';
+    $waList = [];
+    foreach ($cart as $c) {
+        echo '<tr><td>' . e($c['name']) . '</td><td class="ta-r">' . money($c['price']) . '</td><td class="ta-r">' . (int)$c['qty'] . '</td><td class="ta-r">' . money($c['price'] * $c['qty']) . '</td></tr>';
+        $waList[] = $c['name'] . ' x' . (int)$c['qty'];
+    }
+    echo '<tr class="tot"><td colspan="3">TOTAL ESTIMASI</td><td class="ta-r">' . money($subtotal) . '</td></tr></table>';
+    echo '<div class="note">Harga belum termasuk PPN &amp; ongkir — final menyesuaikan faktur. ' . e(setting('shipping_note')) . '<br>Grosir tersedia: hubungi CS untuk harga volume di atas 3 unit.</div>';
+    $waMsg = 'Halo ' . setting('site_name') . ", saya ingin konfirmasi penawaran $qtnNo:\n- " . implode("\n- ", array_slice($waList, 0, 6)) . "\nTotal estimasi: " . money($subtotal);
+    echo '<div class="bar no-print"><button class="btn btn-p" onclick="window.print()">🖨 Cetak / Simpan PDF</button>' . (setting('wa_number') ? '<a class="btn btn-w" target="_blank" rel="noopener" href="' . e(wa_link(setting('wa_number'), $waMsg)) . '">💬 Konfirmasi via WhatsApp</a>' : '') . '</div>';
+    print_doc_end();
+    exit;
+}
+
 /* ---------- Keranjang (POST) ---------- */
 
 if ($route === '/keranjang' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -157,6 +210,9 @@ if ($route === '/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         @mail(setting('notify_email'), "[$siteName] Pesanan baru $code",
             "Pesanan baru: $code\nNama: {$d['name']}\nTelp: {$d['phone']}\nTotal: " . money($d['total']));
     }
+    /* Email transaksional ke customer (step 80) */
+    $newOrder = get_order($code);
+    if ($newOrder) send_order_email($newOrder, 'baru');
     redirect('checkout/sukses/' . $code);
 }
 

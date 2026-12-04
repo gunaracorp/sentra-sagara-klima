@@ -32,6 +32,7 @@
         <?php if ($tax): ?><span>PPN <?= e(setting('tax_percent')) ?>%</span><b><?= money($tax) ?></b><?php endif; ?>
         <span>Ongkir</span><b>Dihitung CS</b>
         <span class="tot">Total sementara</span><b class="tot"><?= money($subtotal + $tax) ?></b>
+        <a class="btn btn-ghost" href="<?= url('penawaran') ?>">🧾 Buat Penawaran (PDF)</a>
         <a class="btn btn-primary" href="<?= url('checkout') ?>">Lanjut ke Checkout →</a>
       </div>
     </div>
