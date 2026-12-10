@@ -68,8 +68,8 @@ function fv(array|null $row, string $k): string {
         <?php if (!empty($f['hint'])): ?><small class="dim"><?= e($f['hint']) ?></small><?php endif; ?>
       </label>
 
-      <?php if ($type === 'text'): ?>
-        <input type="text" name="<?= $n ?>" value="<?= fv($row, $n) ?>">
+      <?php if ($type === 'text' || $type === 'slug'): /* slug: tanpa branch ini field tak dirender & URL produk berubah tiap save */ ?>
+        <input type="text" name="<?= $n ?>" value="<?= fv($row, $n) ?>"<?= $type === 'slug' ? ' spellcheck="false"' : '' ?>>
       <?php elseif ($type === 'number'): ?>
         <input type="number" step="any" name="<?= $n ?>" value="<?= fv($row, $n) ?>">
       <?php elseif ($type === 'price'): ?>

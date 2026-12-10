@@ -21,7 +21,7 @@
           <td><?= money($c['price']) ?></td>
           <td><input class="qty-in" type="number" name="qty[<?= (int)$pid ?>]" value="<?= (int)$c['qty'] ?>" min="1" inputmode="numeric"></td>
           <td><b><?= money($c['price'] * $c['qty']) ?></b></td>
-          <td><button class="xbtn" type="submit" name="act" value="remove" formnovalidate aria-label="Hapus <?= e($c['name']) ?>">✕</button></td>
+          <td><button class="xbtn" type="submit" form="rm-<?= (int)$pid ?>" formnovalidate aria-label="Hapus <?= e($c['name']) ?>">✕</button></td>
         </tr>
       <?php endforeach; ?>
       </tbody>
@@ -37,5 +37,14 @@
       </div>
     </div>
   </form>
+  <?php /* Form hapus per-baris: tombol ✕ di atas memakai atribut form= (HTML5) —
+     tanpa ini pid tidak pernah terkirim dan item tidak bisa dihapus */ ?>
+  <?php foreach (array_keys($cart) as $rmpid): ?>
+  <form method="post" action="<?= url('keranjang') ?>" id="rm-<?= (int)$rmpid ?>" style="display:none">
+    <?= csrf_field() ?>
+    <input type="hidden" name="act" value="remove">
+    <input type="hidden" name="pid" value="<?= (int)$rmpid ?>">
+  </form>
+  <?php endforeach; ?>
 <?php endif; ?>
 </div></section>

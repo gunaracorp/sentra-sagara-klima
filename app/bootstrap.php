@@ -16,6 +16,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 if (!is_dir(SSK_ROOT . '/data')) mkdir(SSK_ROOT . '/data', 0775, true);
+if (!is_dir(SSK_ROOT . '/data/logs')) mkdir(SSK_ROOT . '/data/logs', 0775, true); // error_log butuh folder ini
 ini_set('error_log', SSK_ROOT . '/data/logs/php-error.log');
 
 $SSK_CONFIG = require SSK_ROOT . '/config.php';

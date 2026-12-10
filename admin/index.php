@@ -151,7 +151,15 @@ switch ($p) {
                 flash(($id ? 'Perubahan' : 'Entri baru') . ' tersimpan.');
                 redirect('/admin?p=resource&r=' . $key);
             }
-            $row = array_merge($id ? (crud_get($res, $id) ?: []) : [], $_POST);
+            $dbrow = $id ? (crud_get($res, $id) ?: []) : [];
+            $row = array_merge($dbrow, $_POST);
+            /* Field komposit (list/tiers/kv/multiimage) jangan di-overwrite POST mentah —
+               nilainya bukan JSON sehingga form error mengosongkan data tersimpan */
+            foreach ($res['fields'] as $fdef) {
+                if (in_array($fdef['type'] ?? '', ['list', 'tiers', 'kv', 'multiimage'], true) && isset($dbrow[$fdef['name']])) {
+                    $row[$fdef['name']] = $dbrow[$fdef['name']];
+                }
+            }
             $row['id'] = $id;
             $errors = $result['errors'];
             admin_page('form', compact('key', 'res', 'row', 'errors'));
@@ -272,6 +280,11 @@ switch ($p) {
             foreach ($_POST as $k => $v) {
                 if (in_array($k, $allowed, true)) { save_setting($k, trim((string)$v)); $changed[] = $k; }
             }
+            /* Checkbox yang tidak dicentang tidak dikirim browser — paksa '0' agar
+               maintenance/PPN/2FA bisa dimatikan lagi dari UI */
+            foreach (['tax_enabled', '2fa_enabled', 'maintenance'] as $bk) {
+                if (!isset($_POST[$bk])) { save_setting($bk, '0'); $changed[] = $bk . '=0'; }
+            }
             audit_log('settings', 'site', null, 'diperbarui: ' . implode(', ', $changed));
             flash('Pengaturan tersimpan.');
             redirect('/admin?p=settings');
@@ -350,8 +363,6 @@ switch ($p) {
         audit_log('export', ($_GET['r'] ?? 'product'), null, 'CSV semua entri');
         fclose($out);
         exit;
-
-    default:
 
     case 'feeds':
         admin_page('feeds', [

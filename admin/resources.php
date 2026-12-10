@@ -10,6 +10,7 @@ function admin_resources(): array {
     return [
         'product' => [
             'table' => 'products', 'title' => 'Produk', 'icon' => '📦',
+            'timestamps' => true, // tabel products punya kolom created_at/updated_at
             'search' => ['name', 'sku'],
             'order' => 'id DESC',
             'list' => [

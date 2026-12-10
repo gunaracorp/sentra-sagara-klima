@@ -200,7 +200,11 @@ function related_articles(array $a, int $n = 3): array {
     if (count($rows) < $n) {
         $st = db()->prepare('SELECT * FROM articles WHERE published = 1 AND slug != ? ORDER BY views DESC LIMIT ?');
         $st->execute([$a['slug'], $n]);
-        $rows += $st->fetchAll(PDO::FETCH_ASSOC);
+        /* Union += pada fetchAll (key numerik) membuang baris fallback — gabung manual + dedupe */
+        $have = array_column($rows, 'slug');
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            if (!in_array($row['slug'], $have, true)) { $rows[] = $row; $have[] = $row['slug']; }
+        }
     }
     return array_slice($rows, 0, $n);
 }

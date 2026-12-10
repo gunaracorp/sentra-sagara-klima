@@ -109,7 +109,7 @@
   /* ---------- 8. TYPEWRITER ROTASI ---------- */
   var rot = d.getElementById('typeRot');
   if (rot && !RM) {
-    var phrases = ['Produk 100% original & bergaransi resmi', 'Kirim ke 34 provinsi — packing aman',
+    var phrases = ['Produk 100% original & bergaransi resmi', 'Kirim ke 38 provinsi — packing aman',
       'Harga grosir untuk tukang & kontraktor', 'Konsultasi teknis gratis sebelum order', 'CS respons cepat di WhatsApp'];
     var pi = 0, ci = 0, del = false;
     (function typeLoop() {
@@ -398,8 +398,8 @@
         '<div class="calc-units"><div><b>' + pk + '</b><span>PK</span></div><div><b>' + pk + '</b><span>HP</span></div><div><b>' + tr + '</b><span>TR</span></div><div><b>' + kw + '</b><span>kW</span></div></div>' +
         '<p class="calc-note">⚡ Estimasi daya listrik AC: <b>' + watt.toLocaleString('id-ID') + ' watt</b> · biaya listrik ±<b>Rp ' + cost.toLocaleString('id-ID') + '/bulan</b> (8 jam/hari, tarif Rp1.444,70/kWh).</p>' +
         '<p class="calc-note" style="margin-top:6px">Rumus: luas × 550 BTU + faktor plafon, orang, peralatan, matahari, jenis ruang. Angka estimasi — untuk ruangan khusus (server, produksi) konsultasi CS gratis.</p>' +
-        '<div class="calc-cta"><a class="btn btn-primary" href="' + PREFIX + '/katalog/?q=' + encodeURIComponent(Math.round(pk)) + ' PK">Lihat Produk ' + pk + ' PK →</a>' +
-        '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/6281220030092?text=' + encodeURIComponent(waMsg) + '">💬 Konfirmasi ke CS</a></div></div>';
+        '<div class="calc-cta"><a class="btn btn-primary" href="' + PREFIX + '/katalog/?q=' + encodeURIComponent(pk) + '%20PK">Lihat Produk ' + pk + ' PK →</a>' +
+        '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/62811330857?text=' + encodeURIComponent(waMsg) + '">💬 Konfirmasi ke CS</a></div></div>';
     }
     d.getElementById('calcForm').addEventListener('submit', function (e) { e.preventDefault(); compute(); });
     compute();
@@ -417,4 +417,38 @@
     }
     cin.addEventListener('input', conv); cu.addEventListener('change', conv); conv();
   }
+
+  /* ---------- SPRINT 2: GLOSARIUM FILTER ---------- */
+  if (PAGE === 'glosarium') {
+    var gIn = d.getElementById('glosSearch'), gCat = d.getElementById('glosCat'), gCnt = d.getElementById('glosCount');
+    var gItems = Array.prototype.slice.call(d.querySelectorAll('.glos-item'));
+    function gFilter() {
+      var q = (gIn.value || '').trim().toLowerCase(), c = gCat.value, n = 0;
+      gItems.forEach(function (it) {
+        var ok = (!c || it.dataset.cat === c) && (!q || it.dataset.term.indexOf(q) !== -1);
+        it.style.display = ok ? '' : 'none';
+        if (ok) n++;
+      });
+      gCnt.textContent = n + ' dari ' + gItems.length + ' istilah' + (q ? ' — untuk “' + gIn.value + '”' : '');
+    }
+    gIn.addEventListener('input', gFilter); gCat.addEventListener('change', gFilter);
+  }
+
+  /* ---------- SPRINT 2: STICKY BUY BAR (mobile) ---------- */
+  var sticky = d.getElementById('stickyBuy'), pCta = d.getElementById('prodCta');
+  if (sticky && pCta && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      var e0 = en[0];
+      sticky.hidden = false;
+      sticky.classList.toggle('show', !e0.isIntersecting && e0.boundingClientRect.top < 0);
+    }, { threshold: 0 }).observe(pCta);
+  }
+
+  /* ---------- SPRINT 2: TOOLKIT CARD → buka palette ---------- */
+  var tk = d.getElementById('toolCmdk');
+  if (tk) tk.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var pb2 = d.getElementById('paletteBtn');
+    if (pb2) pb2.click();
+  });
 })();

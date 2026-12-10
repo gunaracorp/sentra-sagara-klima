@@ -28,7 +28,7 @@ $qs = $_GET;
     </a>
     <form class="search" action="<?= url('katalog') ?>" role="search" autocomplete="off">
       <svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg>
-      <input type="search" name="q" placeholder="Cari kompresor, spare part, refrigerant…" value="<?= e($_GET['q'] ?? '') ?>" aria-label="Cari produk" data-suggest="<?= url('api/search') ?>">
+      <input type="search" name="q" placeholder="Cari kompresor, spare part, refrigerant…" value="<?= e(is_string($_GET['q'] ?? '') ? $_GET['q'] : '') ?>" aria-label="Cari produk" data-suggest="<?= url('api/search') ?>">
       <button type="submit" aria-label="Cari">Cari</button>
       <div class="sugg" id="sugg" hidden></div>
     </form>

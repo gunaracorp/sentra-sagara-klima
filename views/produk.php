@@ -139,7 +139,7 @@
   <div class="wrap">
     <header class="sec-head"><h2>Produk Terkait</h2></header>
     <div class="grid grid-4">
-      <?php foreach ($related as $rp) view('partials/product-card', ['p' => $rp]); ?>
+      <?php foreach ($related as $rp) echo view('partials/product-card', ['p' => $rp]); ?>
     </div>
   </div>
 </section>

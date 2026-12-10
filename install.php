@@ -18,7 +18,11 @@ session_start();
 define('ROOT', __DIR__);
 $LOCK = ROOT . '/install.lock';
 
-function e(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
+/* Guard: fungsi e() juga didefinisikan app/helpers.php (direquire bootstrap di langkah 3).
+   Tanpa guard, installer fatal "Cannot redeclare e()" dan installasi gagal setengah jalan. */
+if (!function_exists('e')) {
+    function e(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+}
 
 /* ---------- CSS wizard (self-contained, mobile-first) ---------- */
 

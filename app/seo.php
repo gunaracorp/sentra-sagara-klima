@@ -71,7 +71,7 @@ function seo_head(array $o): string {
     $h .= '<link rel="icon" type="image/svg+xml" href="' . asset('assets/favicon.svg') . "\">\n";
     // JSON-LD
     foreach (($o['jsonld'] ?? []) as $ld) {
-        $h .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n";
+        $h .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "</script>\n";
     }
     // Analytics / verifikasi (ditempel dari admin)
     if (!empty($s['analytics_snippet'])) $h .= $s['analytics_snippet'] . "\n";
@@ -102,8 +102,8 @@ function ld_organization(): array {
         if (preg_match('/(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?\s+(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/i', trim($part), $m)) {
             $days = [];
             $codes = array_keys($dayMap);
-            $i1 = array_search(strtoupper($m[1]), $codes);
-            $i2 = $m[2] !== '' ? array_search(strtoupper($m[2]), $codes) : $i1;
+            $i1 = array_search(ucfirst(strtolower($m[1])), $codes);
+            $i2 = $m[2] !== '' ? array_search(ucfirst(strtolower($m[2])), $codes) : $i1;
             if ($i1 !== false && $i2 !== false) {
                 for ($i = $i1; $i !== ($i2 + 1) % 7; $i = ($i + 1) % 7) $days[] = $dayMap[$codes[$i]];
             }

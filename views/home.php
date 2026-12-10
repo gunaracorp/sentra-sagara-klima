@@ -60,7 +60,7 @@
   <div class="wrap">
     <header class="sec-head reveal"><h2>Produk Unggulan</h2><a class="sec-more" href="<?= url('katalog?sort=popular') ?>">Semua →</a></header>
     <div class="grid grid-4">
-      <?php foreach ($featured as $p) view('partials/product-card', ['p' => $p]); ?>
+      <?php foreach ($featured as $p) echo view('partials/product-card', ['p' => $p]); ?>
     </div>
   </div>
 </section>
@@ -82,7 +82,7 @@
   <div class="wrap">
     <header class="sec-head reveal"><h2>Terlaris Minggu Ini 🔥</h2><a class="sec-more" href="<?= url('katalog?sort=popular') ?>">Semua →</a></header>
     <div class="grid grid-4">
-      <?php foreach ($popular as $p) view('partials/product-card', ['p' => $p]); ?>
+      <?php foreach ($popular as $p) echo view('partials/product-card', ['p' => $p]); ?>
     </div>
   </div>
 </section>
@@ -93,7 +93,7 @@
   <div class="wrap">
     <header class="sec-head reveal"><h2>Diskon Berjalan ⚡</h2></header>
     <div class="grid grid-4">
-      <?php foreach ($sale as $p) view('partials/product-card', ['p' => $p]); ?>
+      <?php foreach ($sale as $p) echo view('partials/product-card', ['p' => $p]); ?>
     </div>
   </div>
 </section>

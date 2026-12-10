@@ -23,7 +23,7 @@ foreach ($_GET as $k => $v) if (str_starts_with($k, 's_')) $specSel[$k] = (array
       </div>
     </details>
 
-    <?php if (empty($selCat) || count($selCat) > 0): ?>
+    <?php if (empty($selCat)): ?>
     <details open class="fgroup">
       <summary>Kategori <b><?= count($facets['cats']) ?></b></summary>
       <div class="fscroll">

@@ -2,19 +2,49 @@
 """build_static.py — Generator situs statis SENTRA SAGARA KLIMA untuk GitHub Pages.
 Semua halaman pre-render (SEO penuh), katalog & keranjang hidup via JS client-side."""
 import json, os, re, shutil, sys
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 
-sys.path.insert(0, "/home/z/my-project/scripts")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))           # tools/static-gen
+REPO_ROOT = os.path.abspath(os.path.join(BASE_DIR, "..", ".."))  # root repo
+OUT = os.environ.get("SSK_OUT") or os.path.join(os.path.dirname(REPO_ROOT), "static-build")
+sys.path.insert(0, BASE_DIR)
 from staticgen import (BASE, PREFIX, SITE_NAME, TAGLINE, SITE_DESC, CS_CONTACTS, WA_MAIN,
                        e, money, slugify, excerpt, md, norm_date, url, u, asset, wa_link,
                        breadcrumb_ld, product_ld, article_ld, org_ld, website_ld, faq_ld,
                        itemlist_ld, seo_head, stars)
 
-SRC = "/home/z/my-project/repos/sentra-sagara-klima"
-OUT = "/home/z/my-project/static-build"
+SRC = REPO_ROOT
 SEED = f"{SRC}/data/seed"
 IMG = f"{SRC}/assets"
+
+# Halaman programmatic legacy (Sprint 2/3-A) yang builder aslinya tidak lagi ada di repo.
+# Di-deploy ulang apa adanya dari checkout gh-pages sebelumnya (env SSK_LEGACY) supaya
+# semua URL lama tetap hidup. Konten di-patch kontak CS terbaru secara otomatis.
+LEGACY_DIRS = ["kota", "glosarium", "panduan", "refrigerant", "r", "kompatibilitas", "feeds"]
+LEGACY_SITEMAP_URLS = (
+    ["kota/", "glosarium/", "panduan/", "refrigerant/", "kompatibilitas/"]
+    + [f"kota/{p}/" for p in (
+        "aceh", "bali", "banten", "bengkulu", "di-yogyakarta", "dki-jakarta", "gorontalo", "jambi",
+        "jawa-barat", "jawa-tengah", "jawa-timur", "kalimantan-barat", "kalimantan-selatan",
+        "kalimantan-tengah", "kalimantan-timur", "kalimantan-utara", "kepulauan-bangka-belitung",
+        "kepulauan-riau", "lampung", "maluku", "maluku-utara", "nusa-tenggara-barat",
+        "nusa-tenggara-timur", "papua", "papua-barat", "papua-barat-daya", "papua-pegunungan",
+        "papua-selatan", "papua-tengah", "riau", "sulawesi-barat", "sulawesi-selatan",
+        "sulawesi-tengah", "sulawesi-tenggara", "sulawesi-utara", "sumatera-barat",
+        "sumatera-selatan", "sumatera-utara")]
+    + [f"r/{g}/" for g in ("r22", "r32", "r134a", "r404a", "r410a")]
+    + [f"r/{g}/{b}/" for g, bs in {
+        "r134a": ("berkat-mandiri", "bitzer", "carlyle", "carrier", "copeland", "daikin", "danfoss",
+                  "frascold", "kulthorn-kirby", "mcquay", "refcomp", "tecumseh", "trane"),
+        "r22": ("bitzer", "carlyle", "copeland", "danfoss", "mitsubishi-electric", "refcomp", "sanyo"),
+        "r32": ("changhong", "daikin", "fujitsu-general", "gree", "highly", "lg", "midea", "mitsubishi",
+                "panasonic", "samsung", "sharp"),
+        "r404a": ("berkat-mandiri", "bitzer", "copeland", "daikin", "danfoss", "embraco", "frascold", "refcomp"),
+        "r410a": ("berkat-mandiri", "copeland", "daikin", "danfoss", "gmcc", "gree", "hitachi", "mitsubishi",
+                  "panasonic", "samsung", "toshiba", "trane"),
+      }.items() for b in bs]
+)
 
 def load(name):
     with open(f"{SEED}/{name}.json", encoding="utf-8") as f:
@@ -183,7 +213,7 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
     </ul></div>
     <div class="ftr-col"><h4>Hubungi Kami</h4><ul class="ftr-contact">
       {"".join(f'<li>💬 <a href="{e(wa_link("Halo, saya mau tanya produk.", c["wa"]))}" rel="noopener">WhatsApp {e(c["display"])}</a> — {e(c["name"])}</li>' for c in CS_CONTACTS)}
-      <li>🚚 Kirim ke 34 provinsi</li>
+      <li>🚚 Kirim ke 38 provinsi</li>
     </ul>
     <p class="pay">Transfer Bank • QRIS • COD • Midtrans <small>(segera)</small></p>
     </div>
@@ -287,7 +317,7 @@ def build_home():
     <dl class="hero-stats reveal">
       <div><dt data-count="{len(products)}">0</dt><dd>Produk Aktif</dd></div>
       <div><dt data-count="{n_brands}">0</dt><dd>Merek Dunia</dd></div>
-      <div><dt data-count="34">0</dt><dd>Provinsi Terjangkau</dd></div>
+      <div><dt data-count="38">0</dt><dd>Provinsi Terjangkau</dd></div>
       <div><dt data-count="15">0</dt><dd>Tahun Pengalaman</dd></div>
     </dl>
   </div>
@@ -485,7 +515,7 @@ def build_articles():
         write(f"artikel/{a['slug']}/index.html", html)
 
 def build_statics():
-    stats = [("500+", "Produk & Spare Part"), ("25+", "Merek Dunia"), ("34", "Provinsi Terjangkau"), ("15", "Tahun Pengalaman")]
+    stats = [("500+", "Produk & Spare Part"), ("25+", "Merek Dunia"), ("38", "Provinsi Terjangkau"), ("15", "Tahun Pengalaman")]
     stats_html = "".join(f'<div><dt>{e(n)}</dt><dd>{e(l)}</dd></div>' for n, l in stats)
     faq_html = "".join(f'<details class="faq-item reveal"><summary>{e(f["question"])}</summary><p>{e(f["answer"])}</p></details>' for f in faqs[:6])
     cs_html = "".join(
@@ -650,7 +680,7 @@ def build_bandingkan():
     write("bandingkan/index.html", html)
 
 def build_seo_files():
-    urls = [("index.html", "daily", "1.0"), ("katalog/", "daily", "0.9"), ("artikel/", "weekly", "0.7"),
+    urls = [("", "daily", "1.0"), ("katalog/", "daily", "0.9"), ("artikel/", "weekly", "0.7"),
             ("kalkulator/", "weekly", "0.8"), ("faq/", "weekly", "0.7"), ("merek/", "weekly", "0.7"),
             ("tentang/", "monthly", "0.5"), ("kontak/", "monthly", "0.5")]
     for c in categories: urls.append((f"kategori/{c['slug']}/", "weekly", "0.9"))
@@ -658,16 +688,25 @@ def build_seo_files():
     for pair in landing_pairs: urls.append((f"k/{pair[0]}/{pair[1]}/", "monthly", "0.6"))
     for p in products: urls.append((f"produk/{p['slug']}/", "weekly", "0.8"))
     for a in articles: urls.append((f"artikel/{a['slug']}/", "monthly", "0.6"))
+    # Halaman programmatic legacy (Sprint 2/3-A) yang tetap dipertahankan di gh-pages
+    for lu in LEGACY_SITEMAP_URLS: urls.append((lu, "monthly", "0.5"))
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, freq, pri in urls:
         xml.append(f"<url><loc>{e(url(path))}</loc><changefreq>{freq}</changefreq><priority>{pri}</priority></url>")
     xml.append("</urlset>")
     write("sitemap.xml", "\n".join(xml))
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /data/\n\nSitemap: {url('sitemap.xml')}\n")
+    # IndexNow key file (verifikasi Bing) — dari data/indexnow.key
+    key_path = os.path.join(SRC, "data", "indexnow.key")
+    if os.path.isfile(key_path):
+        idx_key = open(key_path, encoding="utf-8").read().strip()
+        if idx_key:
+            write(f"{idx_key}.txt", idx_key)
     # RSS
+    wib = timezone(timedelta(hours=7))
     items = ""
     for a in articles[:20]:
-        dt = datetime.fromisoformat(a["published_at"]).strftime("%a, %d %b %Y %H:%M:%S +0700")
+        dt = datetime.fromisoformat(a["published_at"]).astimezone(wib).strftime("%a, %d %b %Y %H:%M:%S +0700")
         items += (f"<item><title>{e(a['title'])}</title><link>{e(url('artikel/' + a['slug']))}</link>"
                   f"<guid>{e(url('artikel/' + a['slug']))}</guid><pubDate>{dt}</pubDate>"
                   f"<description>{e(excerpt(a.get('excerpt') or a.get('content'), 260))}</description></item>\n")
@@ -738,11 +777,15 @@ def copy_assets():
     os.makedirs(f"{dst}/css", exist_ok=True); os.makedirs(f"{dst}/js", exist_ok=True)
     shutil.copy(f"{SRC}/assets/css/style.css", f"{dst}/css/style.css")
     shutil.copy(f"{SRC}/assets/css/v2.css", f"{dst}/css/v2.css")
-    shutil.copy("/home/z/my-project/scripts/static-app.js", f"{dst}/js/static-app.js")
-    shutil.copy("/home/z/my-project/scripts/static-v2.js", f"{dst}/js/static-v2.js")
+    shutil.copy(os.path.join(BASE_DIR, "static-app.js"), f"{dst}/js/static-app.js")
+    shutil.copy(os.path.join(BASE_DIR, "static-v2.js"), f"{dst}/js/static-v2.js")
 
 def make_og_image():
-    from PIL import Image, ImageDraw, ImageFont
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        print("WARN: PIL tidak tersedia — assets/og.jpg dilewati")
+        return
     w, h = 1200, 630
     im = Image.new("RGB", (w, h), (5, 11, 20))
     dr = ImageDraw.Draw(im)
@@ -770,7 +813,11 @@ def make_og_image():
 def make_icons():
     """Ikon PWA 192/512 + maskable + apple-touch (snowflake cyan di dark glass)."""
     import math
-    from PIL import Image, ImageDraw
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        print("WARN: PIL tidak tersedia — ikon PWA dilewati")
+        return
     def snowflake(dr, cx, cy, r, w, col=(34, 211, 238)):
         for ang in range(0, 360, 60):
             a = math.radians(ang)
@@ -804,6 +851,50 @@ def write(path, content):
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
 
+def preserve_legacy() -> int:
+    """Salin halaman legacy (Sprint 2/3-A) dari checkout gh-pages sebelumnya (env SSK_LEGACY)
+    ke output + patch kontak CS lama → terbaru di semua file teks hasil build."""
+    src_root = os.environ.get("SSK_LEGACY")
+    copied = 0
+    if src_root and os.path.isdir(src_root):
+        for dname in LEGACY_DIRS:
+            s = os.path.join(src_root, dname)
+            if not os.path.isdir(s):
+                continue
+            shutil.copytree(s, os.path.join(OUT, dname), dirs_exist_ok=True)
+            copied += sum(len(f) for _, _, fs in os.walk(os.path.join(OUT, dname)) for f in fs)
+    else:
+        print("INFO: env SSK_LEGACY tidak diset — halaman legacy tidak diikutsertakan")
+    # Jaring pengaman: ganti sisa kontak CS lama di seluruh output (HTML/XML, bukan aset)
+    repl = [("Acep Sihabudin", CS_CONTACTS[0]["name"]),
+            ("6281220030092", CS_CONTACTS[0]["wa"]),
+            ("+62 812-2003-0092", CS_CONTACTS[0]["display"]),
+            ("+6281220030092", "+" + CS_CONTACTS[0]["wa"]),
+            ("Kirim ke 34 provinsi", "Kirim ke 38 provinsi"),
+            ("34 Provinsi Terjangkau", "38 Provinsi Terjangkau"),
+            ('data-count="34"', 'data-count="38"')]
+    n_patch = 0
+    for root, _, files in os.walk(OUT):
+        if os.path.join(OUT, "assets") + os.sep in root + os.sep:
+            continue
+        for fn in files:
+            if not fn.endswith((".html", ".xml", ".txt", ".json")):
+                continue
+            fp = os.path.join(root, fn)
+            with open(fp, encoding="utf-8") as f:
+                txt = f.read()
+            new = txt
+            for a, b in repl:
+                if a in new:
+                    n_patch += new.count(a)
+                    new = new.replace(a, b)
+            if new != txt:
+                with open(fp, "w", encoding="utf-8") as f:
+                    f.write(new)
+    if n_patch:
+        print(f"PATCH: {n_patch} referensi kontak/provinsi lama diganti")
+    return copied
+
 # ================= MAIN =================
 landing_pairs = []
 def main():
@@ -833,9 +924,10 @@ def main():
     copy_assets()
     make_og_image()
     make_icons()
+    preserve_legacy()
 
     n_pages = sum(1 for r, _, fs in os.walk(OUT) for f in fs if f.endswith(".html"))
-    print(f"DONE: {n_pages} halaman HTML, {len(landing_pairs)} landing programmatic, sitemap {8 + len(categories) + len(brands) + len(landing_pairs) + len(products) + len(articles)} URL")
+    print(f"DONE: {n_pages} halaman HTML, {len(landing_pairs)} landing programmatic, sitemap {8 + len(categories) + len(brands) + len(landing_pairs) + len(products) + len(articles) + len(LEGACY_SITEMAP_URLS)} URL")
 
 if __name__ == "__main__":
     main()

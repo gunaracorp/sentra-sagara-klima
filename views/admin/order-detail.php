@@ -37,7 +37,7 @@
       <?php if ($order['note']): ?><tr><th>Catatan</th><td><?= e($order['note']) ?></td></tr><?php endif; ?>
       <tr><th>Tanggal</th><td><?= e($order['created_at']) ?></td></tr>
     </table>
-    <form method="post" class="status-form">
+    <form method="post" action="?p=orders" class="status-form">
       <?= csrf_field() ?>
       <input type="hidden" name="oid" value="<?= (int)$order['id'] ?>">
       <label>Ubah status

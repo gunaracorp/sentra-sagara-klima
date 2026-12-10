@@ -47,9 +47,9 @@ if (isset($brand)) $crumbs[$brand['name']] = url('merek/' . $brand['slug']);
         </div>
       <?php else: ?>
         <div class="grid grid-3 catalog-grid">
-          <?php foreach ($r['items'] as $p) view('partials/product-card', ['p' => $p]); ?>
+          <?php foreach ($r['items'] as $p) echo view('partials/product-card', ['p' => $p]); ?>
         </div>
-        <?php view('partials/pagination', ['pager' => $pager]); ?>
+        <?= view('partials/pagination', ['pager' => $pager]) ?>
       <?php endif; ?>
     </div>
   </div>

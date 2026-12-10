@@ -24,7 +24,7 @@
         </a>
       <?php endforeach; ?>
     </div>
-    <?php view('partials/pagination', ['pager' => $pager]); ?>
+    <?= view('partials/pagination', ['pager' => $pager]) ?>
     <?php endif; ?>
   </div>
 </section>

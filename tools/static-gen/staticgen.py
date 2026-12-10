@@ -11,8 +11,8 @@ SITE_DESC = ("Sentra Sagara Klima — distributor & toko kompresor AC, spare par
              "pendingin terlengkap. Garansi resmi, harga bersaing, kirim ke seluruh Indonesia.")
 
 CS_CONTACTS = [
-    {"name": "Acep Sihabudin", "role": "Customer Service",
-     "wa": "6281220030092", "display": "+62 812-2003-0092"},
+    {"name": "Dewi Indrayani", "role": "Customer Service",
+     "wa": "62811330857", "display": "+62 811-3308-57"},
     {"name": "H. Gugun Gunara, S.E., M.M", "role": "Customer Service",
      "wa": "6281316516524", "display": "+62 813-1651-6524"},
 ]
@@ -89,6 +89,9 @@ def url(path="") -> str:
 def u(path="") -> str:
     """URL internal dengan prefix Pages."""
     p = "/" + path.lstrip("/") if path else "/"
+    # URL dengan query string tidak diberi trailing slash (mis. /katalog?sort=popular)
+    if "?" in p:
+        return PREFIX + p
     return PREFIX + (p if p.endswith("/") or "." in os.path.basename(p) else p + "/")
 
 def asset(path) -> str:

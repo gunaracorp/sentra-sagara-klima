@@ -79,12 +79,16 @@ data/
 Situs live di-generate dari `data/seed/*.json` oleh `tools/static-gen/build_static.py`:
 
 ```bash
-python3 tools/static-gen/build_static.py   # output → /home/z/my-project/static-build
+python3 tools/static-gen/build_static.py   # output → ../static-build (di luar folder repo)
 ```
 
-- 273 halaman HTML pre-render (SEO penuh per halaman: meta, OG, JSON-LD, sitemap 271 URL)
+Path sudah portabel (relatif terhadap lokasi script) — bisa dijalankan dari clone mana pun. Variabel opsional:
+- `SSK_OUT=/path/output` — lokasi output build
+- `SSK_LEGACY=/path/checkout-gh-pages` — sertakan halaman legacy (kota/, glosarium/, panduan/, refrigerant/, r/, kompatibilitas/, feeds/) dari deploy sebelumnya + patch kontak CS otomatis
+
+- ~370 halaman HTML pre-render (SEO penuh per halaman: meta, OG, JSON-LD, sitemap 370+ URL)
 - Katalog, pencarian & filter facet jalan client-side (fetch `data/products.json`)
-- Keranjang → **Pesan via WhatsApp** langsung ke CS (kontak asli dari repo lama)
+- Keranjang → **Pesan via WhatsApp** langsung ke CS
 - Ubah data seed → jalankan generator → push branch `gh-pages` = website update
 
 ## 📖 Mulai

@@ -66,7 +66,7 @@ if ($route === '/admin' || str_starts_with($route, '/admin/')) {
 
 if ($route === '/api/search') {
     header('Content-Type: application/json; charset=UTF-8');
-    $q = mb_strtolower(trim($_GET['q'] ?? ''));
+    $q = mb_strtolower(trim(is_string($_GET['q'] ?? '') ? $_GET['q'] : ''));
     $out = [];
     if (mb_strlen($q) >= 2) {
         foreach (all_products() as $p) {

@@ -109,7 +109,7 @@ function sagara_reply(string $msg): array {
     }
 
     /* Luas ruangan → PK */
-    if (preg_match('/(\d{1,4})\s*(?:m2|m²|meter)/iu', $m) || (preg_match('/(\d{1,4})/', $m, $a) && preg_match('/luas|ruang|area/i', $m))) {
+    if (preg_match('/(\d{1,4})\s*(?:m2|m²|meter)/iu', $m, $a) || (preg_match('/(\d{1,4})/', $m, $a) && preg_match('/luas|ruang|area/i', $m))) {
         $r = ai_pk_from_area((float)$a[1]);
         $reply = "Untuk ruangan {$a[1]} m², kebutuhan pendinginan ± " . number_format($r['btu'], 0, ',', '.')
             . " BTU/jam ≈ {$r['pk']} PK.\n\nRekomendasi dari katalog kami ada di bawah 👇 "

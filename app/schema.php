@@ -14,7 +14,7 @@ function install(): void {
     $text = $driver === 'mysql' ? 'LONGTEXT' : 'TEXT';
 
     $tables = [
-        "settings (key VARCHAR(80) PRIMARY KEY, value $text)",
+        "settings (`key` VARCHAR(80) PRIMARY KEY, `value` $text)", // backtick: KEY/VALUE reserved word MySQL
         "users (id $auto, name VARCHAR(120), email VARCHAR(190) UNIQUE, password_hash VARCHAR(255), role VARCHAR(30) DEFAULT 'admin', created_at VARCHAR(30))",
         "categories (id $auto, slug VARCHAR(190) UNIQUE, name VARCHAR(190), parent_id INT NULL, description $text, image VARCHAR(255), sort INT DEFAULT 0)",
         "brands (id $auto, slug VARCHAR(190) UNIQUE, name VARCHAR(190), logo VARCHAR(255), description $text, sort INT DEFAULT 0)",
@@ -141,8 +141,8 @@ function seed_data(string $driver): void {
         $ts = strtotime((string)$pub) ?: time();
         $st->execute([
             $a['slug'], $a['title'], $a['excerpt'] ?? '', $a['content'] ?? '', $a['cover'] ?? '',
-            $a['author'] ?? 'Tim Sentra Sagara Klima', $a['tags'] ?? '', 1, $ts,
-            (int)($a['read_time'] ?? 5), $a['meta_title'] ?? null, $a['meta_description'] ?? null, $ts,
+            $a['author'] ?? 'Tim Sentra Sagara Klima', $a['tags'] ?? '', 1, date('c', $ts),
+            (int)($a['read_time'] ?? 5), $a['meta_title'] ?? null, $a['meta_description'] ?? null, date('c', $ts),
         ]);
     }
 

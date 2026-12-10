@@ -132,12 +132,17 @@ function crud_save(array $res, int $id, array $post): array {
 
     if ($errors) return ['ok' => false, 'errors' => $errors];
 
-    $cols['updated_at'] = date('c');
+    /* Timestamp created_at/updated_at hanya untuk resource yang tabelnya memang punya
+       kolom ts (products). Tanpa flag, INSERT/UPDATE ke kategori/merek/artikel/testimoni/
+       FAQ/redirect/users gagal "no column named updated_at" → 500 di admin. */
+    if (!empty($res['timestamps'])) {
+        $cols['updated_at'] = date('c');
+    }
     if ($id) {
         $set = implode(', ', array_map(fn($c) => "$c = ?", array_keys($cols)));
         db()->prepare("UPDATE {$res['table']} SET $set WHERE id = ?")->execute([...array_values($cols), $id]);
     } else {
-        $cols['created_at'] = $cols['updated_at'];
+        if (!empty($res['timestamps'])) $cols['created_at'] = $cols['updated_at'];
         // Jangan masukkan kolom bernilai null saat create (biarkan default DB)
         $ins = array_filter($cols, fn($v) => $v !== null);
         $fields = implode(', ', array_keys($ins));
