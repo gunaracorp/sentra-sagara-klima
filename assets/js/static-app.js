@@ -4,7 +4,10 @@
   var d = document, body = d.body;
   var PAGE = body.getAttribute('data-page') || '';
   var PREFIX = '/sentra-sagara-klima';
-  var WA = '6281220030092';
+  var WA = '62811330857';
+
+  /* ---------- Helper format rupiah (global — dipakai keranjang, katalog & suggest) ---------- */
+  function rp(n) { return n ? 'Rp ' + n.toLocaleString('id-ID') : ''; }
 
   /* ---------- Reveal on scroll ---------- */
   var reveals = d.querySelectorAll('.reveal');
@@ -83,7 +86,6 @@
   /* ---------- Halaman keranjang ---------- */
   if (PAGE === 'cart') {
     var box = d.getElementById('cartBox');
-    function rp(n) { return n ? 'Rp ' + n.toLocaleString('id-ID') : ''; }
     function renderCart() {
       var c = cart();
       if (!c.length) {
@@ -132,17 +134,17 @@
   if (PAGE === 'katalog') {
     var state = { q: '', brand: [], cat: [], min: '', max: '', sort: '', page: 1, specs: {} };
     var qs = new URLSearchParams(location.search);
-    state.q = qs.get('q') || '';
-    state.brand = qs.getAll('brand'); state.cat = qs.getAll('cat');
+    state.q = (qs.get('q') || '').replace(/\/+$/, '');
+    state.brand = qs.getAll('brand').map(function (v) { return v.replace(/\/+$/, ''); });
+    state.cat = qs.getAll('cat').map(function (v) { return v.replace(/\/+$/, ''); });
     state.min = qs.get('min') || ''; state.max = qs.get('max') || '';
-    state.sort = qs.get('sort') || ''; state.page = parseInt(qs.get('page') || '1', 10);
-    qs.forEach(function (v, k) { if (k.indexOf('s_') === 0) { var key = k.slice(2); state.specs[key] = state.specs[key] || []; state.specs[key].push(v); } });
+    state.sort = (qs.get('sort') || '').replace(/\/+$/, ''); state.page = parseInt(qs.get('page') || '1', 10);
+    qs.forEach(function (v, k) { if (k.indexOf('s_') === 0) { var key = k.slice(2); state.specs[key] = state.specs[key] || []; state.specs[key].push(v.replace(/\/+$/, '')); } });
 
     var ITEMS = null;
     var gridWrap = d.getElementById('gridWrap'), filtersEl = d.getElementById('filters'),
         pill = d.getElementById('countPill'), pagerEl = d.getElementById('pager'), emptyBox = d.getElementById('emptyBox');
 
-    function rp(n) { return n ? 'Rp ' + n.toLocaleString('id-ID') : ''; }
     function cardHTML(p) {
       var disc = p.compareAt && p.compareAt > p.price ? Math.round(100 - p.price / p.compareAt * 100) : 0;
       var flag = p.badge ? '<span class="flag flag-hot">' + p.badge + '</span>' : (disc ? '<span class="flag flag-disc">-' + disc + '%</span>' : (p.isNew ? '<span class="flag flag-new">Baru</span>' : ''));
@@ -154,9 +156,9 @@
     }
     function matches(p) {
       if (state.q) {
-        var hay = (p.name + ' ' + p.id + ' ' + p.brandName).toLowerCase();
-        var words = state.q.toLowerCase().split(/\s+/);
-        for (var w of words) if (hay.indexOf(w) === -1) return false;
+        var qw = state.q.toLowerCase().replace(/,/g, '.').split(/\s+/);
+        var hay = (p.name + ' ' + p.id + ' ' + p.brandName + ' ' + Object.keys(p.specs || {}).map(function (k) { return p.specs[k]; }).join(' ')).toLowerCase().replace(/,/g, '.');
+        for (var w of qw) if (hay.indexOf(w) === -1) return false;
       }
       if (state.brand.length && state.brand.indexOf(p.brand) === -1) return false;
       if (state.cat.length && state.cat.indexOf(p.cat) === -1) return false;
@@ -289,7 +291,8 @@
         (CACHE ? Promise.resolve(CACHE) : fetch(PREFIX + '/data/products.json').then(function (r) { return r.json(); }))
           .then(function (data) {
             CACHE = data;
-            var out = data.filter(function (p) { return (p.name + ' ' + p.id).toLowerCase().indexOf(q) !== -1; }).slice(0, 8);
+            var qn = q.replace(/,/g, '.');
+            var out = data.filter(function (p) { return ((p.name + ' ' + p.id + ' ' + (p.brandName || '')).toLowerCase().replace(/,/g, '.').indexOf(qn) !== -1); }).slice(0, 8);
             sugg.innerHTML = out.map(function (p) {
               return '<a href="' + p.url + '"><img src="' + p.img + '" alt=""><span>' + p.name + '</span><b>' + rp(p.price) + '</b></a>';
             }).join('');

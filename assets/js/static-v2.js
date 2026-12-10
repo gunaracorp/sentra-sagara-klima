@@ -398,8 +398,8 @@
         '<div class="calc-units"><div><b>' + pk + '</b><span>PK</span></div><div><b>' + pk + '</b><span>HP</span></div><div><b>' + tr + '</b><span>TR</span></div><div><b>' + kw + '</b><span>kW</span></div></div>' +
         '<p class="calc-note">⚡ Estimasi daya listrik AC: <b>' + watt.toLocaleString('id-ID') + ' watt</b> · biaya listrik ±<b>Rp ' + cost.toLocaleString('id-ID') + '/bulan</b> (8 jam/hari, tarif Rp1.444,70/kWh).</p>' +
         '<p class="calc-note" style="margin-top:6px">Rumus: luas × 550 BTU + faktor plafon, orang, peralatan, matahari, jenis ruang. Angka estimasi — untuk ruangan khusus (server, produksi) konsultasi CS gratis.</p>' +
-        '<div class="calc-cta"><a class="btn btn-primary" href="' + PREFIX + '/katalog/?q=' + encodeURIComponent(Math.round(pk)) + ' PK">Lihat Produk ' + pk + ' PK →</a>' +
-        '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/6281220030092?text=' + encodeURIComponent(waMsg) + '">💬 Konfirmasi ke CS</a></div></div>';
+        '<div class="calc-cta"><a class="btn btn-primary" href="' + PREFIX + '/katalog/?q=' + encodeURIComponent(pk) + '%20PK">Lihat Produk ' + pk + ' PK →</a>' +
+        '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/62811330857?text=' + encodeURIComponent(waMsg) + '">💬 Konfirmasi ke CS</a></div></div>';
     }
     d.getElementById('calcForm').addEventListener('submit', function (e) { e.preventDefault(); compute(); });
     compute();
