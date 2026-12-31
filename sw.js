@@ -1,7 +1,7 @@
-const V='ssk-v4';const P='/sentra-sagara-klima';
+const V='ssk-v5';const P='/sentra-sagara-klima';
 const CORE=[P+'/',P+'/katalog/',P+'/kalkulator/',P+'/faq/',P+'/artikel/',
-P+'/assets/css/style.css?v=4',P+'/assets/css/v2.css?v=4',P+'/assets/js/static-app.js?v=4',P+'/assets/js/static-v2.js?v=4',
-P+'/assets/logo.svg?v=4',P+'/assets/favicon.svg?v=4',P+'/data/products.json',P+'/data/pages.json'];
+P+'/assets/css/style.css?v=5',P+'/assets/css/v2.css?v=5',P+'/assets/js/static-app.js?v=5',P+'/assets/js/static-v2.js?v=5',
+P+'/assets/logo.svg?v=5',P+'/assets/favicon.svg?v=5',P+'/data/products.json',P+'/data/pages.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

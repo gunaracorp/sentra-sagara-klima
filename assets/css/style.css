@@ -500,7 +500,9 @@ h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
 @keyframes pulse { 0%, 100% { box-shadow: 0 10px 30px rgba(37, 211, 102, .35); } 50% { box-shadow: 0 10px 44px rgba(37, 211, 102, .65); } }
 
 /* ---------- Reveal on scroll ---------- */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2, .65, .25, 1), transform .7s cubic-bezier(.2, .65, .25, 1); }
+.reveal { transition: opacity .7s cubic-bezier(.2, .65, .25, 1), transform .7s cubic-bezier(.2, .65, .25, 1); }
+/* tersembunyi hanya bila JS hidup (kelas .js dipasang oleh skrip inline di <head>) — tanpa JS konten tetap terlihat */
+.js .reveal { opacity: 0; transform: translateY(22px); }
 .reveal.in { opacity: 1; transform: none; }
 .no-io .reveal { opacity: 1; transform: none; }
 
@@ -569,6 +571,6 @@ h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal, .js .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
