@@ -467,8 +467,14 @@ def build_product(p):
     desc_html = f'<div class="prod-desc reveal"><h2>Deskripsi Produk</h2><div class="prose">{md2(p.get("description"))}</div></div>' if p.get("description") else ""
     feat_html = ""
     if p.get("features"):
+        # data trilingual {"id": [...], "en": [...], "zh": [...]} → situs memakai "id"
+        f_src = p["features"]
+        feats = f_src.get("id") if isinstance(f_src, dict) else f_src
+        if not feats and isinstance(f_src, dict) and f_src:
+            feats = next(v for v in f_src.values() if isinstance(v, list))
+        feats = feats or []
         feat_html = '<section class="sec"><div class="wrap"><h2 class="reveal">Keunggulan</h2><ul class="feat-grid">' + \
-            "".join(f'<li class="reveal">✨ {e(f)}</li>' for f in p["features"]) + "</ul></div></section>"
+            "".join(f'<li class="reveal">✨ {e(f)}</li>' for f in feats) + "</ul></div></section>"
     comp_html = ""
     if p.get("compatible"):
         comp_html = '<section class="sec"><div class="wrap"><h2 class="reveal">Kompatibel Untuk Model AC</h2><div class="compat reveal">' + \
@@ -985,6 +991,9 @@ FALLBACK_IMG = {"rotary": _fb("rotary"), "scroll": _fb("scroll"), "inverter": _f
 ASSET_REPL = [("/assets/css/style.css", "/assets/css/style.css?v=" + VER), ("/assets/css/v2.css", "/assets/css/v2.css?v=" + VER),
               ("/assets/js/static-app.js", "/assets/js/static-app.js?v=" + VER), ("/assets/js/static-v2.js", "/assets/js/static-v2.js?v=" + VER),
               ("/assets/logo.svg", "/assets/logo.svg?v=" + VER), ("/assets/favicon.svg", "/assets/favicon.svg?v=" + VER)]
+# Versi aset dibuat idempoten: lepas semua ?v=N yang sudah menempel, lalu pasang versi sekarang.
+# (Sumber legacy boleh berupa output build sebelumnya yang sudah di-patch — tidak lagi menumpuk ?v=4?v=4.)
+ASSET_URL_RX = re.compile(r'(/assets/(?:css/(?:style|v2)\.css|js/static-(?:app|v2)\.js|(?:logo|favicon)\.svg))(?:\?v=\d+)*(?=[\'"])')
 # Nama merek/fitur lama (sebelum "Juragan" → SSK) yang masih tertinggal di halaman legacy
 STALE_REPL = [("Juragan Kompresor", SITE_NAME), ("Harga Juragan", "Stok Ready"),
               ("SENTRA<em>SAGARA</em>KLIMA", "SENTRA <em>SAGARA</em> KLIMA"),
@@ -1052,8 +1061,7 @@ def patch_legacy_html(txt: str):
     txt = txt.replace("&amp;amp;", "&amp;")
     txt = txt.replace("💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim",
                       f"💬 Penawaran via WhatsApp &nbsp;•&nbsp; 🏆 {len(products)} Produk HVAC Siap Kirim")
-    for a, b in ASSET_REPL:
-        txt = txt.replace(a, b)
+    txt = ASSET_URL_RX.sub(lambda m: m.group(1) + "?v=" + VER, txt)
     stat["bytes"] = len(txt) - n0
     return txt, stat
 
