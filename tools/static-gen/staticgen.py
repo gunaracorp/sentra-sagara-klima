@@ -8,7 +8,7 @@ PREFIX = "/sentra-sagara-klima"
 SITE_NAME = "SENTRA SAGARA KLIMA"
 TAGLINE = "Pusat Kompresor, AC & Spare Part HVAC"
 SITE_DESC = ("Sentra Sagara Klima — distributor & toko kompresor AC, spare part, refrigerant, dan sistem "
-             "pendingin terlengkap. Garansi resmi, harga bersaing, kirim ke seluruh Indonesia.")
+             "pendingin terlengkap. Garansi resmi, penawaran cepat via WhatsApp, kirim ke seluruh Indonesia.")
 
 CS_CONTACTS = [
     {"name": "Dewi Indrayani", "role": "Customer Service",
@@ -23,11 +23,11 @@ def e(s) -> str:
     return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;").replace("'", "&#039;"))
 
-def money(n) -> str:
-    try: n = int(n)
-    except (TypeError, ValueError): return ""
-    if n == 0: return ""
-    return "Rp " + f"{n:,}".replace(",", ".")
+# v4.0: kebijakan tanpa harga — penawaran selalu lewat WhatsApp CS (tidak ada format rupiah).
+BRAND_HEX = "#0B3FD6"   # Biru Sagara — warna merek tunggal (satu tema terang)
+def wa_quote(text: str, num: str = WA_MAIN) -> str:
+    """Tautan WhatsApp permintaan penawaran harga."""
+    return wa_link("Halo, saya mau tanya penawaran harga:\n" + text, num)
 
 def slugify(s) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")
@@ -114,11 +114,7 @@ def product_ld(p) -> dict:
           "image": [url(i.lstrip("/")) for i in p["images"][:4]],
           "description": e(excerpt(p.get("meta_description") or p.get("short_desc") or p.get("description"), 240)),
           "brand": {"@type": "Brand", "name": p.get("_brand_name", "")}}
-    if p.get("price"):
-        ld["offers"] = {"@type": "Offer", "url": url("produk/" + p["slug"]), "priceCurrency": "IDR",
-                        "price": p["price"],
-                        "availability": "https://schema.org/InStock" if (p.get("stock") is None or (p.get("stock") or 0) > 0) else "https://schema.org/OutOfStock",
-                        "seller": {"@type": "Organization", "name": SITE_NAME}}
+    # v4.0: tanpa "offers"/price (kebijakan tanpa harga publik) — status stok tetap sebagai teks, bukan Offer.
     if p.get("rating") and p.get("reviews"):
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": p["rating"], "reviewCount": p["reviews"]}
     return ld
@@ -165,14 +161,14 @@ def seo_head(title, desc, canonical, *, og_type="website", og_image=None, robots
     h += f'<meta name="description" content="{e(desc)}">\n'
     h += f'<meta name="robots" content="{e(robots)}">\n'
     h += f'<link rel="canonical" href="{e(canonical)}">\n'
-    h += '<meta name="theme-color" content="#050b14">\n'
+    h += f'<meta name="theme-color" content="{BRAND_HEX}">\n'
     h += f'<meta property="og:type" content="{og_type}">\n<meta property="og:site_name" content="{SITE_NAME}">\n'
     h += f'<meta property="og:title" content="{e(full_title)}">\n<meta property="og:description" content="{e(desc)}">\n'
     h += f'<meta property="og:url" content="{e(canonical)}">\n<meta property="og:image" content="{e(img)}">\n'
     h += '<meta property="og:locale" content="id_ID">\n<meta name="twitter:card" content="summary_large_image">\n'
     h += f'<meta name="twitter:title" content="{e(full_title)}">\n<meta name="twitter:description" content="{e(desc)}">\n'
     h += f'<meta name="twitter:image" content="{e(img)}">\n'
-    h += f'<link rel="icon" type="image/svg+xml" href="{asset("assets/favicon.svg")}">\n'
+    h += f'<link rel="icon" type="image/svg+xml" href="{asset("assets/favicon.svg")}?v=4">\n'
     h += f'<link rel="alternate" type="application/rss+xml" title="RSS {SITE_NAME}" href="{url("feed.xml")}">\n'
     for ld in jsonlds:
         h += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(",", ":")) + "</script>\n"

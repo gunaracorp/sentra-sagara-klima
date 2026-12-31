@@ -9,19 +9,25 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))           # tools/static-g
 REPO_ROOT = os.path.abspath(os.path.join(BASE_DIR, "..", ".."))  # root repo
 OUT = os.environ.get("SSK_OUT") or os.path.join(os.path.dirname(REPO_ROOT), "static-build")
 sys.path.insert(0, BASE_DIR)
-from staticgen import (BASE, PREFIX, SITE_NAME, TAGLINE, SITE_DESC, CS_CONTACTS, WA_MAIN,
-                       e, money, slugify, excerpt, md, norm_date, url, u, asset, wa_link,
+from staticgen import (BASE, PREFIX, SITE_NAME, TAGLINE, SITE_DESC, CS_CONTACTS, WA_MAIN, BRAND_HEX,
+                       e, slugify, excerpt, md, norm_date, url, u, asset, wa_link, wa_quote,
                        breadcrumb_ld, product_ld, article_ld, org_ld, website_ld, faq_ld,
                        itemlist_ld, seo_head, stars)
+from urllib.parse import quote as _urlquote
+
+VER = "4"   # versi aset (cache-busting CSS/JS/logo untuk pengunjung lama)
 
 SRC = REPO_ROOT
 SEED = f"{SRC}/data/seed"
 IMG = f"{SRC}/assets"
 
 # Halaman programmatic legacy (Sprint 2/3-A) yang builder aslinya tidak lagi ada di repo.
-# Di-deploy ulang apa adanya dari checkout gh-pages sebelumnya (env SSK_LEGACY) supaya
-# semua URL lama tetap hidup. Konten di-patch kontak CS terbaru secara otomatis.
-LEGACY_DIRS = ["kota", "glosarium", "panduan", "refrigerant", "r", "kompatibilitas", "feeds"]
+# Di-deploy ulang dari checkout gh-pages sebelumnya (env SSK_LEGACY) supaya semua URL lama
+# tetap hidup — lalu di-patch otomatis: tema tunggal terang, tombol tema dihapus, harga →
+# WhatsApp, JSON-LD tanpa offers, sisa nama merek lama, dan aset berversi.
+# ("feeds" tidak lagi disalin: feed Google Merchant lama memuat harga — bertentangan
+# dengan kebijakan tanpa harga publik.)
+LEGACY_DIRS = ["kota", "glosarium", "panduan", "refrigerant", "r", "kompatibilitas"]
 LEGACY_SITEMAP_URLS = (
     ["kota/", "glosarium/", "panduan/", "refrigerant/", "kompatibilitas/"]
     + [f"kota/{p}/" for p in (
@@ -77,7 +83,20 @@ def load(name):
         for q in data:
             q["question"] = tid(q.get("question") or q.get("q"))
             q["answer"] = tid(q.get("answer") or q.get("a"))
+    elif name == "testimonials":
+        # fix bug: konten trilingual {id,en,zh} sebelumnya tercetak sebagai repr dict
+        for t in data:
+            t["content"] = tid(t.get("content"))
+            t["name"] = tid(t.get("name")); t["role"] = tid(t.get("role"))
     return data
+
+def clean_tags(a):
+    """Tag artikel yang ternyata slug (mengandung '-' / terlalu panjang) → 'Panduan'."""
+    out = []
+    for t in (a.get("tags") or "").split(","):
+        t = t.strip()
+        out.append(t if t and len(t) <= 24 and "-" not in t else "Panduan")
+    return out or ["Panduan"]
 
 products = load("products"); brands = load("brands"); categories = load("categories")
 articles = load("articles"); testimonials = load("testimonials"); faqs = load("faqs")
@@ -164,7 +183,7 @@ def products_of(cat=None, brand=None):
 # ---------------- Komponen UI ----------------
 
 def nav_html():
-    cats = categories[:6]
+    cats = categories[:4]
     items = "".join(f'<a href="{u("kategori/" + c["slug"])}">{e(c["name"])}</a>' for c in cats)
     return f'''<nav class="nav wrap" id="nav" aria-label="Navigasi utama">
     <a href="{u("katalog")}">Katalog</a><a href="{u("kalkulator")}">Kalkulator</a>{items}
@@ -172,7 +191,6 @@ def nav_html():
     <a href="{u("merek")}">Merek</a>
     <a href="{u("tentang")}">Tentang</a>
     <a href="{u("kontak")}" class="nav-cta">Konsultasi Gratis</a>
-    <span class="lang"><a href="?lang=id" aria-current="true">ID</a><i>/</i><a href="?lang=en">EN</a></span>
   </nav>'''
 
 def wa_float():
@@ -188,21 +206,19 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {head}<link rel="manifest" href="{asset("manifest.json")}">
-<link rel="stylesheet" href="{asset("assets/css/style.css")}">
-<link rel="stylesheet" href="{asset("assets/css/v2.css")}">
+<link rel="stylesheet" href="{asset("assets/css/style.css")}?v={VER}">
+<link rel="stylesheet" href="{asset("assets/css/v2.css")}?v={VER}">
 </head>
 <body data-page="{page_id}">
 <div id="progressBar" class="progress-bar" aria-hidden="true"></div>
 <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
-<canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
-<div class="cursor-glow" aria-hidden="true"></div>
 <a class="skip" href="#main">Langsung ke konten</a>
-<div class="topbar" role="note">🚚 Pengiriman Seluruh Indonesia &nbsp;•&nbsp; ✅ Garansi Resmi &nbsp;•&nbsp; 💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim</div>
+<div class="topbar" role="note">🚚 Pengiriman Seluruh Indonesia &nbsp;•&nbsp; ✅ Garansi Resmi &nbsp;•&nbsp; 💬 Penawaran via WhatsApp &nbsp;•&nbsp; 🏆 {len(products)} Produk HVAC Siap Kirim</div>
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="logo" href="{u("")}" aria-label="Beranda {SITE_NAME}">
-      <img src="{asset("assets/logo.svg")}" alt="Logo {SITE_NAME}" width="42" height="42">
-      <span class="logo-txt">SENTRA<em>SAGARA</em>KLIMA</span>
+      <img src="{asset("assets/logo.svg")}?v={VER}" alt="Logo {SITE_NAME}" width="42" height="42">
+      <span class="logo-txt">SENTRA <em>SAGARA</em> KLIMA</span>
     </a>
     <form class="search" action="{u("katalog")}" role="search" autocomplete="off" data-search>
       <svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg>
@@ -211,12 +227,8 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
       <div class="sugg" id="sugg" hidden></div>
     </form>
     <div class="hdr-act">
-      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Ganti tema gelap/terang" title="Ganti tema">
-        <svg class="ic ic-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="ic ic-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/></g></svg>
-      </button>
       <button class="icon-btn" id="paletteBtn" aria-label="Pencarian cepat (Ctrl+K)" title="Pencarian cepat — Ctrl+K"><b style="font-size:15px">⌘</b></button>
-      <a class="icon-btn" href="{u("keranjang")}" aria-label="Keranjang belanja">
+      <a class="icon-btn" href="{u("keranjang")}" aria-label="Daftar permintaan penawaran" title="Daftar permintaan penawaran">
         <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6h15l-1.5 9h-12z M6 6 5 3H2m4 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm12 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
         <span class="badge" data-cart-badge></span>
       </a>
@@ -233,7 +245,7 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
 <footer class="ftr">
   <div class="wrap ftr-in">
     <div class="ftr-col ftr-brand">
-      <a class="logo" href="{u("")}"><img src="{asset("assets/logo.svg")}" alt="" width="36" height="36"><span class="logo-txt">SENTRA<em>SAGARA</em>KLIMA</span></a>
+      <a class="logo" href="{u("")}"><img src="{asset("assets/logo.svg")}?v={VER}" alt="" width="36" height="36"><span class="logo-txt">SENTRA <em>SAGARA</em> KLIMA</span></a>
       <p>{e(TAGLINE)}. Produk original dengan garansi resmi, dikirim ke seluruh Indonesia.</p>
     </div>
     <div class="ftr-col"><h4>Kategori</h4><ul>
@@ -249,7 +261,7 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
       {"".join(f'<li>💬 <a href="{e(wa_link("Halo, saya mau tanya produk.", c["wa"]))}" rel="noopener">WhatsApp {e(c["display"])}</a> — {e(c["name"])}</li>' for c in CS_CONTACTS)}
       <li>🚚 Kirim ke 38 provinsi</li>
     </ul>
-    <p class="pay">Transfer Bank • QRIS • COD • Midtrans <small>(segera)</small></p>
+    <p class="pay">Pembayaran dikonfirmasi CS saat pemesanan • Transfer bank • QRIS • COD</p>
     </div>
   </div>
   <div class="wrap ftr-legal">
@@ -269,20 +281,16 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
 <div class="cmp-bar" id="cmpBar" hidden></div>
 <div class="qv-modal" id="qvModal" hidden><div class="qv-backdrop"></div><div class="qv-panel"><button class="qv-close" aria-label="Tutup">✕</button><div id="qvBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="{asset("assets/js/static-app.js")}" defer></script>
-<script src="{asset("assets/js/static-v2.js")}" defer></script>
+<script src="{asset("assets/js/static-app.js")}?v={VER}" defer></script>
+<script src="{asset("assets/js/static-v2.js")}?v={VER}" defer></script>
 </body>
 </html>'''
 
 def card(p):
-    disc = 0
-    if p.get("compare_at") and p["compare_at"] > p["price"]:
-        disc = round(100 - p["price"] / p["compare_at"] * 100)
+    """Kartu produk v4.0 — tanpa angka harga; penawaran lewat WhatsApp."""
     flag = ""
     if p.get("badge"): flag = f'<span class="flag flag-hot">{e(p["badge"])}</span>'
-    elif disc: flag = f'<span class="flag flag-disc">-{disc}%</span>'
     elif p.get("is_new"): flag = '<span class="flag flag-new">Baru</span>'
-    price = f'<strong>{money(p["price"])}</strong>' + (f'<s>{money(p["compare_at"])}</s>' if disc else "") if p.get("price") else '<strong class="ask">Hubungi CS</strong>'
     return f'''<article class="card reveal">
   <a class="card-img" href="{u("produk/" + p["slug"])}" tabindex="-1" aria-hidden="true"><img src="{e(p["images"][0])}" alt="{e(p["name"])}" loading="lazy" width="400" height="300"></a>
   {flag}
@@ -290,10 +298,11 @@ def card(p):
     <span class="card-brand">{e(p["_brand_name"])}</span>
     <h3 class="card-name"><a href="{u("produk/" + p["slug"])}">{e(p["name"])}</a></h3>
     {stars(p.get("rating"))}
-    <div class="card-price">{price}</div>
-    <button type="button" class="btn btn-ghost btn-sm card-add" data-add-cart data-id="{p["slug"]}" data-name="{e(p["name"])}" data-price="{p.get("price") or 0}" data-img="{e(p["images"][0])}">+ Keranjang</button>
+    <div class="card-price"><a class="price-wa" href="{e(wa_quote(p["name"]))}" target="_blank" rel="noopener">Harga via WhatsApp →</a></div>
+    <button type="button" class="btn btn-ghost btn-sm card-add" data-add-cart data-id="{p["slug"]}" data-name="{e(p["name"])}" data-img="{e(p["images"][0])}">＋ Minta Penawaran</button>
   </div>
 </article>'''
+
 
 def grid(items, cls="grid grid-4"):
     return f'<div class="{cls}">{"".join(card(p) for p in items)}</div>'
@@ -310,7 +319,7 @@ def page_head(title, crumbs, sub=""):
             + (f'<p class="page-sub">{e(sub)}</p>' if sub else "") + "</div></section>")
 
 def art_card(a):
-    tag = e((a.get("tags") or "Panduan").split(",")[0])
+    tag = e(clean_tags(a)[0])
     dt = datetime.fromisoformat(a["published_at"]).strftime("%d %b %Y") if a.get("published_at") else ""
     cover = f'<img src="{e(a["cover"])}" alt="" loading="lazy" width="400" height="220">' if a.get("cover") else ""
     return f'''<a class="art-card reveal" href="{u("artikel/" + a["slug"])}">{cover}
@@ -323,7 +332,6 @@ def art_card(a):
 def build_home():
     featured = [p for p in products if p.get("featured")][:8]
     popular = sorted(products, key=lambda p: (p.get("sold") or 0, p.get("views") or 0), reverse=True)[:8]
-    sale = [p for p in products if p.get("compare_at") and p["compare_at"] > p["price"]][:4]
     n_brands = len(brands)
     cats_html = "".join(
         f'<a class="cat-card reveal" href="{u("kategori/" + c["slug"])}">'
@@ -345,8 +353,8 @@ def build_home():
   <div class="hero-copy">
     <span class="hero-badge reveal">❄️ Distributor HVAC Terpercaya — Garansi Resmi</span>
     <h1 class="reveal">Kompresor &amp; Sistem <span class="grad">Pendingin</span> Terlengkap Indonesia</h1>
-    <p class="reveal">Kompresor AC, spare part, refrigerant, hingga chiller industri — {len(products)}+ produk dari {n_brands} merek dunia. Harga bersaing, stok siap kirim, dan konsultasi teknis gratis dari tim kami.</p>
-    <div class="hero-cta reveal"><a class="btn btn-primary" href="{u("katalog")}">Jelajahi Katalog</a><a class="btn btn-ghost" href="{u("kontak")}">Konsultasi Teknis</a></div>
+    <p class="reveal">Kompresor AC, spare part, refrigerant, hingga chiller industri — {len(products)} produk dari {n_brands} merek dunia. Penawaran cepat via WhatsApp, stok siap kirim, dan konsultasi teknis gratis dari tim kami.</p>
+    <div class="hero-cta reveal"><a class="btn btn-primary btn-lg" href="{u("katalog")}">Jelajahi Katalog</a><a class="btn btn-wa btn-lg" href="{e(wa_quote("kompresor AC / spare part HVAC yang saya butuhkan."))}" target="_blank" rel="noopener">💬 Minta Harga via WhatsApp</a></div>
     <p class="type-rot-wrap reveal">✨ <span id="typeRot"></span><span class="type-caret" aria-hidden="true"></span></p>
     <dl class="hero-stats reveal">
       <div><dt data-count="{len(products)}">0</dt><dd>Produk Aktif</dd></div>
@@ -365,13 +373,16 @@ def build_home():
 <section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Toolkit Super ⚡</h2><span class="sec-more">fitur unggulan kami</span></header><div class="tool-strip">
   <a class="tool-card reveal" href="{u("kalkulator")}"><span class="tc-ic">🧮</span><span><b>Kalkulator BTU/PK</b><span>Hitung kebutuhan AC ruanganmu</span></span></a>
   <a class="tool-card reveal" href="{u("bandingkan")}"><span class="tc-ic">⇄</span><span><b>Bandingkan 4 Produk</b><span>Spesifikasi berdampingan</span></span></a>
-  <a class="tool-card reveal" href="{u("merek")}"><span class="tc-ic">🅰️</span><span><b>Merek A–Z</b><span>{n_brands} merek dunia satu pintu</span></span></a>
+  <a class="tool-card reveal" href="{u("merek")}"><span class="tc-ic">🔖</span><span><b>Merek A–Z</b><span>{n_brands} merek dunia satu pintu</span></span></a>
   <a class="tool-card reveal" href="{u("faq")}"><span class="tc-ic">❓</span><span><b>Pusat FAQ</b><span>Jawaban cepat &amp; akurat</span></span></a>
 </div></div></section>
 <section class="sec sec-alt"><div class="wrap"><header class="sec-head reveal"><h2>Produk Unggulan</h2><a class="sec-more" href="{u("katalog")}">Semua →</a></header>{grid(featured)}</div></section>
 <section class="marquee" aria-label="Merek yang kami sediakan"><div class="marquee-track">{mq_full}</div></section>
 <section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Terlaris Minggu Ini 🔥</h2><a class="sec-more" href="{u("katalog")}">Semua →</a></header>{grid(popular)}</div></section>
-<section class="sec sec-alt"><div class="wrap"><header class="sec-head reveal"><h2>Diskon Berjalan ⚡</h2></header>{grid(sale)}</div></section>
+<section class="sec"><div class="wrap"><div class="quote-band reveal">
+  <div><h2>Harga Khusus Teknisi, Kontraktor &amp; Proyek</h2><p>Kirim daftar kebutuhan Anda — CS kami balas dengan penawaran resmi (grosir &amp; proyek) di jam kerja 08.00–17.00 WIB. Cepat, jujur, tanpa drama.</p></div>
+  <a class="btn quote-band-btn" href="{e(wa_quote("Halo, saya mau minta penawaran harga teknisi/kontraktor."))}" target="_blank" rel="noopener">💬 Chat WhatsApp {e(CS_CONTACTS[0]["display"])}</a>
+</div></div></section>
 <section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Insights &amp; Panduan Teknis</h2><a class="sec-more" href="{u("artikel")}">Semua artikel →</a></header><div class="art-grid grid-3">{art_html}</div></div></section>
 <section class="sec sec-alt"><div class="wrap"><header class="sec-head reveal"><h2>Kata Mereka</h2></header><div class="tst-grid grid-3">{tst_html}</div></div></section>
 <section class="sec"><div class="wrap wrap-narrow"><header class="sec-head reveal"><h2>Pertanyaan Umum</h2></header><div class="faq">{faq_html}</div></div></section>'''
@@ -384,14 +395,14 @@ def build_katalog():
     # Pre-render 24 produk pertama (SEO) + filter facet dihitung client-side (katalog.js)
     initial = "".join(card(p) for p in products[:24])
     content = page_head("Katalog Produk", [("Beranda", u("")), ("Katalog", None)],
-                        f"{len(products)} produk — filter merek, kategori, harga, dan spesifikasi teknis") + f'''
+                        f"{len(products)} produk — filter merek, kategori, dan spesifikasi teknis. Harga & stok via WhatsApp CS.") + f'''
 <section class="sec"><div class="wrap catalog">
   <aside class="filters" id="filters" aria-label="Filter produk"><div class="dim" style="padding:10px">Memuat filter…</div></aside>
   <div class="catalog-main">
     <div class="cat-toolbar"><span class="count-pill" id="countPill">{len(products)} produk</span>
       <form class="sortform" data-sort-form><label>Urutkan
         <select id="sortSel"><option value="">Terbaru</option><option value="popular">Terlaris</option>
-        <option value="price_asc">Harga terendah</option><option value="price_desc">Harga tertinggi</option>
+        <option value="name_asc">Nama A–Z</option><option value="name_desc">Nama Z–A</option>
         <option value="rating">Rating tertinggi</option></select></label></form></div>
     <div id="gridWrap" class="grid grid-3 catalog-grid">{initial}</div>
     <div id="emptyBox" class="empty" hidden><span class="empty-ic">❄️</span><h2>Belum ada produk yang cocok</h2><p>Coba longgarkan filter atau cari dengan kata kunci lain.</p><a class="btn btn-primary" href="{u("katalog")}">Reset pencarian</a></div>
@@ -399,14 +410,14 @@ def build_katalog():
   </div>
 </div></section>'''
     html = layout(title="Katalog Produk — Kompresor, AC & Spare Part",
-                  desc=f"Telusuri {len(products)} produk: kompresor AC, spare part, refrigerant, dan aksesoris. Filter merek, kategori, harga, dan spesifikasi teknis.",
+                  desc=f"Telusuri {len(products)} produk: kompresor AC, spare part, refrigerant, dan aksesoris. Filter merek, kategori, dan spesifikasi teknis — minta penawaran via WhatsApp.",
                   canonical=url("katalog"), content=content, jsonlds=[itemlist_ld("Katalog Produk", products)], page_id="katalog")
     write("katalog/index.html", html)
 
 def build_category(c):
     items = products_of(c["slug"])
     content = page_head(c["name"], [("Beranda", u("")), ("Katalog", u("katalog")), (c["name"], None)],
-                        c.get("description") or f"Koleksi {c['name'].lower()} lengkap dengan harga bersaing dan garansi resmi. {len(items)} produk tersedia.") + \
+                        c.get("description") or f"Koleksi {c['name'].lower()} lengkap dengan garansi resmi — penawaran via WhatsApp. {len(items)} produk tersedia.") + \
         f'<section class="sec"><div class="wrap">{grid(items, "grid grid-3 catalog-grid")}</div></section>'
     html = layout(title=f"{c['name']} — Kategori Produk",
                   desc=c.get("description") or f"Koleksi {c['name'].lower()} lengkap: {len(items)} produk dengan garansi resmi dan kirim ke seluruh Indonesia.",
@@ -434,23 +445,20 @@ def build_landing(cat_slug, brand_slug, items):
     heading = f"{c['name']} {b['name']}"
     content = page_head(heading, [("Beranda", u("")), ("Katalog", u("katalog")), (c["name"], u("kategori/" + c["slug"])),
                                   (b["name"], u("merek/" + b["slug"]))],
-                        f"{len(items)} produk — spesifikasi lengkap, harga grosir, garansi resmi") + \
+                        f"{len(items)} produk — spesifikasi lengkap, penawaran grosir via WhatsApp, garansi resmi") + \
         f'<section class="sec"><div class="wrap">{grid(items, "grid grid-3 catalog-grid")}</div></section>'
-    html = layout(title=f"{heading} — Harga & Spesifikasi Lengkap",
-                  desc=f"Koleksi {heading.lower()} terlengkap: {len(items)} produk dengan spesifikasi teknis, harga grosir, dan garansi resmi. Kirim ke seluruh Indonesia.",
+    html = layout(title=f"{heading} — Spesifikasi Lengkap & Penawaran",
+                  desc=f"Koleksi {heading.lower()} terlengkap: {len(items)} produk dengan spesifikasi teknis, penawaran grosir via WhatsApp, dan garansi resmi. Kirim ke seluruh Indonesia.",
                   canonical=url(f"k/{cat_slug}/{brand_slug}"), content=content,
                   jsonlds=[breadcrumb_ld([("Beranda", BASE + "/"), (c["name"], url("kategori/" + c["slug"])),
                                           (b["name"], url("merek/" + b["slug"]))]), itemlist_ld(heading, items)])
     write(f"k/{cat_slug}/{brand_slug}/index.html", html)
 
 def build_product(p):
+    """Halaman produk v4.0 — panel penawaran WhatsApp (tanpa angka harga) + daftar permintaan."""
     rel = related(p)
-    disc = p.get("compare_at") and p["compare_at"] > p["price"]
-    wa_text = f"Halo, saya mau tanya produk:\n{p['name']}\nSKU: {p.get('sku') or '-'}\n{url('produk/' + p['slug'])}"
-    tiers_html = ""
-    if p.get("tiers"):
-        rows = "".join(f'<tr><td>Beli ≥ <b>{t["minQty"]}</b> {e(p.get("unit") or "unit")}</td><td><b>{money(t["price"])}</b>/{e(p.get("unit") or "unit")}</td></tr>' for t in p["tiers"])
-        tiers_html = f'<div class="tiers reveal"><h3>💰 Harga Grosir</h3><table>{rows}</table></div>'
+    wa_text = f"Halo, saya mau minta penawaran harga:\n{p['name']}\nSKU: {p.get('sku') or '-'}\n{url('produk/' + p['slug'])}"
+    wa_href = e(wa_link(wa_text))
     specs_html = ""
     if p["specs"]:
         rows = "".join(f'<tr><th>{e(k.replace("-", " ").replace("_", " ").title())}</th><td>{e(v)}</td></tr>'
@@ -466,7 +474,7 @@ def build_product(p):
         comp_html = '<section class="sec"><div class="wrap"><h2 class="reveal">Kompatibel Untuk Model AC</h2><div class="compat reveal">' + \
             "".join(f'<span class="compat-chip">{e(c)}</span>' for c in p["compatible"]) + "</div></div></section>"
     rel_html = f'<section class="sec sec-alt"><div class="wrap"><header class="sec-head"><h2>Produk Terkait</h2></header>{grid(rel)}</div></section>' if rel else ""
-    thumbs = "".join(f'<button type="button" class="thumb{" on" if i == 0 else ""}" data-src="{e(im)}"><img src="{e(im)}" alt="Gambar {i+1}" loading="lazy" width="120" height="90"></button>'
+    thumbs = "".join(f'<button type="button" class="thumb{" on" if i == 0 else ""}" data-src="{e(im)}" aria-label="Gambar {i+1}"><img src="{e(im)}" alt="Gambar {i+1}" loading="lazy" width="120" height="90"></button>'
                      for i, im in enumerate(p["images"]))
     stock = ""
     if p.get("stock") is not None:
@@ -475,8 +483,6 @@ def build_product(p):
         stock = f'<span class="stock {cls}">{txt}</span>'
     else:
         stock = '<span class="stock ok">✔ Tersedia (cek stok via CS)</span>'
-    price_block = (f'<strong>{money(p["price"])}</strong>' + (f'<s>{money(p["compare_at"])}</s><em class="save">Hemat {money(p["compare_at"] - p["price"])}</em>' if disc else "")) \
-        if p.get("price") else '<strong class="ask">Hubungi CS untuk harga</strong>'
     crumbs = [("Beranda", u("")), ("Katalog", u("katalog"))]
     if p["_cat_slug"]: crumbs.append((p["_cat_name"], u("kategori/" + p["_cat_slug"])))
     crumbs.append((p["_brand_name"], u("merek/" + p["_brand_slug"]) if p["_brand_slug"] else None))
@@ -485,32 +491,34 @@ def build_product(p):
 <section class="sec prod"><div class="wrap prod-in">
   <div class="prod-gallery reveal">
     <div class="prod-main"><img id="prodMain" src="{e(p["images"][0])}" alt="{e(p["name"])}" width="800" height="600">{f'<span class="flag flag-hot">{e(p["badge"])}</span>' if p.get("badge") else ""}</div>
-    {f'<div class="prod-thumbs" role="tablist">{thumbs}</div>' if len(p["images"]) > 1 else ""}
+    {f'<div class="prod-thumbs" role="group" aria-label="Gambar produk">{thumbs}</div>' if len(p["images"]) > 1 else ""}
+    <p class="img-note">📷 Foto ilustrasi produk — spesifikasi mengikuti data teknis resmi.</p>
   </div>
   <div class="prod-info">
     <span class="card-brand reveal">{e(p["_brand_name"])}{f' · SKU {e(p["sku"])}' if p.get('sku') else ''}</span>
     <h1 class="reveal">{e(p["name"])}</h1>
     {stars(p.get("rating"))}
-    <div class="prod-price reveal">{price_block}{stock}</div>
+    <div class="prod-price reveal"><div class="qb-txt"><strong>Harga &amp; penawaran via WhatsApp</strong><span>CS balas di jam kerja 08.00–17.00 WIB — harga teknisi, grosir &amp; proyek tersedia</span></div>{stock}</div>
     {f'<p class="prod-short reveal">{e(p["short_desc"])}</p>' if p.get('short_desc') else ''}
-    {tiers_html}
-    <div class="prod-cta reveal">
-      <div class="qty"><button type="button" data-step="-1" aria-label="Kurangi">−</button><input type="number" id="qtyIn" value="{max(1, int(p.get('min_order') or 1))}" min="1" inputmode="numeric"><button type="button" data-step="1" aria-label="Tambah">+</button></div>
-      <button type="button" class="btn btn-primary" data-add-cart data-id="{p["slug"]}" data-name="{e(p["name"])}" data-price="{p.get("price") or 0}" data-img="{e(p["images"][0])}" data-qty-from="qtyIn">🛒 Tambah ke Keranjang</button>
-      <a class="btn btn-wa" href="{e(wa_link(wa_text))}" target="_blank" rel="noopener">💬 Tanya Stok via WhatsApp</a>
+    <div class="prod-cta reveal" id="prodCta">
+      <a class="btn btn-wa btn-lg" href="{wa_href}" target="_blank" rel="noopener">💬 Minta Harga via WhatsApp</a>
+      <div class="addform"><div class="qty"><button type="button" data-step="-1" aria-label="Kurangi">−</button><input type="number" id="qtyIn" value="{max(1, int(p.get('min_order') or 1))}" min="1" inputmode="numeric" aria-label="Jumlah"><button type="button" data-step="1" aria-label="Tambah">+</button></div>
+      <button type="button" class="btn btn-ghost" data-add-cart data-id="{p["slug"]}" data-name="{e(p["name"])}" data-img="{e(p["images"][0])}" data-qty-from="qtyIn">＋ Masukkan daftar permintaan</button></div>
     </div>
     {f'<p class="warranty reveal">🛡️ {e(p["warranty"])}</p>' if p.get('warranty') else ''}
     <ul class="assure reveal"><li>✅ 100% Original</li><li>🚚 Kirim ke seluruh Indonesia</li><li>🧾 Faktur resmi</li><li>🔧 Bisa bantu konsultasi teknis</li></ul>
   </div>
 </div></section>
 {f'<section class="sec sec-alt"><div class="wrap prod-detail">{desc_html}{specs_html}</div></section>' if (desc_html or specs_html) else ''}
-{feat_html}{comp_html}{rel_html}'''
+{feat_html}{comp_html}{rel_html}
+<div class="sticky-buy" id="stickyBuy" hidden><div class="sb-info"><img src="{e(p["images"][0])}" alt=""><b>{e(p["name"])}</b></div><div class="sb-act"><a class="btn btn-wa btn-sm" href="{wa_href}" target="_blank" rel="noopener">💬 Harga via WA</a></div></div>'''
     html = layout(title=p.get("meta_title") or p["name"],
                   desc=p.get("meta_description") or excerpt(p.get("short_desc") or p.get("description"), 158),
                   canonical=url("produk/" + p["slug"]), content=content,
                   jsonlds=[product_ld(p), breadcrumb_ld([(l, h) for l, h in crumbs if h])],
                   og_type="product", og_image=p["images"][0])
     write(f"produk/{p['slug']}/index.html", html)
+
 
 def build_articles():
     list_html = "".join(art_card(a) for a in articles)
@@ -528,8 +536,8 @@ def build_articles():
             rel_html = '<aside class="art-rel reveal"><h2>Artikel Terkait</h2><ul>' + \
                 "".join(f'<li><a href="{u("artikel/" + r["slug"])}">{e(r["title"])}</a></li>' for r in rel) + "</ul></aside>"
         cover = f'<img class="art-cover reveal" src="{e(a["cover"])}" alt="{e(a["title"])}" width="900" height="460">' if a.get("cover") else ""
-        tags = (a.get("tags") or "").split(",")
-        tags_html = '<div class="art-tags">' + "".join(f'<span class="art-tag">{e(t.strip())}</span>' for t in tags[:3] if t.strip()) + "</div>" if a.get("tags") else ""
+        tags = clean_tags(a)
+        tags_html = '<div class="art-tags">' + "".join(f'<span class="art-tag">{e(t)}</span>' for t in tags[:3]) + "</div>" if a.get("tags") else ""
         dt = datetime.fromisoformat(a["published_at"]).strftime("%d %B %Y")
         content = f'''<section class="page-head"><div class="wrap">{crumbs_nav([("Beranda", u("")), ("Insights", u("artikel")), (excerpt(a["title"], 42), None)])}</div></section>
 <article class="sec art-single wrap-narrow">
@@ -549,7 +557,7 @@ def build_articles():
         write(f"artikel/{a['slug']}/index.html", html)
 
 def build_statics():
-    stats = [("500+", "Produk & Spare Part"), ("25+", "Merek Dunia"), ("38", "Provinsi Terjangkau"), ("15", "Tahun Pengalaman")]
+    stats = [(f"{len(products)}", "Produk & Spare Part"), (str(len(brands)), "Merek Dunia"), ("38", "Provinsi Terjangkau"), ("15", "Tahun Pengalaman")]
     stats_html = "".join(f'<div><dt>{e(n)}</dt><dd>{e(l)}</dd></div>' for n, l in stats)
     faq_html = "".join(f'<details class="faq-item reveal"><summary>{e(f["question"])}</summary><p>{e(f["answer"])}</p></details>' for f in faqs[:6])
     cs_html = "".join(
@@ -558,14 +566,14 @@ def build_statics():
     about_content = f'''
 <section class="page-head"><div class="wrap">{crumbs_nav([("Beranda", u("")), ("Tentang", None)])}<h1>Tentang {SITE_NAME}</h1><p class="page-sub">{e(TAGLINE)}</p></div></section>
 <section class="sec"><div class="wrap wrap-narrow about">
-  <p class="lede reveal">Kami percaya: sistem pendingin yang sehat adalah tulang punggung bisnis — dari warung es yang mengandalkan freezer, hotel dengan ratusan kamar ber-AC, sampai cold storage yang menjaga hasil panen tetap segar. {SITE_NAME} hadir agar setiap teknisi, pemilik usaha, dan proyek HVAC di Indonesia bisa mendapat komponen original dengan harga jujur, tanpa drama.</p>
+  <p class="lede reveal">Kami percaya: sistem pendingin yang sehat adalah tulang punggung bisnis — dari warung es yang mengandalkan freezer, hotel dengan ratusan kamar ber-AC, sampai cold storage yang menjaga hasil panen tetap segar. {SITE_NAME} hadir agar setiap teknisi, pemilik usaha, dan proyek HVAC di Indonesia bisa mendapat komponen original dengan penawaran jujur via WhatsApp, tanpa drama.</p>
   <p class="reveal">Kami mendistribusikan kompresor AC dan refrigerasi, spare part, refrigerant, alat ukur, hingga aksesorial instalasi dari merek-merek dunia — Daikin, Panasonic, Bitzer, Copeland, Danfoss, dan puluhan merek lainnya. Semua produk melewati kurasi: hanya unit yang kami berani garansi. Tim teknis kami siap membantu menentukan kapasitas, refrigerant, dan komponen pengganti yang tepat — gratis, sebelum kamu belanja.</p>
   <dl class="stats reveal">{stats_html}</dl>
   <div class="values">
     <div class="value-card reveal"><span>🎯</span><h3>Produk Original</h3><p>Semua unit bergaransi resmi distributor — bukan imitasi, bukan KW.</p></div>
-    <div class="value-card reveal"><span>⚡</span><h3>Kirim Cepat</h3><p>Stok siap kirim ke 34 provinsi dengan packing kayu untuk unit berat.</p></div>
+    <div class="value-card reveal"><span>⚡</span><h3>Kirim Cepat</h3><p>Stok siap kirim ke 38 provinsi dengan packing kayu untuk unit berat.</p></div>
     <div class="value-card reveal"><span>🤝</span><h3>Konsultasi Gratis</h3><p>Tim teknis membantu pilih kapasitas &amp; refrigerant yang tepat sebelum order.</p></div>
-    <div class="value-card reveal"><span>🧾</span><h3>Harga Transparan</h3><p>Harga grosir untuk tukang &amp; kontraktor — makin banyak, makin murah.</p></div>
+    <div class="value-card reveal"><span>🧾</span><h3>Penawaran Jujur</h3><p>Harga teknisi, grosir &amp; proyek dikirim CS via WhatsApp — cepat dan transparan.</p></div>
   </div>
   <h2 class="reveal">Pertanyaan yang Sering Diajukan</h2><div class="faq">{faq_html}</div>
 </div></section>'''
@@ -589,11 +597,11 @@ def build_statics():
     write("kontak/index.html", html)
 
     cart_content = f'''
-<section class="page-head"><div class="wrap">{crumbs_nav([("Beranda", u("")), ("Keranjang", None)])}<h1>🛒 Keranjang Belanja</h1></div></section>
+<section class="page-head"><div class="wrap">{crumbs_nav([("Beranda", u("")), ("Permintaan Penawaran", None)])}<h1>📋 Daftar Permintaan Penawaran</h1></div></section>
 <section class="sec"><div class="wrap">
   <div id="cartBox" class="cart-table"><p class="dim">Memuat keranjang…</p></div>
 </div></section>'''
-    html = layout(title="Keranjang", desc="Review pesanan kamu lalu kirim via WhatsApp ke CS — cepat dan dibantu langsung tim kami.",
+    html = layout(title="Daftar Permintaan Penawaran", desc="Susun daftar produk, lalu kirim ke CS via WhatsApp untuk minta penawaran harga — cepat, gratis, dan dibantu langsung tim kami.",
                   canonical=url("keranjang"), content=cart_content, robots="noindex, follow", page_id="cart")
     write("keranjang/index.html", html)
 
@@ -625,7 +633,7 @@ def build_kalkulator():
         f'<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in REF_TABLE)
     content = page_head("Kalkulator AC — BTU, PK, HP & TR",
                         [("Beranda", u("")), ("Toolkit", None), ("Kalkulator", None)],
-                        "Hitung kebutuhan pendinginan ruanganmu dalam hitungan detik — lengkap dengan estimasi biaya listrik.") + f'''
+                        "Hitung kebutuhan pendinginan ruanganmu dalam hitungan detik — lengkap dengan estimasi daya & energi listrik.") + f'''
 <section class="sec"><div class="wrap">
 <div class="calc-grid">
   <form class="calc-form reveal" id="calcForm">
@@ -709,7 +717,7 @@ def build_bandingkan():
                         [("Beranda", u("")), ("Toolkit", None), ("Bandingkan", None)],
                         "Pilih hingga 4 produk lewat tombol ⇄ di katalog atau halaman produk, lalu bandingkan spesifikasinya di sini.") + \
         f'<section class="sec"><div class="wrap"><div id="cmpBox"><p class="dim">Memuat pembanding…</p></div></div></section>'
-    html = layout(title="Pembanding Produk", desc="Bandingkan hingga 4 produk kompresor/AC berdampingan: spesifikasi, harga, dan aksi beli.",
+    html = layout(title="Pembanding Produk", desc="Bandingkan hingga 4 produk kompresor/AC berdampingan: spesifikasi teknis lengkap, lalu minta penawaran via WhatsApp.",
                   canonical=url("bandingkan"), content=content, robots="noindex, follow", page_id="bandingkan")
     write("bandingkan/index.html", html)
 
@@ -749,7 +757,7 @@ def build_seo_files():
     write("feed.xml", feed)
     # products.json untuk katalog client-side
     slim = [{"id": p["slug"], "name": p["name"], "brand": p["_brand_slug"], "brandName": p["_brand_name"],
-             "cat": p["_cat_slug"], "price": p.get("price") or 0, "compareAt": p.get("compare_at"),
+             "cat": p["_cat_slug"], "catName": p["_cat_name"],
              "rating": p.get("rating"), "reviews": p.get("reviews") or 0, "sold": p.get("sold") or 0,
              "img": p["images"][0], "badge": p.get("badge"), "isNew": bool(p.get("is_new")),
              "specs": {k: v for k, v in p["specs"].items()},
@@ -771,18 +779,18 @@ def build_seo_files():
     # PWA: manifest + service worker
     write("manifest.json", json.dumps({
         "name": "SENTRA SAGARA KLIMA", "short_name": "SSK Klima",
-        "description": TAGLINE + " — " + SITE_DESC[:90],
+        "description": SITE_DESC,
         "start_url": PREFIX + "/", "scope": PREFIX + "/", "display": "standalone",
-        "background_color": "#050b14", "theme_color": "#050b14", "lang": "id",
+        "background_color": "#ffffff", "theme_color": BRAND_HEX, "lang": "id",
         "icons": [
             {"src": PREFIX + "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
             {"src": PREFIX + "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
             {"src": PREFIX + "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
         ]}, ensure_ascii=False, indent=1))
-    write("sw.js", """const V='ssk-v2-1';const P='/sentra-sagara-klima';
+    write("sw.js", """const V='ssk-v__VER__';const P='/sentra-sagara-klima';
 const CORE=[P+'/',P+'/katalog/',P+'/kalkulator/',P+'/faq/',P+'/artikel/',
-P+'/assets/css/style.css',P+'/assets/css/v2.css',P+'/assets/js/static-app.js',P+'/assets/js/static-v2.js',
-P+'/assets/logo.svg',P+'/assets/favicon.svg',P+'/data/products.json',P+'/data/pages.json'];
+P+'/assets/css/style.css?v=__VER__',P+'/assets/css/v2.css?v=__VER__',P+'/assets/js/static-app.js?v=__VER__',P+'/assets/js/static-v2.js?v=__VER__',
+P+'/assets/logo.svg?v=__VER__',P+'/assets/favicon.svg?v=__VER__',P+'/data/products.json',P+'/data/pages.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -799,12 +807,78 @@ self.addEventListener('fetch',e=>{
      return m||f;
    }));
  }
-});""")
+});""".replace("__VER__", VER))
     write(".nojekyll", "")
+
+_BAR_BLUE, _BAR_RED = (11, 130, 209), (229, 0, 44)   # biru/garis pita keterangan bawaan lama
+
+def _near(c, t, tol): return all(abs(a - b) <= tol for a, b in zip(c, t))
+
+def _caption_crop_y(px, w, h):
+    """Deteksi pita keterangan bawaan (biru #0B82D1 + garis merah) di bawah gambar produk
+    lama. Return baris potong (keep rows < y) atau None bila tidak ada pita."""
+    if not all(_near(px[x, h - 2], _BAR_BLUE, 14) for x in (4, w // 2, w - 5)):
+        return None
+    y = h - 1
+    while y > 0 and _near(px[4, y], _BAR_BLUE, 40):
+        y -= 1
+    for _ in range(10):                       # garis merah + baris transisi
+        c = px[4, y - 1] if y > 0 else None
+        if c is None or not (c[0] > c[1] + 40 and c[0] > 80):
+            break
+        y -= 1
+    return y if 40 <= h - y <= 220 else None
+
+def _badge_box(px, w, h):
+    """Deteksi watermark petak biru "KOMPRESA" (merek lama) di pojok kanan atas."""
+    x0, y0, x1, y1 = int(w * .55), 0, w, int(h * .16)
+    pts = [(x, y) for y in range(y0, y1, 2) for x in range(x0, x1, 2) if _near(px[x, y], _BAR_BLUE, 22)]
+    if len(pts) < 60:
+        return None
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return max(0, min(xs) - 6), max(0, min(ys) - 6), min(w, max(xs) + 7), min(h, max(ys) + 7)
+
+def _fill_badge(rgb, box):
+    """Tutup area watermark dengan warna latar sekitar (rata-rata kiri & bawah)."""
+    px = rgb.load(); w, h = rgb.size
+    x0, y0, x1, y1 = box
+    for y in range(y0, y1):
+        left = px[max(0, x0 - 5), y]
+        for x in range(x0, x1):
+            below = px[x, min(h - 1, y1 + 4)]
+            px[x, y] = tuple((a + b) // 2 for a, b in zip(left, below))
+
+def strip_caption_bars(src, dst):
+    """Salin gambar produk ke output statis; pita keterangan & watermark merek lama
+    ("KOMPRESA") dibersihkan di output saja — aset sumber di repo tidak diubah."""
+    try:
+        from PIL import Image
+    except ImportError:
+        shutil.copytree(src, dst, dirs_exist_ok=True); return
+    os.makedirs(dst, exist_ok=True); n = m = tot = 0
+    for root, _, files in os.walk(src):
+        rel = os.path.relpath(root, src); out_dir = os.path.join(dst, rel); os.makedirs(out_dir, exist_ok=True)
+        for fn in files:
+            sp, dp = os.path.join(root, fn), os.path.join(out_dir, fn); tot += 1
+            if not fn.lower().endswith(".webp"):
+                shutil.copy2(sp, dp); continue
+            im = Image.open(sp)
+            if im.format != "WEBP" or im.width < 300:
+                shutil.copy2(sp, dp); continue
+            rgb = im.convert("RGB"); px = rgb.load()
+            y = _caption_crop_y(px, rgb.width, rgb.height); box = _badge_box(px, rgb.width, rgb.height)
+            if y is None and box is None:
+                shutil.copy2(sp, dp); continue
+            if y is not None:
+                rgb = rgb.crop((0, 0, rgb.width, y)); n += 1
+            if box is not None:
+                _fill_badge(rgb, box); m += 1
+            rgb.save(dp, "WEBP", quality=88, method=4)
+    print(f"IMG: pita keterangan dipotong {n} · watermark lama dihapus {m} (dari {tot} gambar)")
 
 def copy_assets():
     dst = f"{OUT}/assets"
-    shutil.copytree(f"{IMG}/img", f"{dst}/img", dirs_exist_ok=True)
+    strip_caption_bars(f"{IMG}/img", f"{dst}/img")
     shutil.copytree(f"{IMG}/logos", f"{dst}/logos", dirs_exist_ok=True)
     shutil.copy(f"{IMG}/logo.svg", f"{dst}/logo.svg")
     shutil.copy(f"{IMG}/favicon.svg", f"{dst}/favicon.svg")
@@ -817,67 +891,79 @@ def copy_assets():
     shutil.copy(os.path.join(BASE_DIR, "static-v2.js"), f"{dst}/js/static-v2.js")
 
 def make_og_image():
+    """OG 1200x630 — kanvas putih, kartu Biru Sagara dengan snowflake putih, strip merek."""
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         print("WARN: PIL tidak tersedia — assets/og.jpg dilewati")
         return
+    import math
     w, h = 1200, 630
-    im = Image.new("RGB", (w, h), (5, 11, 20))
+    NAVY, BLUE, DEEP, TINT = (10, 22, 51), (11, 63, 214), (8, 43, 156), (237, 242, 255)
+    im = Image.new("RGB", (w, h), "#ffffff")
     dr = ImageDraw.Draw(im)
-    # aurora blobs sederhana
-    for (cx, cy, r, col) in [(180, 120, 260, (14, 116, 144)), (1050, 520, 300, (49, 46, 129)), (620, 380, 240, (15, 118, 110))]:
-        for i in range(r, 0, -4):
-            a = int(120 * (i / r) ** 2)
-            dr.ellipse([cx - i, cy - i, cx + i, cy + i], fill=tuple(min(255, c + a // 6) for c in col))
+    dr.rounded_rectangle([820, 60, 1130, 570], radius=52, fill=DEEP)
+    dr.rounded_rectangle([842, 82, 1108, 548], radius=40, fill=BLUE)
+    cx, cy, r = 975, 315, 150
+    for ang in range(0, 360, 60):
+        a = math.radians(ang)
+        ca, sa = math.cos(a), math.sin(a)
+        dr.line([cx - r * ca, cy - r * sa, cx + r * ca, cy + r * sa], fill="#ffffff", width=14)
+        for t in (0.55, 0.8):
+            bx, by = cx + r * t * ca, cy + r * t * sa
+            for da in (30, -30):
+                aa = a + math.radians(da)
+                dr.line([bx, by, bx + r * 0.22 * math.cos(aa), by + r * 0.22 * math.sin(aa)], fill="#ffffff", width=8)
+    dr.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill="#ffffff")
     try:
-        fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 72)
+        fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 92)
         fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34)
+        fm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
     except Exception:
-        fb = fs = ImageFont.load_default()
-    dr.text((90, 240), "SENTRA SAGARA KLIMA", font=fb, fill=(34, 211, 238))
-    dr.text((90, 350), "Kompresor, AC & Spare Part HVAC Terlengkap", font=fs, fill=(232, 241, 255))
-    dr.text((90, 410), f"{len(products)}+ produk · {len(brands)} merek dunia · Garansi resmi", font=fs, fill=(159, 179, 209))
-    # snowflake sederhana
-    for (cx, cy, r) in [(1010, 150, 46), (110, 500, 30)]:
-        for ang in range(0, 180, 45):
-            import math
-            x2 = cx + r * math.cos(math.radians(ang)); y2 = cy + r * math.sin(math.radians(ang))
-            dr.line([cx - (x2 - cx), cy - (y2 - cy), x2, y2], fill=(34, 211, 238), width=6)
-    im.save(f"{OUT}/assets/og.jpg", "JPEG", quality=85)
+        fb = fs = fm = ImageFont.load_default()
+    dr.text((80, 120), "SENTRA", font=fs, fill=NAVY)
+    dr.text((80, 158), "SAGARA KLIMA", font=fb, fill=BLUE)
+    dr.text((80, 290), "Kompresor AC, Spare Part", font=fm, fill=NAVY)
+    dr.text((80, 330), "& Refrigerant HVAC", font=fm, fill=NAVY)
+    dr.rounded_rectangle([80, 400, 760, 452], radius=26, fill=TINT)
+    dr.text((104, 410), f"{len(products)} produk · {len(brands)} merek · garansi resmi", font=fs, fill=BLUE)
+    dr.rectangle([0, h - 16, w, h], fill=BLUE)
+    im.save(f"{OUT}/assets/og.jpg", "JPEG", quality=88)
 
 def make_icons():
-    """Ikon PWA 192/512 + maskable + apple-touch (snowflake cyan di dark glass)."""
+    """Ikon PWA: petak Biru Sagara + snowflake putih (192/512, maskable, apple-touch)."""
     import math
     try:
         from PIL import Image, ImageDraw
     except ImportError:
         print("WARN: PIL tidak tersedia — ikon PWA dilewati")
         return
-    def snowflake(dr, cx, cy, r, w, col=(34, 211, 238)):
+    BLUE = (11, 63, 214)
+
+    def snowflake(dr, cx, cy, r, w):
         for ang in range(0, 360, 60):
             a = math.radians(ang)
-            x2, y2 = cx + r * math.cos(a), cy + r * math.sin(a)
-            dr.line([cx - r * math.cos(a), cy - r * math.sin(a), x2, y2], fill=col, width=w)
+            ca, sa = math.cos(a), math.sin(a)
+            x2, y2 = cx + r * ca, cy + r * sa
+            dr.line([cx - r * ca, cy - r * sa, x2, y2], fill="#ffffff", width=w)
             for t in (0.55, 0.8):
-                bx, by = cx + r * t * math.cos(a), cy + r * t * math.sin(a)
+                bx, by = cx + r * t * ca, cy + r * t * sa
                 for da in (30, -30):
                     aa = a + math.radians(da)
-                    dr.line([bx, by, bx + r * 0.22 * math.cos(aa), by + r * 0.22 * math.sin(aa)], fill=col, width=max(2, w - 2))
-        dr.ellipse([cx - w * .9, cy - w * .9, cx + w * .9, cy + w * .9], fill=(165, 243, 252))
-    for size, maskable, name in [(512, False, "icon-512.png"), (192, False, "icon-192.png"),
-                                 (512, True, "icon-maskable-512.png"), (180, False, "apple-touch-icon.png")]:
-        im = Image.new("RGB", (size, size), (5, 11, 20))
+                    dr.line([bx, by, bx + r * 0.22 * math.cos(aa), by + r * 0.22 * math.sin(aa)], fill="#ffffff", width=max(2, w - 3))
+        dr.ellipse([cx - w * .9, cy - w * .9, cx + w * .9, cy + w * .9], fill="#ffffff")
+
+    for size, kind, name in [(512, "round", "icon-512.png"), (192, "round", "icon-192.png"),
+                             (512, "mask", "icon-maskable-512.png"), (180, "square", "apple-touch-icon.png")]:
+        radius = {"round": int(size * .24), "mask": 0, "square": 0}[kind]
+        im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         dr = ImageDraw.Draw(im)
-        pad = 0 if maskable else int(size * .08)
-        dr.rounded_rectangle([0, 0, size - 1, size - 1], radius=0 if maskable else int(size * .22), fill=(5, 11, 20))
-        for (bx, by, br, col) in [(size * .2, size * .15, size * .5, (14, 116, 144)), (size * .85, size * .9, size * .55, (49, 46, 129))]:
-            bx, by, br = int(bx), int(by), int(br)
-            for i in range(br, 0, -6):
-                alpha = int(70 * (i / br) ** 2)
-                dr.ellipse([bx - i, by - i, bx + i, by + i], fill=tuple(min(255, c + alpha // 5) for c in col))
-        r = size * (0.30 if maskable else 0.34)
-        snowflake(dr, size // 2, size // 2, r, max(3, size // 64))
+        if kind == "square":
+            im.paste(BLUE + (255,), (0, 0, size, size))
+        else:
+            dr.rounded_rectangle([0, 0, size - 1, size - 1], radius=radius, fill=BLUE + (255,))
+        r = size * (0.30 if kind == "mask" else 0.36)
+        snowflake(dr, size // 2, size // 2, r, max(4, size // 44))
         im.save(f"{OUT}/assets/{name}", "PNG")
     shutil.copy(f"{OUT}/assets/apple-touch-icon.png", f"{OUT}/apple-touch-icon.png")
 
@@ -887,9 +973,94 @@ def write(path, content):
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
 
+CRIT_CSS = open(os.path.join(BASE_DIR, "static-crit.css"), encoding="utf-8").read().strip()
+# slug produk → gambar utama, dan gambar pembanding untuk aset lama yang hilang
+PRODUCT_IMG = {p["slug"]: p["images"][0] for p in products if p.get("images")}
+def _fb(*words):
+    for p in products:
+        nm = p["name"].lower()
+        if all(w in nm for w in words) and p.get("images"): return p["images"][0]
+    return next(iter(PRODUCT_IMG.values()), "")
+FALLBACK_IMG = {"rotary": _fb("rotary"), "scroll": _fb("scroll"), "inverter": _fb("inverter"), "piston": _fb("piston")}
+ASSET_REPL = [("/assets/css/style.css", "/assets/css/style.css?v=" + VER), ("/assets/css/v2.css", "/assets/css/v2.css?v=" + VER),
+              ("/assets/js/static-app.js", "/assets/js/static-app.js?v=" + VER), ("/assets/js/static-v2.js", "/assets/js/static-v2.js?v=" + VER),
+              ("/assets/logo.svg", "/assets/logo.svg?v=" + VER), ("/assets/favicon.svg", "/assets/favicon.svg?v=" + VER)]
+# Nama merek/fitur lama (sebelum "Juragan" → SSK) yang masih tertinggal di halaman legacy
+STALE_REPL = [("Juragan Kompresor", SITE_NAME), ("Harga Juragan", "Stok Ready"),
+              ("SENTRA<em>SAGARA</em>KLIMA", "SENTRA <em>SAGARA</em> KLIMA"),
+              ("— Harga &amp; Spesifikasi", "— Spesifikasi &amp; Penawaran"),   # judul lama legacy r/ (tanpa harga)
+              ("Chat Tanya Juragan (AI) di kanan bawah — gratis, 24 jam", "Chat CS kami via WhatsApp — gratis, direspons di jam kerja")]
+
+def _strip_offers(obj):
+    """Hapus offers/price dari JSON-LD (kebijakan tanpa harga publik)."""
+    if isinstance(obj, dict):
+        for k in ("offers", "price", "priceCurrency", "lowPrice", "highPrice"):
+            obj.pop(k, None)
+        for v in obj.values(): _strip_offers(v)
+    elif isinstance(obj, list):
+        for v in obj: _strip_offers(v)
+
+def patch_legacy_html(txt: str):
+    """SATU tema terang + tanpa harga untuk halaman legacy (kota/, r/, glosarium/, …)."""
+    stat = {"theme": 0, "crit": 0, "price": 0, "ld": 0}
+    n0 = len(txt)
+    txt = re.sub(r'<button class="icon-btn theme-toggle"[\s\S]*?</button>\s*', "", txt)
+    txt = re.sub(r'<canvas id="snowCanvas"[^>]*></canvas>\s*', "", txt)
+    txt = re.sub(r'<div class="cursor-glow"[^>]*></div>\s*', "", txt)
+    txt = re.sub(r'<span class="lang">[\s\S]*?</span>\s*', "", txt)          # switch ID/EN lama (tidak berfungsi di situs statis)
+    txt = txt.replace('<p class="pay">Transfer Bank • QRIS • COD • Midtrans <small>(segera)</small></p>',
+                      '<p class="pay">Pembayaran dikonfirmasi CS saat pemesanan • Transfer bank • QRIS • COD</p>')
+    if '<meta name="theme-color" content="#050b14">' in txt:
+        txt = txt.replace('<meta name="theme-color" content="#050b14">', f'<meta name="theme-color" content="{BRAND_HEX}">'); stat["theme"] += 1
+    txt, k = re.subn(r'<style id="crit">[\s\S]*?</style>', lambda m: '<style id="crit">' + CRIT_CSS + '</style>', txt)
+    stat["crit"] += k
+
+    def fix_ld(m):
+        try:
+            obj = json.loads(m.group(2))
+        except ValueError:
+            return m.group(0)
+        if isinstance(obj, dict) and "offers" in obj: stat["ld"] += 1
+        _strip_offers(obj)
+        return m.group(1) + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + m.group(3)
+    txt = re.sub(r'(<script type="application/ld\+json">)([\s\S]*?)(</script>)', fix_ld, txt)
+
+    def fix_card(m):
+        nonlocal txt
+        card = m.group(0)
+        nm = re.search(r'class="card-name"[^>]*>(?:\s*<a[^>]*>)?\s*([^<]+?)\s*(?:</a>)?\s*(?:</div>|</h3>|</h2>)', card)
+        name = nm.group(1).strip() if nm else ""
+        # fix bug lama: gambar kartu legacy menunjuk aset yang tidak ada (img/hero/*) → gambar produk nyata
+        did = re.search(r'data-id="([^"]+)"', card)
+        real = PRODUCT_IMG.get(did.group(1)) if did else None
+        if real:
+            card = re.sub(r'src="/sentra-sagara-klima/assets/img/hero/[^"]+"', lambda mm: 'src="' + real + '"', card)
+        card = card.replace("+ Keranjang", "＋ Minta Penawaran")
+        href = f"https://wa.me/{WA_MAIN}?text=" + _urlquote("Halo, saya mau minta penawaran harga:\n" + name)
+        card, k = re.subn(r'<div class="card-price">[\s\S]*?</div>',
+                          lambda mm: f'<div class="card-price"><a class="price-wa" href="{e(href)}" target="_blank" rel="noopener">Harga via WhatsApp →</a></div>', card)
+        stat["price"] += k
+        card = re.sub(r'\sdata-price="[^"]*"', "", card)
+        card = re.sub(r'<span class="flag flag-disc">[^<]*</span>\s*', "", card)
+        return card
+    txt = re.sub(r'<article\b[\s\S]*?</article>', fix_card, txt)
+    # gambar di luar kartu yang menunjuk aset lama → gambar produk pembanding yang ada
+    for kind in ("rotary", "scroll", "inverter", "piston"):
+        old_src = f'/sentra-sagara-klima/assets/img/hero/product-{kind}.webp'
+        if old_src in txt and FALLBACK_IMG[kind]:
+            txt = txt.replace(old_src, FALLBACK_IMG[kind]); stat["img"] = stat.get("img", 0) + txt.count(FALLBACK_IMG[kind])
+    txt = txt.replace("&amp;amp;", "&amp;")
+    txt = txt.replace("💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim",
+                      f"💬 Penawaran via WhatsApp &nbsp;•&nbsp; 🏆 {len(products)} Produk HVAC Siap Kirim")
+    for a, b in ASSET_REPL:
+        txt = txt.replace(a, b)
+    stat["bytes"] = len(txt) - n0
+    return txt, stat
+
 def preserve_legacy() -> int:
-    """Salin halaman legacy (Sprint 2/3-A) dari checkout gh-pages sebelumnya (env SSK_LEGACY)
-    ke output + patch kontak CS lama → terbaru di semua file teks hasil build."""
+    """Salin halaman legacy (Sprint 2/3-A) dari checkout gh-pages sebelumnya (env SSK_LEGACY),
+    lalu patch: satu tema terang, tanpa harga/JSON-LD offers, kontak CS & nama merek terbaru,
+    dan aset berversi — di seluruh output (bukan aset)."""
     src_root = os.environ.get("SSK_LEGACY")
     copied = 0
     if src_root and os.path.isdir(src_root):
@@ -901,18 +1072,18 @@ def preserve_legacy() -> int:
             copied += sum(len(f) for _, _, fs in os.walk(os.path.join(OUT, dname)) for f in fs)
     else:
         print("INFO: env SSK_LEGACY tidak diset — halaman legacy tidak diikutsertakan")
-    # Jaring pengaman: ganti sisa kontak CS lama di seluruh output (HTML/XML, bukan aset)
     repl = [("Acep Sihabudin", CS_CONTACTS[0]["name"]),
             ("6281220030092", CS_CONTACTS[0]["wa"]),
             ("+62 812-2003-0092", CS_CONTACTS[0]["display"]),
             ("+6281220030092", "+" + CS_CONTACTS[0]["wa"]),
             ("Kirim ke 34 provinsi", "Kirim ke 38 provinsi"),
             ("34 Provinsi Terjangkau", "38 Provinsi Terjangkau"),
-            ('data-count="34"', 'data-count="38"')]
-    n_patch = 0
+            ('data-count="34"', 'data-count="34"'.replace("34", "38"))] + STALE_REPL
+    n_patch = 0; tot = {"theme": 0, "crit": 0, "price": 0, "ld": 0}; n_legacy = 0
     for root, _, files in os.walk(OUT):
         if os.path.join(OUT, "assets") + os.sep in root + os.sep:
             continue
+        rel = os.path.relpath(root, OUT)
         for fn in files:
             if not fn.endswith((".html", ".xml", ".txt", ".json")):
                 continue
@@ -920,6 +1091,9 @@ def preserve_legacy() -> int:
             with open(fp, encoding="utf-8") as f:
                 txt = f.read()
             new = txt
+            if fn.endswith(".html") and rel.split(os.sep)[0] in LEGACY_DIRS:
+                new, st = patch_legacy_html(new); n_legacy += 1
+                for k in tot: tot[k] += st[k]
             for a, b in repl:
                 if a in new:
                     n_patch += new.count(a)
@@ -928,7 +1102,8 @@ def preserve_legacy() -> int:
                 with open(fp, "w", encoding="utf-8") as f:
                     f.write(new)
     if n_patch:
-        print(f"PATCH: {n_patch} referensi kontak/provinsi lama diganti")
+        print(f"PATCH: {n_patch} referensi kontak/provinsi/nama lama diganti")
+    print(f"LEGACY: {n_legacy} halaman di-patch — tema {tot['theme']} · crit {tot['crit']} · harga kartu {tot['price']} · JSON-LD offers {tot['ld']}")
     return copied
 
 # ================= MAIN =================

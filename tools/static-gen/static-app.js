@@ -1,13 +1,13 @@
-/* SENTRA SAGARA KLIMA — static-app.js (app + katalog client-side + keranjang→WA) */
+/* SENTRA SAGARA KLIMA — static-app.js v4.0 (app + katalog client-side + keranjang permintaan → WhatsApp)
+   SATU tema (terang). TIDAK ADA harga di klien: penawaran selalu lewat WhatsApp CS. */
 (function () {
   'use strict';
   var d = document, body = d.body;
   var PAGE = body.getAttribute('data-page') || '';
   var PREFIX = '/sentra-sagara-klima';
-  var WA = '62811330857';
-
-  /* ---------- Helper format rupiah (global — dipakai keranjang, katalog & suggest) ---------- */
-  function rp(n) { return n ? 'Rp ' + n.toLocaleString('id-ID') : ''; }
+  var WA = '62811330857';                                   // CS: Dewi Indrayani
+  function waLink(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   /* ---------- Reveal on scroll ---------- */
   var reveals = d.querySelectorAll('.reveal');
@@ -57,7 +57,7 @@
     });
   });
 
-  /* ---------- Keranjang (localStorage) ---------- */
+  /* ---------- Keranjang permintaan penawaran (localStorage) ---------- */
   var CART_KEY = 'ssk_cart';
   function cart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch (e) { return []; } }
   function saveCart(c) { localStorage.setItem(CART_KEY, JSON.stringify(c)); badge(); }
@@ -78,9 +78,9 @@
     }
     var found = c.find(function (i) { return i.id === id; });
     if (found) found.qty += qty;
-    else c.push({ id: id, name: btn.dataset.name, price: parseInt(btn.dataset.price, 10) || 0, img: btn.dataset.img, qty: qty });
+    else c.push({ id: id, name: btn.dataset.name, img: btn.dataset.img, qty: qty });
     saveCart(c);
-    toast('Ditambahkan ke keranjang 🛒');
+    toast('Masuk daftar permintaan penawaran 📋');
   });
 
   /* ---------- Halaman keranjang ---------- */
@@ -89,27 +89,25 @@
     function renderCart() {
       var c = cart();
       if (!c.length) {
-        box.innerHTML = '<div class="empty"><span class="empty-ic">🧊</span><h2>Keranjang masih kosong</h2><p>Yuk, jelajahi katalog kompresor &amp; spare part kami.</p><a class="btn btn-primary" href="' + PREFIX + '/katalog/">Lihat Katalog</a></div>';
+        box.innerHTML = '<div class="empty"><span class="empty-ic">🧊</span><h2>Daftar masih kosong</h2><p>Pilih produk dari katalog, lalu kirim daftarnya ke CS kami untuk minta penawaran harga.</p><a class="btn btn-primary" href="' + PREFIX + '/katalog/">Lihat Katalog</a></div>';
         return;
       }
       var rows = c.map(function (i, idx) {
         return '<tr><td class="cart-prod"><img src="' + i.img + '" alt="" width="64" height="48" loading="lazy"><a href="' + PREFIX + '/produk/' + i.id + '/">' + i.name + '</a></td>' +
-          '<td>' + rp(i.price) + '</td>' +
-          '<td><input class="qty-in" type="number" min="1" value="' + i.qty + '" data-idx="' + idx + '"></td>' +
-          '<td><b>' + rp(i.price * i.qty) + '</b></td>' +
+          '<td><input class="qty-in" type="number" min="1" value="' + i.qty + '" data-idx="' + idx + '" aria-label="Jumlah ' + idx + '"></td>' +
           '<td><button class="xbtn" data-rm="' + idx + '" aria-label="Hapus">✕</button></td></tr>';
       }).join('');
-      var total = c.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
-      var msg = 'Halo, saya mau pesan dari website Sentra Sagara Klima:\n' +
-        c.map(function (i) { return '- ' + i.qty + 'x ' + i.name + ' (' + rp(i.price * i.qty) + ')'; }).join('\n') +
-        '\n\nTotal: ' + rp(total) + '\n\nNama: \nAlamat pengiriman: \nCatatan: ';
+      var units = c.reduce(function (s, i) { return s + i.qty; }, 0);
+      var msg = 'Halo, saya mau minta penawaran harga dari website Sentra Sagara Klima:\n' +
+        c.map(function (i) { return '- ' + i.qty + 'x ' + i.name; }).join('\n') +
+        '\n\nTotal unit: ' + units + '\n\nNama: \nAlamat pengiriman: \nCatatan: ';
       box.innerHTML =
-        '<table><thead><tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<table><thead><tr><th>Produk</th><th>Qty</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '<div class="cart-foot"><button type="button" class="btn btn-ghost btn-sm" id="clearCart">🗑 Kosongkan</button>' +
-        '<div class="cart-sum"><span class="tot">Total</span><b class="tot">' + rp(total) + '</b>' +
-        '<span>Ongkir</span><b>dihitung CS</b>' +
-        '<a class="btn btn-wa" style="grid-column:1/-1;justify-self:end;margin-top:8px" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">💬 Pesan via WhatsApp</a>' +
-        '<button type="button" class="btn btn-ghost btn-sm" id="copyOrder" style="grid-column:1/-1;justify-self:end">📋 Salin rincian pesanan</button>' +
+        '<div class="cart-sum"><span class="tot">Ringkasan</span><b class="tot">' + c.length + ' produk · ' + units + ' unit</b>' +
+        '<span>Harga &amp; ongkir</span><b>dihitung CS</b>' +
+        '<a class="btn btn-wa" style="grid-column:1/-1;justify-self:end;margin-top:8px" href="' + waLink(msg) + '" target="_blank" rel="noopener">💬 Kirim daftar via WhatsApp</a>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="copyOrder" style="grid-column:1/-1;justify-self:end">📋 Salin daftar</button>' +
         '</div></div>';
       box.querySelectorAll('[data-rm]').forEach(function (b) {
         b.addEventListener('click', function () { var x = cart(); x.splice(parseInt(b.dataset.rm, 10), 1); saveCart(x); renderCart(); });
@@ -121,24 +119,26 @@
         });
       });
       var clr = d.getElementById('clearCart');
-      if (clr) clr.addEventListener('click', function () { if (confirm('Kosongkan keranjang?')) { saveCart([]); renderCart(); } });
+      if (clr) clr.addEventListener('click', function () { if (confirm('Kosongkan daftar permintaan?')) { saveCart([]); renderCart(); } });
       var cp = d.getElementById('copyOrder');
       if (cp) cp.addEventListener('click', function () {
-        navigator.clipboard.writeText(msg).then(function () { toast('Rincian pesanan disalin — tempel di chat CS 📋'); });
+        (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { toast('Daftar permintaan disalin — tempel di chat CS 📋'); })
+          .catch(function () { toast('Gagal menyalin — ketik manual ya', true); });
       });
     }
     renderCart();
   }
 
-  /* ---------- Katalog client-side ---------- */
+  /* ---------- Katalog client-side (tanpa harga) ---------- */
   if (PAGE === 'katalog') {
-    var state = { q: '', brand: [], cat: [], min: '', max: '', sort: '', page: 1, specs: {} };
+    var state = { q: '', brand: [], cat: [], sort: '', page: 1, specs: {} };
     var qs = new URLSearchParams(location.search);
     state.q = (qs.get('q') || '').replace(/\/+$/, '');
     state.brand = qs.getAll('brand').map(function (v) { return v.replace(/\/+$/, ''); });
     state.cat = qs.getAll('cat').map(function (v) { return v.replace(/\/+$/, ''); });
-    state.min = qs.get('min') || ''; state.max = qs.get('max') || '';
-    state.sort = (qs.get('sort') || '').replace(/\/+$/, ''); state.page = parseInt(qs.get('page') || '1', 10);
+    state.sort = (qs.get('sort') || '').replace(/\/+$/, '');
+    if (!/^(popular|rating|name_asc|name_desc)$/.test(state.sort)) state.sort = '';   // sort harga lama diabaikan
+    state.page = parseInt(qs.get('page') || '1', 10) || 1;
     qs.forEach(function (v, k) { if (k.indexOf('s_') === 0) { var key = k.slice(2); state.specs[key] = state.specs[key] || []; state.specs[key].push(v.replace(/\/+$/, '')); } });
 
     var ITEMS = null;
@@ -146,13 +146,11 @@
         pill = d.getElementById('countPill'), pagerEl = d.getElementById('pager'), emptyBox = d.getElementById('emptyBox');
 
     function cardHTML(p) {
-      var disc = p.compareAt && p.compareAt > p.price ? Math.round(100 - p.price / p.compareAt * 100) : 0;
-      var flag = p.badge ? '<span class="flag flag-hot">' + p.badge + '</span>' : (disc ? '<span class="flag flag-disc">-' + disc + '%</span>' : (p.isNew ? '<span class="flag flag-new">Baru</span>' : ''));
+      var flag = p.badge ? '<span class="flag flag-hot">' + p.badge + '</span>' : (p.isNew ? '<span class="flag flag-new">Baru</span>' : '');
       var starsHTML = p.rating ? '<span class="stars"><i style="width:' + Math.round(p.rating / 5 * 100) + '%">★★★★★</i><b>★★★★★</b><small>(' + p.reviews + ')</small></span>' : '';
-      var price = p.price ? '<strong>' + rp(p.price) + '</strong>' + (disc ? '<s>' + rp(p.compareAt) + '</s>' : '') : '<strong class="ask">Hubungi CS</strong>';
       return '<article class="card reveal in"><a class="card-img" href="' + p.url + '" tabindex="-1" aria-hidden="true"><img src="' + p.img + '" alt="' + p.name + '" loading="lazy" width="400" height="300"></a>' + flag +
         '<div class="card-body"><span class="card-brand">' + p.brandName + '</span><h3 class="card-name"><a href="' + p.url + '">' + p.name + '</a></h3>' + starsHTML +
-        '<div class="card-price">' + price + '</div><button type="button" class="btn btn-ghost btn-sm card-add" data-add-cart data-id="' + p.id + '" data-name="' + p.name.replace(/"/g, '&quot;') + '" data-price="' + p.price + '" data-img="' + p.img + '">+ Keranjang</button></div></article>';
+        '<div class="card-price"><span class="ask">Harga via WhatsApp</span></div><button type="button" class="btn btn-ghost btn-sm card-add" data-add-cart data-id="' + p.id + '" data-name="' + p.name.replace(/"/g, '&quot;') + '" data-img="' + p.img + '">＋ Minta Penawaran</button></div></article>';
     }
     function matches(p) {
       if (state.q) {
@@ -162,8 +160,6 @@
       }
       if (state.brand.length && state.brand.indexOf(p.brand) === -1) return false;
       if (state.cat.length && state.cat.indexOf(p.cat) === -1) return false;
-      if (state.min && p.price < parseInt(state.min, 10)) return false;
-      if (state.max && p.price > parseInt(state.max, 10)) return false;
       for (var k in state.specs) {
         var vals = state.specs[k], ok = false, sk = k.indexOf('s_') === 0 ? k.slice(2) : k;
         for (var v of vals) if (String(p.specs[sk] || '').toLowerCase() === String(v).toLowerCase()) ok = true;
@@ -173,8 +169,8 @@
     }
     function renderGrid() {
       var list = ITEMS.filter(matches);
-      if (state.sort === 'price_asc') list.sort(function (a, b) { return a.price - b.price; });
-      else if (state.sort === 'price_desc') list.sort(function (a, b) { return b.price - a.price; });
+      if (state.sort === 'name_asc') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      else if (state.sort === 'name_desc') list.sort(function (a, b) { return b.name.localeCompare(a.name); });
       else if (state.sort === 'popular') list.sort(function (a, b) { return (b.sold || 0) - (a.sold || 0); });
       else if (state.sort === 'rating') list.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
       pill.textContent = list.length.toLocaleString('id-ID') + ' produk';
@@ -203,14 +199,16 @@
       if (state.q) p.set('q', state.q);
       state.brand.forEach(function (v) { p.append('brand', v); });
       state.cat.forEach(function (v) { p.append('cat', v); });
-      if (state.min) p.set('min', state.min);
-      if (state.max) p.set('max', state.max);
       if (state.sort) p.set('sort', state.sort);
       for (var k in state.specs) state.specs[k].forEach(function (v) { p.append('s_' + k, v); });
       if (state.page > 1) p.set('page', state.page);
       history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p.toString() : ''));
     }
+    function pretty(v) { return String(v).replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+    var labelNames = { brand: {}, cat: {} };
+    function labelOf(key, v) { return labelNames[key] && labelNames[key][v] ? labelNames[key][v] : pretty(v); }
     function renderFilters(items) {
+      items.forEach(function (p) { if (p.brandName) labelNames.brand[p.brand] = p.brandName; if (p.catName) labelNames.cat[p.cat] = p.catName; });
       function facetVals(getKey) {
         var counts = {};
         items.forEach(function (p) { var k = getKey(p); if (k) counts[k] = (counts[k] || 0) + 1; });
@@ -236,11 +234,10 @@
         html += '<details class="fgroup" open><summary>' + f.label + ' <b>' + f.vals.length + '</b></summary><div class="fscroll">';
         f.vals.forEach(function (pair) {
           var sel = selected.indexOf(pair[0]) !== -1;
-          html += '<label class="chip"><input type="checkbox" data-facet="' + fk + '" value="' + pair[0] + '"' + (sel ? ' checked' : '') + '><span>' + pair[0] + ' <small>' + pair[1] + '</small></span></label>';
+          html += '<label class="chip"><input type="checkbox" data-facet="' + fk + '" value="' + pair[0] + '"' + (sel ? ' checked' : '') + '><span>' + esc(labelOf(f.key, pair[0])) + ' <small>' + pair[1] + '</small></span></label>';
         });
         html += '</div></details>';
       });
-      html += '<details class="fgroup" open><summary>Harga (Rp)</summary><div class="price-in"><input type="number" id="fmin" placeholder="min" value="' + state.min + '"><span>—</span><input type="number" id="fmax" placeholder="max" value="' + state.max + '"></div></details>';
       html += '<a class="fclear" href="' + PREFIX + '/katalog/">✕ Reset semua filter</a>';
       filtersEl.innerHTML = html;
       filtersEl.addEventListener('change', function (e) {
@@ -251,13 +248,6 @@
           else { state.specs[k] = checkedVals(k); state.page = 1; }
           syncURL(); renderGrid();
         }
-      });
-      ['fmin', 'fmax'].forEach(function (id) {
-        var el = d.getElementById(id);
-        el.addEventListener('change', function () {
-          state.min = d.getElementById('fmin').value; state.max = d.getElementById('fmax').value;
-          state.page = 1; syncURL(); renderGrid();
-        });
       });
       function checkedVals(k) {
         return Array.prototype.map.call(filtersEl.querySelectorAll('[data-facet="' + k + '"]:checked'), function (i) { return i.value; });
@@ -274,9 +264,9 @@
     var sortSel = d.getElementById('sortSel');
     if (sortSel) sortSel.addEventListener('change', function () { state.sort = sortSel.value; state.page = 1; syncURL(); renderGrid(); });
     if (sortSel && state.sort) sortSel.value = state.sort;
-    fetch(PREFIX + '/data/products.json').then(function (r) { return r.json(); }).then(function (data) {
+    if (gridWrap) fetch(PREFIX + '/data/products.json').then(function (r) { return r.json(); }).then(function (data) {
       ITEMS = data; renderFilters(data); renderGrid();
-    }).catch(function () { });
+    }).catch(function () { toast('Filter tidak termuat — katalog statis tetap tampil', true); });
   }
 
   /* ---------- Search suggestions (semua halaman) ---------- */
@@ -294,7 +284,7 @@
             var qn = q.replace(/,/g, '.');
             var out = data.filter(function (p) { return ((p.name + ' ' + p.id + ' ' + (p.brandName || '')).toLowerCase().replace(/,/g, '.').indexOf(qn) !== -1); }).slice(0, 8);
             sugg.innerHTML = out.map(function (p) {
-              return '<a href="' + p.url + '"><img src="' + p.img + '" alt=""><span>' + p.name + '</span><b>' + rp(p.price) + '</b></a>';
+              return '<a href="' + p.url + '"><img src="' + p.img + '" alt=""><span>' + p.name + '</span><b>' + (p.brandName || '') + '</b></a>';
             }).join('');
             sugg.hidden = out.length === 0;
           }).catch(function () {});
