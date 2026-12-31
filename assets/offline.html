@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Offline — SENTRA SAGARA KLIMA</title>
+<link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
+<style>
+    :root { --cyan: #31d0e8; --blue: #0b83d1; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        min-height: 100vh; display: grid; place-items: center; text-align: center;
+        background: linear-gradient(180deg, #040c18, #071527); color: #dcebf7; padding: 24px;
+    }
+    .box { max-width: 480px; }
+    .ico { font-size: 4rem; margin-bottom: 12px; }
+    h1 {
+        font-size: 1.5rem; margin-bottom: 8px;
+        background: linear-gradient(135deg, #31d0e8, #0b83d1);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    p { color: #8fb3cc; line-height: 1.7; margin-bottom: 18px; }
+    button {
+        background: linear-gradient(135deg, #31d0e8, #0b83d1, #24a66d); border: 0; color: #04101f;
+        font-weight: 700; padding: 12px 28px; border-radius: 999px; font-size: .95rem; cursor: pointer;
+    }
+    .langs { margin-top: 26px; font-size: .8rem; color: #5d7d96; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="box">
+    <div class="ico">❄️📡</div>
+    <h1>Kamu sedang offline</h1>
+    <p id="msg">Koneksi internet terputus — katalog terakhir yang sudah kamu buka tetap bisa dilihat dari cache. Coba muat ulang setelah koneksi pulih, atau hubungi kami langsung via WhatsApp.</p>
+    <button onclick="location.reload()">🔄 Coba Lagi</button>
+    <p style="margin-top:20px"><a href="https://wa.me/6281316516524" style="color:var(--cyan)">💬 WhatsApp: +62 813-1651-6524</a></p>
+    <div class="langs">
+        You are offline — the last catalog you opened stays viewable from cache. Reload when your connection returns.<br>
+        您当前处于离线状态 — 已打开的目录仍可从缓存查看。网络恢复后请刷新页面。
+    </div>
+</div>
+<script>
+    var m = { en: document.querySelector('.langs').firstChild.textContent, zh: null };
+    if ((navigator.language || '').indexOf('en') === 0) {
+        document.getElementById('msg').textContent = 'You are offline — the last catalog pages you opened remain viewable from cache. Reload once your connection is back, or reach us on WhatsApp.';
+        document.querySelector('h1').textContent = 'You are offline';
+    } else if ((navigator.language || '').indexOf('zh') === 0) {
+        document.getElementById('msg').textContent = '网络连接已断开 — 已打开的目录页面仍可从缓存查看。网络恢复后请刷新，或通过 WhatsApp 联系我们。';
+        document.querySelector('h1').textContent = '当前离线';
+    }
+</script>
+</body>
+</html>

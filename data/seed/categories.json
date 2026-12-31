@@ -1,72 +1,142 @@
 [
  {
   "slug": "ac-split",
-  "name": "AC Split",
-  "description": "AC Split untuk kebutuhan residensial dan komersial. Tersedia berbagai kapasitas dari 0.5 PK hingga 5 PK dengan teknologi inverter terbaru.",
-  "image": "/assets/img/categories/split-ac.webp",
-  "sort": 1
+  "name": {
+   "id": "AC Split",
+   "en": "Split Air Conditioner",
+   "zh": "分体式空调"
+  },
+  "desc": {
+   "id": "AC split ½ sampai 2 PK untuk rumah, kantor, dan pertokoan. Semua unit original dengan garansi resmi distributor.",
+   "en": "Split air conditioners from 0.5 to 2 HP for homes, offices, and shops. All genuine units with official distributor warranty.",
+   "zh": "适用于家庭、办公室和商铺的0.5至2匹分体式空调。所有机型均为原装正品，享受官方经销商保修。"
+  },
+  "icon": "❄️"
  },
  {
   "slug": "kompresor",
-  "name": "Kompresor",
-  "description": "Kompresor AC berkualitas tinggi untuk semua merek. Tersedia kompresor rotary, scroll, dan reciprocating untuk berbagai tipe AC.",
-  "image": "/assets/img/categories/kompresor.webp",
-  "sort": 2
+  "name": {
+   "id": "Kompresor",
+   "en": "Compressors",
+   "zh": "压缩机"
+  },
+  "desc": {
+   "id": "Jantungnya sistem pendingin — kompresor rotary, scroll, dan reciprocating untuk AC, chiller, dan lemari es.",
+   "en": "The heart of any cooling system — rotary, scroll, and reciprocating compressors for AC, chillers, and refrigerators.",
+   "zh": "制冷系统的心脏 —— 适用于空调、冷水机组和冷藏设备的转子式、涡旋式和活塞式压缩机。"
+  },
+  "icon": "⚙️"
  },
  {
   "slug": "refrigerant",
-  "name": "Refrigerant",
-  "description": "Refrigerant / freon AC berkualitas standar internasional. Tersedia R32, R410A, R22, dan jenis lainnya dalam berbagai ukuran.",
-  "image": "/assets/img/categories/refrigerant.webp",
-  "sort": 3
+  "name": {
+   "id": "Refrigerant",
+   "en": "Refrigerants",
+   "zh": "制冷剂"
+  },
+  "desc": {
+   "id": "Refrigerant R32, R410A, R134a, R22 hingga R290 dalam kemasan silinder asli. Aman, terstandar, dan legal.",
+   "en": "Refrigerants R32, R410A, R134a, R22 up to R290 in genuine cylinders. Safe, standardized, and legal.",
+   "zh": "提供R32、R410A、R134a、R22至R290等原装瓶装制冷剂。安全、符合标准、合法合规。"
+  },
+  "icon": "🧪"
  },
  {
   "slug": "spare-part-ac",
-  "name": "Spare Part AC",
-  "description": "Suku cadang AC lengkap untuk semua merek dan tipe. Kondensor, evaporator, fan motor, PCB, remote, dan komponen lainnya.",
-  "image": "/assets/img/categories/sparepart.webp",
-  "sort": 4
+  "name": {
+   "id": "Spare Part AC",
+   "en": "AC Spare Parts",
+   "zh": "空调配件"
+  },
+  "desc": {
+   "id": "Kapasitor, fan motor, thermistor, PCB, dan ratusan komponen kecil yang sering dicari teknisi — semua ready.",
+   "en": "Capacitors, fan motors, thermistors, PCBs, and hundreds of small components technicians look for — all in stock.",
+   "zh": "电容器、风机电机、热敏电阻、电路板及技术人员常用的数百种小配件 —— 全部现货供应。"
+  },
+  "icon": "🔧"
  },
  {
   "slug": "chiller-vrv-vrf",
-  "name": "Chiller & VRV/VRF",
-  "description": "Sistem pendingin sentral untuk gedung perkantoran, hotel, rumah sakit, dan pusat perbelanjaan. Chiller air-cooled dan water-cooled, serta sistem VRV/VRF.",
-  "image": "/assets/img/categories/chiller.webp",
-  "sort": 5
+  "name": {
+   "id": "Chiller & VRV/VRF",
+   "en": "Chiller & VRV/VRF",
+   "zh": "冷水机组与VRV/VRF"
+  },
+  "desc": {
+   "id": "Sistem pendinginan skala besar untuk gedung, pabrik, dan mall — unit chiller, VRV/VRF, dan aksesori sistem.",
+   "en": "Large-scale cooling systems for buildings, factories, and malls — chillers, VRV/VRF, and system accessories.",
+   "zh": "适用于楼宇、工厂和购物中心的大型制冷系统 —— 冷水机组、VRV/VRF及系统配件。"
+  },
+  "icon": "🏢"
  },
  {
   "slug": "mesin-pendingin",
-  "name": "Mesin Pendingin",
-  "description": "Mesin pendingin industri untuk cold room, cold storage, freezer, dan aplikasi pendingin komersial lainnya.",
-  "image": "/assets/img/categories/mesin-pendingin.webp",
-  "sort": 6
+  "name": {
+   "id": "Mesin Pendingin",
+   "en": "Cooling Machines",
+   "zh": "制冷设备"
+  },
+  "desc": {
+   "id": "Showcase, freezer, cold storage, dan ice maker untuk usaha kuliner dan ritel.",
+   "en": "Showcases, freezers, cold storage, and ice makers for culinary and retail businesses.",
+   "zh": "适用于餐饮和零售行业的展示柜、冷冻柜、冷库及制冰机。"
+  },
+  "icon": "🧊"
  },
  {
   "slug": "pipa-fitting",
-  "name": "Pipa & Fitting",
-  "description": "Pipa tembaga, pipa PVC, insulasi pipa, fitting, dan aksesoris perpipaan untuk instalasi AC dan sistem pendingin.",
-  "image": "/assets/img/categories/pipa-fitting.webp",
-  "sort": 7
+  "name": {
+   "id": "Pipa & Fitting",
+   "en": "Pipes & Fittings",
+   "zh": "管材与接头"
+  },
+  "desc": {
+   "id": "Pipa tembaga, insulasi, fitting kuningan, dan flare nut untuk instalasi yang rapi dan bebas bocor.",
+   "en": "Copper pipes, insulation, brass fittings, and flare nuts for clean, leak-free installations.",
+   "zh": "铜管、保温管、黄铜接头及喇叭口螺母，确保安装规范、无泄漏。"
+  },
+  "icon": "🛠️"
  },
  {
   "slug": "oli-cairan",
-  "name": "Oli & Cairan",
-  "description": "Oli kompresor, cairan pembersih evaporator, anti bakteri, dan cairan perawatan sistem pendingin.",
-  "image": "/assets/img/categories/oli-cairan.webp",
-  "sort": 8
+  "name": {
+   "id": "Oli & Cairan",
+   "en": "Oils & Fluids",
+   "zh": "润滑油与液体"
+  },
+  "desc": {
+   "id": "Oli kompresor, coil cleaner, dan cairan teknis lain untuk perawatan rutin sistem pendingin.",
+   "en": "Compressor oils, coil cleaners, and technical fluids for routine cooling system maintenance.",
+   "zh": "压缩机润滑油、翅片清洗剂及其他用于制冷系统日常保养的技术液体。"
+  },
+  "icon": "🛢️"
  },
  {
   "slug": "aksesoris-ac",
-  "name": "Aksesoris AC",
-  "description": "Remote AC, thermostat, bracket, kapasitor, PCB board, fan motor, dan aksesoris pendukung AC lainnya.",
-  "image": "/assets/img/categories/aksesoris-ac.webp",
-  "sort": 9
+  "name": {
+   "id": "Aksesoris AC",
+   "en": "AC Accessories",
+   "zh": "空调配件"
+  },
+  "desc": {
+   "id": "Remote, bracket, drain hose, cover, dan segala aksesori pendukung instalasi AC.",
+   "en": "Remotes, brackets, drain hoses, covers, and every AC installation accessory you need.",
+   "zh": "遥控器、支架、排水管、防护罩及各类空调安装辅助配件。"
+  },
+  "icon": "🔩"
  },
  {
   "slug": "evaporator-kondensor",
-  "name": "Evaporator & Kondensor",
-  "description": "Evaporator dan kondensor untuk berbagai tipe AC. Tersedia untuk AC split, cassette, floor standing, dan paket unit.",
-  "image": "/assets/img/categories/evaporator-kondensor.webp",
-  "sort": 10
+  "name": {
+   "id": "Evaporator & Kondensor",
+   "en": "Evaporators & Condensers",
+   "zh": "蒸发器与冷凝器"
+  },
+  "desc": {
+   "id": "Coil evaporator dan kondensor berbagai ukuran untuk rakitan, penggantian, dan custom project.",
+   "en": "Evaporator and condenser coils in various sizes for builds, replacements, and custom projects.",
+   "zh": "各种规格的蒸发器和冷凝器盘管，可用于组装、更换及定制项目。"
+  },
+  "icon": "🌀"
  }
 ]

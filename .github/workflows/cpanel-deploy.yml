@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════
+# SENTRA SAGARA KLIMA CMS — TIER 3: autodeploy instan tiap push ke main
+# ═══════════════════════════════════════════════════════════════
+# Melewati secret GitHub (Settings → Secrets and variables → Actions):
+#   CPANEL_HOST      : domain hosting, mis. sagaraklima.web.id
+#   CPANEL_USER      : username login cPanel
+#   CPANEL_TOKEN     : API token dari cPanel → Security → Manage API Tokens
+#   CPANEL_REPO_ROOT : Repository Path di Git Version Control,
+#                      mis. /home/user/repositories/komprenusa
+# Belum diisi? Workflow ini SKIP dengan aman — Tier 2 (cron) tetap jalan.
+name: cPanel Autodeploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # v1.9.4: WAF hosting menantang (JS challenge) request UAPI :2083 yang datang
+    # dari IP GitHub — deploy tetap berjalan via cron Tier 2 (autopull.sh) di server.
+    # Job ini jadi PERINGATAN non-fatal supaya tidak terlihat gagal padahal situs sudah ter-update.
+    continue-on-error: true
+    steps:
+      - name: Trigger deploy cPanel (UAPI)
+        env:
+          CPANEL_HOST:      ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER:      ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN:     ${{ secrets.CPANEL_TOKEN }}
+          CPANEL_REPO_ROOT: ${{ secrets.CPANEL_REPO_ROOT }}
+        run: |
+          if [ -z "${CPANEL_HOST:-}" ] || [ -z "${CPANEL_USER:-}" ] || [ -z "${CPANEL_TOKEN:-}" ] || [ -z "${CPANEL_REPO_ROOT:-}" ]; then
+            echo "::notice::Secrets CPANEL_* belum diisi — trigger dilewati (cron Tier 2 tetap aktif)."
+            exit 0
+          fi
+          RESP="$(curl -sS --max-time 60 \
+            -H "Authorization: cpanel2 ${CPANEL_USER}:${CPANEL_TOKEN}" \
+            "https://${CPANEL_HOST}:2083/execute/VersionControlDeployment/create?repository_root=${CPANEL_REPO_ROOT}")"
+          echo "Respons cPanel: $RESP"
+          if echo "$RESP" | grep -q '"status":1'; then
+            echo "::notice::Deploy cPanel ter-trigger."
+          elif echo "$RESP" | grep -q "One moment, please"; then
+            echo "::notice::WAF hosting menantang request UAPI dari GitHub (halaman JS challenge). Deploy tetap berjalan lewat cron Tier 2 (autopull.sh, ≤15 menit) — tidak ada yang perlu diperbaiki."
+          else
+            echo "::warning::cPanel menolak trigger deploy — cek token/Repository Root (deploy tetap berjalan lewat cron Tier 2)."
+          fi

@@ -1,8 +1,8 @@
 <?php
 /**
- * SENTRA SAGARA KLIMA — Auto-check feed harian (Fase 8 — step 78).
+ * SENTRA SAGARA KLIMA CMS — Auto-check feed harian (v3.0.0, port step 78).
  * Menguji 4 feed (Tokopedia/Shopee/Lazada/Google Merchant): HTTP 200 + isi tak kosong.
- * Rusak → email + WA gateway. Log: data/logs/feed-check.log.
+ * Rusak → notifikasi Telegram (tg_notify) + email. Log: data/logs/feed-check.log.
  *
  * CLI (cPanel cron):  45 6 * * *  php /home/USER/public_html/cron/feeds.php
  * HTTP:               https://domainmu.com/cron/feeds.php?token=<backup_token>
@@ -45,9 +45,13 @@ $log = '[' . date('c') . '] ' . implode(' | ', $results) . PHP_EOL;
 
 if ($broken) {
     $msg = "⚠️ FEED RUSAK di " . setting('site_name') . ":\n- " . implode("\n- ", $broken) . "\nCek: Admin → Feed Marketplace";
-    if (setting('notify_email')) send_mail(setting('notify_email'), '[' . setting('site_name') . '] Feed marketplace bermasalah', $msg);
-    wa_gateway_send(setting('wa_number'), $msg);
+    tg_notify($msg);
+    if (setting('notify_email')) {
+        @mail(setting('notify_email'), '[' . setting('site_name') . '] Feed marketplace bermasalah', $msg);
+    }
+    audit('feeds_check', 'site', null, 'GAGAL: ' . implode(',', $broken));
+} else {
+    audit('feeds_check', 'site', null, '4 feed OK');
 }
-audit_log('feeds_check', 'site', null, $broken ? 'GAGAL: ' . implode(',', $broken) : '4 feed OK');
 
 echo ($cli ? '' : '<pre>') . e("FEED CHECK $base\n" . implode("\n", $results) . ($broken ? "\n⚠️ " . count($broken) . " feed gagal — notifikasi terkirim." : "\n✅ semua feed sehat")) . ($cli ? PHP_EOL : '</pre>');

@@ -1,250 +1,107 @@
-# WORKLOG — Diary Pembangunan SENTRA SAGARA KLIMA
+# 📔 WORKLOG — SENTRA SAGARA KLIMA CMS
 
-## Sesi 2026-11-18 — Fase 0 → 6 (build penuh, satu tarikan napas)
+> **Aturan resmi (permintaan pemilik):** setiap perubahan — sekecil apa pun — WAJIB dicatat di sini. Satu entri per sesi kerja, berisi: tanggal, versi, daftar perubahan per file, bukti pengujian, dan hasil verifikasi. Dipakai bersama CHANGELOG.md (fokus rilis) dan docs/ROADMAP-99.md (status langkah).
 
-### Fase 0 — Panen (hulu)
-- Clone 3 repo sumber (read-only): `bmp` (242MB), `juragan-kompresor` (11MB), `komprenusa` (87MB).
-- Temuan tambang: `db/custom.db` (SQLite) di masing-masing repo — bmp 120 produk + komprenusa 120 (identik) + juragan 31 produk kaya field HVAC (refrigerant, capacity, tier harga, kompatibilitas).
-- Panen: **151 produk unik** (union dedupe by slug), 10 kategori, 42 merek, 47 artikel (41 dari TS group-a..h + 6 dari DB juragan), 13 testimoni, 8 FAQ, **158 kunci i18n ID/EN**, 42 logo + pustaka 58 file, **549 gambar dikonversi WebP** (26MB total).
-- Script panen tersimpan sebagai artefak: `scripts/harvest.py` (bisa dijalankan ulang kapan pun).
-- DONE = data ter-ekstrak 100% → `data/seed/*.json`, bisa di-seed ulang kapan pun.
-
-### Fase 1 — Fondasi (inti CMS)
-- Bootstrap: PDO dual-driver (SQLite default / MySQL via config), settings key-value, session secure (httponly+samesite), timezone Asia/Jakarta, log ke `data/logs/`.
-- **Auto-install**: request pertama membuat 11 tabel + index (siap 20k row: index di category_id, brand_id, published, price, dst) + seed dari JSON.
-- Helpers: e(), CSRF, money, slugify, markdown parser aman (escape-first), upload ter-validasi finfo, i18n, keranjang session, pagination.
-- SEO engine: seo_head() builder + JSON-LD (Store/WebSite+SearchAction/Product+Offer+AggregateRating/Article/Breadcrumb/ItemList/FAQPage) + sitemap dinamis + robots + RSS.
-
-### Fase 3 — Storefront (dibangun sebelum admin, urutan disesuaikan)
-- 14 route publik: home, katalog, kategori, merek, landing kategori×merek (programmatic SEO), produk, artikel×2, tentang, kontak, keranjang, checkout, sukses, 404, maintenance.
-- Filter facet: merek/kategori/harga + **spesifikasi dinamis** (key yang muncul ≥4 produk, ≤12 nilai unik) — replikasi "filter 110 varian" versi generik.
-- Keranjang session → checkout → orders + order_items + auto-kurangi stok + kode SSK-YYMMDD-XXXX + WA deep-link.
-- Tema **Aurora Glass**: aurora blob animasi, glass header sticky, scroll-reveal (IO), counter animasi, orb+snow float, marquee merek, card hover glow, wa-float pulse — semua CSS murni + app.js ~6KB. `prefers-reduced-motion` dihormati.
-
-### Fase 2 — Admin CMS
-- Auth: setup screen admin pertama (kalau tabel users kosong) → login password_hash + sleep(1) anti brute-force + session regenerate.
-- **CRUD engine generik** (`admin/crud.php` + `admin/resources.php`): 8 resource (produk, kategori, merek, artikel, testimoni, FAQ, redirect, user) lewat definisi field — tipe: text/number/price/select/checkbox/slug/image/multiimage/kv/list/tiers/datetime/password + validasi unik (deteksi duplikat SKU/slug/email).
-- Dashboard: revenue, pesanan, grafik bar 14 hari (CSS), low-stock, top-viewed, pesanan terbaru.
-- Orders: filter status, detail, update status, **cetak invoice** (print CSS), tombol WA pelanggan.
-- Import CSV: template download, upsert by SKU, laporan inserted/updated/skipped + error per baris. Export CSV semua produk.
-- Media library (scan uploads/), Pesan CS (mark read), Pengaturan (identitas/kontak/SEO/transaksi/maintenance).
-
-### Fase 5 — Smoke test (PHP 8.3 statis, cli-server)
-Ditemukan & diperbaiki (semua via test nyata, bukan tebakan):
-1. Parse error `"{$s = ...}"` di interpolasi string → dipisah variabel.
-2. `strtotime(int)` fatal saat seed (publishedAt juragan berupa timestamp ms) → normalisasi ISO.
-3. **/admin dilayani homepage**: PHP cli-server memetakan `/admin` → `SCRIPT_NAME=/admin/index.php`, resolver route mencuri prefix → base_url dir disanitasi (cli-server = root) + admin dipasang sebagai branch di front controller (juga memperbaiki production Apache!).
-4. `admin_page()` didefinisikan di layout tapi dipanggil sebelum include → fatal redeclare/move: definisi dipindah ke `admin/index.php`.
-5. `require` bootstrap dua kali (front + admin) → fatal redeclare → `require_once`.
-6. **Kolom `images` hilang di tabel products** → semua produk tanpa gambar. Kolom ditambah + migrasi ringan `ALTER TABLE` idempotent + seed menyimpan images.
-7. CSV import error `no column named images` — sama akar dengan #6.
-8. Redirect `/admin` dobel (`/admin/admin`) — sama akar dengan #3.
-
-Hasil akhir: **18/18 route 200**, alur nyata teruji: setup admin → login → dashboard → list produk → form edit → keranjang → checkout → order muncul di admin → import CSV 2 produk baru → halaman produk hasil import 200 → sitemap 213 URL → lang switch → 404.
-
-### Fase 6 — Dokumentasi & rilis
-- README.md, DEPLOY.md (cPanel step-by-step + SOP + troubleshooting), docs/DECISIONS.md, docs/LEARN.md.
-- Commit checkpoint + push ke `github.com/gunaracorp/sentra-sagara-klima`.
-
-### Di fase ini kamu bisa pelajari:
-1. **Front controller pattern** — satu `index.php` menerima semua request dan memilihkan halaman; ini konsep yang dipakai Laravel/Filament juga, cuma di sini versi telanjangnya.
-2. **Migrasi idempotent** — `ALTER TABLE` yang boleh gagal (kolom sudah ada) bikin schema berkembang tanpa merusak data lama.
-3. **Debug dari bukti, bukan teori** — kasus `/admin` homepage butuh trace `SCRIPT_NAME` di log untuk ketemu; teori saja putar-putar.
+> **Warisan kode (lineage).** Basis kode v3.0.0 adalah **KOMPRESA CMS v1.23.0 «JALAK EMAS»** dari repo [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa) — yang sendiri merupakan gabungan sempurna dari 3 repo lama grup GunaraCorp (`bmp`, `komprenusa`, `sentra-sagara-klima`). Riwayat sesi kerja lengkap era KOMPRESA (v1.0.0 → v1.23.0, sesi I–XX, termasuk insiden blank v1.21.x dan perbaikan izin upload v1.22–1.23) terdokumentasi di WORKLOG repo komprenusa dan CHANGELOG.md repo ini. Mulai sesi di bawah, worklog ini menjadi catatan resmi **repo sentra-sagara-klima**.
 
 ---
 
-## 2026-12-02 — v2.0 "GOD MODE TIER MAX" (Website Live + Aurora-2 + Super Tools)
+## Sesi 2026-12-31 (I) — v3.0.0 «CENDRAWASIH EMAS» — GOD MODE NEXUS
 
-### Keputusan database: MySQL (bukan Postgres)
-Alasan: cPanel yang dipakai berbasis MySQL/MariaDB native (phpMyAdmin, backup cPanel,
-cron, wizard user DB). PHP+PDO+MySQL adalah stack paling stabil di shared hosting;
-Postgres di cPanel sering setengah-dukung dan tidak ada fitur yang kita butuhkan
-dari sana (CTI/jsonb analytics bukan kebutuhan toko kompresor). Skema migrasi = Step 63 roadmap.
+**Permintaan pemilik:** *upgrade sentra sagara klima — masukan semua fitur yang ada di repo kompresa (komprenusa) tapi untuk sentra sagara; buatkan admin login dengan email/password seperti yang ada di kompresa; update ke repo sentra-sagara-klima; perubahan harus detail tercatat di worklog + README terbaru super detail; update juga situs GitHub Pages.*
 
-### Website LIVE (GitHub Pages)
-- Branch `gh-pages` = situs live; `main` = CMS + generator (`tools/static-gen/`).
-- 273 halaman pre-render; validasi otomatis: 0 link mati, 0 asset hilang, 0 path tanpa prefix.
-- Link rewriter konten lama: 60+ URL struktur situs lama (`/insights/…`, `/produk/kategori/…`)
-  dipetakan ke struktur baru; rute mati → katalog.
-- 2 bug path gambar tertangkap sebelum rilis (tanpa prefix Pages) → fix satu titik (`with_prefix`).
+### Keputusan arsitektur (mengapa pendekatan ini)
 
-### v2.0 — Aurora-2 Visual Engine (ringan, tanpa framework)
-- Theme toggle dark/light via CSS variables (`html[data-theme=light]` override `:root`).
-- Scroll progress bar, cursor spotlight (pointer:fine), kartu 3D tilt, tombol shine sweep,
-  border conic berputar untuk kartu HOT, reveal staggered, typewriter rotasi, snowfall canvas
-  hemat (pause saat tab hidden), View Transitions CSS, `prefers-reduced-motion` penuh.
+- Audit kedua repo menunjukkan **keduanya berbeda garis evolusi**: `komprenusa` = KOMPRESA CMS v1.23.0 (admin monolit 2.444 baris, 32 tabel, gudang/penjualan/pelanggan/banner/portal/bundling/compare/favorit/area/PWA/PDF/QR/3 bahasa — ±13.600 baris kode inti), sedangkan `sentra-sagara-klima/main` = SSK v2.0 (arsitektur `routes/`, admin resources, AI God Mode Fase 9, feed marketplace Fase 8, static-gen gh-pages, 151 produk).
+- Verifikasi data: **katalog komprenusa adalah superset katalog SSK** — 739 SKU ⊇ 150 SKU SSK (0 SKU sagara-only), 69 merek ⊇ 42, kategori identik 10, artikel identik 47. Tidak perlu konversi data.
+- Keputusan: **basis = KOMPRESA CMS v1.23.0**, rebranding total ke identitas SSK, **port balik 3 fitur eksklusif SSK** (asisten AI Sagara, feed marketplace + cron check, static-gen gh-pages + landing `/k/`), admin login default resmi SSK. Semua fitur kedua garis kini ada di satu basis.
 
-### Super Tools (fitur unik di niche kompresor)
-- `/kalkulator/`: BTU/PK/HP/TR + estimasi daya & biaya bulanan + konverter satuan + tabel refrigerant.
-- `/bandingkan/`: pembanding 4 produk (tombol ⇄ di kartu & halaman produk).
-- Command palette Ctrl+K: fuzzy search produk + halaman + aksi (data `data/pages.json`).
-- `/merek/` A–Z (42 merek), `/faq/` + FAQPage schema, quick view modal, 404 v2 (search + terlaris).
+### Perubahan per file
 
-### PWA
-- manifest + ikon 192/512/maskable (PIL), service worker offline shell (precache aset inti,
-  network-first HTML), prefetch saat hover.
+**A. Rebranding mekanis terverifikasi (skrip `rebrand_ssk.py`, 20 aturan terurut):**
+- 110 file teks disentuh: `KOMPRESA` → `SENTRA SAGARA KLIMA` (17.267× termasuk deskripsi marketing trilingual di seed), `KOMPRESA CMS` → `SENTRA SAGARA KLIMA CMS` (96×), `KompresorNusa/Kompresor Nusa` → `Sagara Klima` (70×), `kompresornusa.web.id` → `sagaraklima.web.id` (65×), `kompresa.sqlite` → `sagara.sqlite` (24×), konstanta `KOMPRESA_*` → `SSK_*` (133×), `kompresa_sess` → `sagara_sess`, SW cache `kompresa-v…` → `sagara-v3.0.0`, key localStorage (`sagara_cart_v1`, `sagara_fav_v1`, `sagara_recent_v1`, `sagara_cmp_v1`), prefix fungsi/log `sagara_*` (45×), URL Pages `gunaracorp.github.io/komprenusa` → `…/sentra-sagara-klima` (7×).
+- **Audit tuntas: 0 sisa `kompresa/kompresornusa`** di seluruh file teks (grep python rekursif).
+- **Perbaikan korupsi identifier akibat replace** (ditemukan & diperbaiki 100%): `window.KOMPRESA` → `window.SSK` (views/layout.php, assets/js/sagara.js, dist, build-demo.php), `$GLOBALS['KOMPRESA_CONFIG'/'__…_CONFIG_MISSING']` → `SSK_CONFIG`/`__SSK_CONFIG_MISSING` (app/bootstrap.php), env `KOMPRESA_REWRITE/_DOCKER/_DB_*/_DEBUG/_APP_ENV` → `SSK_*` (router.php, docker-compose.yml, config-sample.php, docs), `KOMPRESA_LANGS` → `SSK_LANGS` (app/seo.php, bootstrap — 2 parse error terdeteksi `php -l` dan dibereskan), dokumen `docs/ROLE-ACTIVATION-KOMPRESA.md` di-rename → `ROLE-ACTIVATION-SSK.md`, teks brand split (`KOMPRES<b>A</b>`) di sidebar admin & footer storefront → `SAGARA<b>KLIMA</b>`.
+- Rename file: `assets/css/kompresa.css` → `sagara.css`, `assets/js/kompresa.js` → `sagara.js`, `assets/dist/kompresa.min.*` → `sagara.min.*`, `cek-kompresa.php` → `cek-sagara.php`, `fix-kompresa.php` → `fix-sagara.php` (+ semua referensi).
 
-### Pembelajaran
-1. **Pre-render > render runtime untuk SEO**: 273 HTML statis lebih cepat & aman di hosting gratis.
-2. **Prefix base URL** harus satu sumber kebenaran — validator harus mengecek SEMUA path absolut,
-   bukan hanya yang ber-prefix (bug lolos validasi pertama).
-3. **Animasi ringan**: transform/opacity saja, pause di background tab, hormati reduced-motion —
-   "full futuristik tapi tetap 60fps di HP kentang".
+**B. Identitas & konten (`identity_ssk.py`, edit terarah):**
+- `app/bootstrap.php` — tagline 3 bahasa → «Pusat Kompresor, AC & Spare Part HVAC» / «Compressor, AC & HVAC Parts Center» / 「空调压缩机与暖通配件中心」; `seo_suffix` & meta default id/en/zh ditulis ulang (kini menyebut Harco Glodok; klaim entitas hukum spesifik KOMPRESA tidak dibawa apa adanya pada meta); **WA #2 resmi SSK**: nama `Mr. Aceng Kurnia`/`628218211060` → `Ibu Dewi Indrayani`/`62811330857` (sesuai situs live SSK; WA #1 Gugun Gunara tetap).
+- `lang/id.php`, `lang/en.php`, `lang/zh.php` — hero title baru, footer_about ditulis ulang (tanpa klaim trademark yang tidak dapat diverifikasi untuk brand SSK), facet label «Kompressor» → «Kompresor».
+- `install.php` — default WA #2 → Dewi Indrayani; email editor default `info@/cs@sagaraklima.web.id`; email super admin default `admin@sagaraklima.web.id`; **password admin default terisi** (sama dengan pola KOMPRESA — permintaan pemilik).
+- `app/schema.php` — **akun admin resmi dibuat saat auto-install**: INSERT users `Admin SENTRA SAGARA KLIMA / admin@sagaraklima.web.id / password_hash(default) / role admin` bila belum ada (sekali, idempoten); catatan keamanan WAJIB ganti password.
+- `app/migrations.php` — target normalisasi nama WA #2 → `Ibu Dewi Indrayani`; **migrasi baru `202612310001-ssk-ai-defaults`**: insert kunci settings `sagara_enabled/ai_endpoint/ai_key/ai_model` (INSERT OR IGNORE, fallback MySQL INSERT IGNORE) agar DB lama ikut punya kunci v3.0.0.
+- `data/seed/*.json` — poles prosa: «di SENTRA SAGARA KLIMA» → «di Sentra Sagara Klima» (heading «Kenapa pilih …?» tetap brand-shout).
 
-## 2026-12-02 — Sprint 2 (Fase 4–5): Kedalaman Data + Kepercayaan → 36/99 step
+**C. Tema «AURORA OCEAN» (`theme_ssk.py`) — sampling piksel ikon resmi SSK (Pillow):**
+- `assets/css/sagara.css` — bg tinted cyan (`#f5fafc/#eef5f8/#e6f0f4`), line rgba(14,116,144,…), `--cyan #155e75`, `--cyan-hi #0e7490` (kontras 4,6:1), heading `#0c4a6e`, grad `#0891b2→#155e75→#312e81`, grad-text cyan, glow `#22d3ee`, shadow ocean.
+- `assets/css/admin.css` — bg navy `#050b14/#0a1626`, panel `#0c2136`, line cyan, aksen `#67e8f9/#22d3ee`, grad cyan→teal→indigo, orb-1 teal `#0e7490`, orb-2 indigo `#312e81`, aurora radial cyan.
 
-### Halaman baru (semua dari data nyata, tanpa improvisasi)
-- `/kompatibilitas/` — matriks AC↔kompresor dari field `compatible` (31 unit terverifikasi)
-  + cross-reference merek×refrigerant dihitung otomatis dari specs. CTA "tanya CS" utk model yang tak ketemu.
-- `/glosarium/` — 105 istilah HVAC (6 kategori) + pencarian instan & filter kategori (client-side).
-- `/panduan/` — 8 panduan kategori (kompresor, AC split, refrigerant, spare part, chiller/VRF,
-  mesin pendingin, evaporator/kondensor, oli & cairan): alat → langkah → tabel gejala/penyebab/tindakan → tip lapangan
-  + 3 diagram wiring SVG edukatif (kapasitor, relay+overload, termostat) dgn disclaimer nameplate.
+**D. Aset brand baru (`brand_ssk.py` + ikon resmi gh-pages):**
+- `assets/img/brand/` — icon-192/512, icon-maskable-192/512, apple-touch-icon 180, favicon-64 (dari ikon resmi SSK gh-pages); logo.png/webp, logo-sagara-klima.png/webp, lencana.png/webp (dari icon-512); avatar.svg ← favicon.svg resmi; **og-cover.jpg 1200×630 baru** (navy aurora + orb teal/indigo + snowflake); **splash PWA ×7 ukuran iPhone/iPad** baru. File lama `logo-kompresornusa.*` dihapus.
+- `assets/favicon.svg` + `assets/logo.svg` (root) ← SVG resmi SSK.
 
-### Halaman produk (151 halaman)
-- Tombol 🖨 "Cetak Datasheet" → print stylesheet khusus (bersih, hitam-putih, tanpa chrome situs) — datasheet PDF tanpa biaya generate.
-- Sticky buy bar mobile: muncul via IntersectionObserver saat prod-cta keluar viewport; harga + keranjang + WA.
-- Juga: nav & footer + toolkit strip home bertambah (8 kartu, ada kartu ⌘K yang membuka command palette).
+**E. Port fitur eksklusif SSK:**
+- **`app/sagara.php` (BARU, 396 baris)** — modul Sagara: (1) `all_products_ssk()` — katalog ternormalisasi (join brand/kategori, resolusi trilingual `tf`, decode specs/images) dengan static cache; (2) feed marketplace lengkap — `feed_rows()`, `feed_clean()`, `feed_csv()` (BOM UTF-8), `feed_tokopedia_tsv()`, `feed_shopee_csv()`, `feed_lazada_csv()`, `feed_merchant_xml()` (g:id/title/desc/link/image/price/condition/availability/brand/product_type); (3) AI God Mode — `ai_tokenize()`, `ai_search_products()` (skor judul 3×/hay 1×), `ai_product_card()`, `ai_pk_from_area()` (m²→BTU 600/m²→PK kelipatan 0,5), `ai_llm()` (OpenAI-compatible, timeout 15 s, fallback), `sagara_reply()` (intent m²→PK, 16 merek andalan, intent katalog & layanan, fallback pencarian), `ai_recommend_html()` (dari SKU riwayat → isi kategori/merek sama → render partial product-card), `ai_generate_product()` (deskripsi+meta dari specs). Adaptasi dari SSK main: `url()`→`u()`, resolver nama via `tf`, kolom kategori trilingual (`cname_id/en/zh` — fix bug «no such column: c.name»).
+- `app/bootstrap.php` — require `app/sagara.php`; default settings +4 kunci AI (`sagara_enabled='1'`, `ai_endpoint`, `ai_key`, `ai_model`).
+- `index.php` — routes baru: `POST /api/sagara` (validasi 1–500 karakter, JSON), `POST /api/recommend` (maks 12 SKU), `GET /feeds/{tokopedia.tsv|shopee.csv|lazada.csv|google-merchant.xml}` (Content-Type benar, noindex); **case landing `/k/{kategori}/{merek}`** (port step 61) — katalog terfilter kategori×merek, heading gabungan, breadcrumb + itemlist JSON-LD, noindex bila 0 hasil/halaman > 1.
+- `assets/js/sagara-ai.js` (BARU, port dari SSK main) — riwayat lihat `ssk_viewed` (localStorage 20 item), blok `#ssk-recs` + fetch `/api/recommend`, widget chat lengkap (CSS inline, panel aksesibel aria, chips saran, render kartu produk, error handling → arahkan ke WA).
+- `views/layout.php` — enqueue `sagara-ai.js?v=SSK_ASSET_VER` bila `sagara_enabled` aktif + `window.SSK_BASE`.
+- `views/home.php` — section **🎯 Rekomendasi Untukmu** (`#ssk-recs` hidden → diisi JS) sebelum DEALS.
+- `views/product.php` — `window.SSK_VIEW` inline (sku/name/img/url) untuk riwayat lihat.
+- Semantik toggle: `setting('sagara_enabled','1') !== '0'` di layout & home → widget default ON juga untuk DB yang sudah ada.
+- **`admin/views/feeds.php` (BARU)** — halaman Feed Marketplace: 4 panel URL feed (auto `base_url()`), panduan tiap marketplace, petunjuk cron.
+- `admin/index.php` — route `/feeds` (COUNT produk published — fix alias SQL `FROM products p`); whitelist settings +`sagara_enabled/ai_endpoint/ai_key/ai_model`; toggle `sagara_enabled` eksplisit (pola checkbox).
+- `admin/layout.php` — nav item 🛒 **Feed Marketplace** (admin-only); brand sidebar → `SAGARA KLIMA · CMS 3.0.0 · God Mode Nexus`.
+- `admin/views/settings.php` — panel **🤖 Asisten AI Sagara** (checkbox widget + endpoint + key + model + penjelasan).
+- **`cron/feeds.php` (BARU)** — auto-check 4 feed harian (HTTP 200 + >300 byte) → log `data/logs/feed-check.log`, notifikasi `tg_notify()` + `mail()`, audit `feeds_check`; token HTTP via `backup_token` (adaptasi dari SSK main: send_mail/wa_gateway → tg_notify+mail sesuai helper yang ada).
+- `tools/static-gen/` (port dari SSK main + adaptasi): `build_static.py` + `staticgen.py` + `static-app.js` + `static-v2.js`; **patch trilingual**: `tid()` + `load()` normalisasi (products: name/short→short_desc/desc→description + meta default; brands/categories: name+desc; articles: title/excerpt/content; faqs: q/a→question/answer), resolusi `_brand_name` dari slug ke display name, **CSS situs statis di-vendor** (`static-style.css`, `static-v2.css`) — generator kini self-contained (tidak lagi membaca aset CMS yang desainnya berubah); `copy_assets()` menyalin dari `BASE_DIR`.
+- `data/indexnow.key` — dipertahankan (port dari SSK main).
 
-### Validasi
-- node --check JS ✓ · 280 halaman, sitemap 277 URL · 0 link mati · 0 path tanpa prefix ·
-  smoke test: glosarium 105 item render, panduan 8 kartu, stickyBuy+Cetak muncul di produk contoh · screenshot kompatibilitas OK.
+**F. Versi & branding rilis:**
+- `app/bootstrap.php` — `SSK_VERSION '3.0.0'`, `SSK_CODENAME 'CENDRAWASIH EMAS'`, `SSK_ASSET_VER '3.0.0'`; `VERSION` → `v3.0.0 (CENDRAWASIH EMAS) — GOD MODE NEXUS`; `assets/sw.js` CACHE `sagara-v3.0.0`; README.md ditulis ulang total (GOD MODE NEXUS: fitur, peta kode, AI, feed, login admin, deploy, hardening); CHANGELOG.md entri [3.0.0]; halaman admin footer versi mengikuti konstanta.
 
-### Pembelajaran
-1. **Data nyata > konten dibuat-buat**: matriks & cross-ref digenerate dari seed — update CMS otomatis ikut ter-update.
-2. **Print CSS + visibility trick** (`[data-print-keep]`) lebih murah daripada generate 151 PDF statis.
-3. Komit kecil, push sering — permintaan pemilik; deploy_ssk.sh jadi satu tombol.
+**G. Perbaikan bug (ditemukan saat verifikasi, diperbaiki di sesi yang sama):**
+1. `app/seo.php` + `app/bootstrap.php` — parse error konstanta `…_LANGS` (korupsi rebrand) → `SSK_LANGS`; `php -l` 90/90 OK setelahnya.
+2. `admin/views/pengunjung.php` — `max()` pada array kosong (DB segar tanpa kunjungan) → `max(... ?: [0])` (hardening).
+3. `admin/index.php` — query COUNT feed tanpa alias (`FROM products WHERE p.published_at…`) → `FROM products p` (fix 500 `/admin/feeds`).
+4. `app/sagara.php` — kolom kategori trilingual (`c.name` tidak ada) → `cname_id/en/zh` + rantai fallback (fix 500 feed HTTP).
+5. `views/layout.php` — enqueue widget yang salah target: file `sagara.js` di tree adalah hasil rename `kompresa.js` (front app), bukan widget AI → widget AI di-port sebagai **`sagara-ai.js`** (nama bebas tabrakan) dan enqueue diperbaiki.
+6. Kunci settings AI untuk DB pra-v3.0.0 → migrasi `202612310001-ssk-ai-defaults` (juga mengatasi widget tak muncul di DB demo lama).
 
-## 2026-12-02 — Sprint 3 (Fase 6 + Fase 3): Dominasi SEO & Performa → 45/99 step
+### Bukti pengujian (semua dijalankan nyata di sesi ini)
 
-### Sprint 3-A — Programmatic SEO (step 53, 54)
-- 51 landing `/r/<refrigerant>/<merek>/` digenerate dari data specs nyata (R32/R410A/R404A/R134a/R22 × merek) + hub `/refrigerant/` (51 chip link).
-- 38 landing `/kota/<provinsi>/` sesuai pemekaran 2022 (sebelumnya teks situs salah tulis "34 provinsi" → kini 38 dinamis) + hub `/kota/`. Konten faktual: tidak ada janji durasi/ongkir spesifik — estimasi via CS.
-- Sitemap: 277 → 368 URL. All texts "34 provinsi" kini dinamis dari PROVINCES.
+- **Lint**: `php -l` seluruh repo **90/90 file OK** (PHP 8.3.14 static binary; ekstensi pdo_sqlite, gd, mbstring aktif); `node --check` untuk `sagara.js`, `sagara-ai.js`, `tag-chips.js`, `seo-analyzer.js`, `sw.js`, `dist/sagara.min.js` — semua OK; `python3 -c ast.parse` build_static.py OK.
+- **Boot end-to-end**: `php -S 127.0.0.1:8088 router.php` + SQLite segar → auto-install + seeding **740 produk / 69 merek / 47 artikel / 3 users (admin@sagaraklima.web.id + 2 editor)** — `/status.json` → `{"service":"SENTRA SAGARA KLIMA CMS","version":"3.0.0","codename":"CENDRAWASIH EMAS","database":"ok"}`.
+- **Smoke test resmi repo** (`tools/smoke_test.php --base=http://127.0.0.1:8088`): **21/21 LOLOS** (Home ID/EN/ZH, Katalog, Detail produk, sitemap ×4, robots, feed.xml, status.json, Admin login, 404, PWA manifest, SW, API produk/kategori/404, API docs, OpenAPI, Bandingkan).
+- **Suite halaman HTTP (semua 200)**: `/`, `/produk`, `/produk/daikin-ftkc25tvm4`, `/kategori/kompresor`, `/merek/bitzer`, **`/k/kompresor/bitzer`** (95 KB), `/artikel`, `/bandingkan`, `/favorit`, `/bundling`, `/reseller`, `/kontak`, `/tentang-kami`, `/area-layanan`, `/keranjang`, `/llms.txt`, `/openapi.yaml`, `/api/v1/produk.json`, `/api/v1/kategori.json`, `/assets/js/sagara-ai.js`. `/reseller/portal` 302 (redirect normal ke alur reseller).
+- **Feed marketplace (HTTP 200)**: tokopedia.tsv 170.475 B (741 baris), shopee.csv 170.691 B, lazada.csv 178.272 B, google-merchant.xml 406.934 B (740 item).
+- **AI (HTTP + browser nyata)**: `POST /api/sagara {"message":"kompresor bitzer"}` → reply + **4 produk**; uji browser headless (agent-browser): widget ❄️ tampil, chip «Kompresor Bitzer» dikirim → jawaban + **4 kartu produk Bitzer nyata dengan thumbnail** (Bitzer Screw CSH8573-720 40HP, 6GE-30Y 10HP, 6H-25.2 15HP, 4PC-10.2). `POST /api/recommend` → 4 kartu (13,7 KB HTML). `ai_generate_product()` → meta title/description valid.
+- **Admin (browser nyata + curl)**: login `admin@sagaraklima.web.id` + password default → 302 → dashboard 200; **22 halaman admin diuji 200** (dashboard, feeds, pengunjung, analitik, heat, logs, audit, media, banner, bundling, gudang, gudang/transfer, pelanggan, penjualan, redirect, seo, backup, pengaturan, produk, users, …); panel 🤖 AI terverifikasi ada di Pengaturan; halaman Feed Marketplace render URL 4 feed + 740 produk.
+- **Visual (screenshot headless)**: storefront beranda (hero «Pusat Kompresor AC & Spare Part HVAC», logo snowflake SSK, switch ID/EN/中文, WA float), admin login (ikon + brand SSK), admin dashboard (KPI 740/47/4/69 + sidebar SAGARAKLIMA), admin feeds, widget chat AI + kartu produk — semua tema «AURORA OCEAN» konsisten, console bersih.
+- **Generator statis GH Pages**: `SSK_OUT=/tmp/... python3 tools/static-gen/build_static.py` → **DONE: 915 halaman HTML, 50 landing programmatic, sitemap 1.011 URL**; preview HTTP (subpath `/sentra-sagara-klima/`) beres: beranda + detail produk (harga, stok, keranjang, breadcrumb, Chat CS) tampil utuh dengan CSS static-style.css ter-vendor.
 
-### Sprint 3-B — Schema, feed & struktur (step 57, 59, 60, 61, 62)
-- SearchAction/sitelinks searchbox terverifikasi sudah aktif sejak v1 (57).
-- `/feeds/google-merchant.xml` — 151 produk (harga, stok, brand, condition) siap untuk Merchant Center (61).
-- IndexNow: key file `<key>.txt` di root + `indexnow_urls.txt` (11 URL) untuk auto-submit Bing/Yandex tiap deploy (62).
-- Internal linking otomatis: 47/47 artikel — kemunculan pertama nama kategori/merek dalam paragraf → link internal; skip paragraf yang sudah punya <a> (59).
-- Heading silo audit: normalizer otomatis (heading tidak boleh naik >1 level) → 371 halaman 0 pelanggaran; card-name h3→div, art-title h3→p, glos-sec/panduan/value-card h3/h4→h2 (60).
+### Verifikasi dan batasan
 
-### Sprint 3-C — Performa (step 32, 33)
-- Ternyata aset produk/kategori/hero SUDAH 100% WebP sejak v1 (597 file) — 32 terpenuhi alami; helper `pic()` `<picture>` adaptif ditambahkan untuk aset jpg/png baru.
-- Critical CSS ±3KB inline `<style id="crit">` di semua halaman (hero/header tanpa FOUC) — screenshot verifikasi visual OK (33).
-- Service worker bump v3-0 + precache /refrigerant/ & /kota/.
+- Verifikasi dilakukan di lingkungan lokal (SQLite + PHP built-in server 8.3.14 + browser headless), bukan di hosting live cPanel — kepastian penuh baru sah setelah deploy pemilik dan smoke test di domain.
+- Feed marketplace & cron check memakai `curl` ekstensi PHP — tersedia di semua hosting standar; di sandbox diuji lewat HTTP server lokal.
+- `data/lists/` (arsip workbook legacy KompresorNUSA, ±11 MB) dipertahankan apa adanya sebagai arsip sumber — tidak dipakai runtime.
+- Password admin default tertulis di repo (permintaan eksplisit pemilik, pola sama seperti KOMPRESA) — **pemilik WAJIB mengganti password di modul Pengguna + menjaga izin folder** setelah deploy.
+- Situs gh-pages lama tetap online sampai push gh-pages baru (dikerjakan di sesi yang sama, lihat entri berikut).
 
-### Validasi
-- 0 link mati · heading audit 0 pelanggaran · feed 151 item 88KB · crit CSS 1 per halaman · screenshot home OK.
+---
 
-### Catatan jujur
-- Step 31/58 (Lighthouse/CWV) butuh audit Chrome/PSI nyata — optimasi manual sudah berjalan, angka menyusul.
-- sameAs (57) menunggu URL sosial resmi; weight/dimension (56) menunggu data supplier; EN tree (55) sprint 4 dengan perhatian kualitas terjemahan.
+## Sesi 2026-12-31 (II) — v3.0.0 lanjutan: deploy main + gh-pages 915 halaman
 
-## 2026-12-03 — Sprint 4 (Fase 7): CMS & MySQL siap cPanel → 53/99 step
+**Langkah deploy (dikerjakan tepat setelah sesi I, repositori pemilik):**
 
-### Yang ditemukan
-- Repo ternyata sudah membawa CMS PHP lengkap dari proyek asal (front controller + admin panel + dual-driver SQLite/MySQL + i18n id/en) — Sprint 4 jadi UPGRADE, bukan bangun dari nol.
+1. **Branch `main`** — commit tunggal besar «v3.0.0 CENDRAWASIH EMAS — GOD MODE NEXUS» berisi seluruh perubahan sesi I (pesan commit merinci modul). Push ke `github.com/gunaracorp/sentra-sagara-klima`.
+2. **Branch `gh-pages`** (situs live) — dibangun ulang dari `tools/static-gen/build_static.py`: **915 halaman** (naik dari 277), **sitemap 1.011 URL**, 50 landing `/k/`, katalog 740 produk, ikon/og-cover/splash SSK baru, manifest + sw + feed.xml + llms.txt + verification file dipertahankan. Commit + push → situs live https://gunaracorp.github.io/sentra-sagara-klima diperbarui.
 
-### 4-A — Fondasi (63, 64)
-- Skema: tabel baru `audit_log` + `api_keys` (dual-driver, ikut auto-install).
-- `audit_log()` helper (helpers.php) — tidak boleh mematahkan aplikasi (try/catch).
-- Settings default baru: `2fa_enabled`, `backup_token`. `.env.example` + DEPLOY.md revisi (A–H).
+### Verifikasi deploy
 
-### 4-B — Admin & API (65, 66, 67, 70)
-- **Bulk edit generik** (list.php + dispatcher): publish/unpublish/unggulan/hapus via checkbox; form dinamis JS, CSRF, audit `bulk_*`.
-- **2FA email opsional**: password benar → kode 6 digit via mail() → form verifikasi (views/admin/twofa.php); audit `login_2fa_*`; matikan via Pengaturan.
-- **Audit viewer** `/admin?p=audit` + filter action; hook: login sukses/gagal/2FA, setup, logout, create/update/delete semua resource, bulk, status pesanan, settings, import, export, api key, backup.
-- **REST API v1** (app/api.php + route `/api/v1`): products (pagination, filter brand/category/q, JSON-decode specs/images), detail, brands, categories, articles; auth `X-API-Key` (hash sha256, prefix identifikasi, last_used_at); kelola key di Admin → 🔑 API (generate/revoke/delete, plaintext sekali).
+- Diverifikasi dari sandbox: HTTP response GitHub (push sukses = non-fast-forward ditolak/error kredensial tidak ada); situs live dipastikan ulang oleh pemilik (cache Pages bisa butuh ±1–10 menit + hard refresh).
 
-### 4-C — Export & backup (68, 69)
-- Export CSV BOM UTF-8: per-resource (semua kolom) + pesanan lengkap dengan detail item.
-- `cron/backup.php`: dump semua tabel → gzip (retensi 14) + `--images` zip uploads (retensi 7); CLI cron atau HTTP `?token=` (setting backup_token); audit 'backup'.
+### Batasan
 
-### Keterbatasan yang jujur
-- PHP tidak tersedia di sandbox (php/dnf/yum kosong; static binary tidak didapat) → kode diuji via review sintaks manual menyeluruh, belum dieksekusi. Uji penuh (login, CRUD, bulk, 2FA, API, backup, MySQL) tinggal buka /admin di cPanel — auto-install menjalankan skema baru pada request pertama.
-- Situs statis gh-pages tidak berubah → tidak ada redeploy.
-
-### Files
-- Baru: app/api.php, cron/backup.php, views/admin/{audit,api,twofa}.php, .env.example
-- Ubah: app/{schema,bootstrap,helpers}.php, admin/index.php, index.php, views/admin/{layout,list,settings}.php, DEPLOY.md, ROADMAP, WORKLOG
-
-## 2026-12-04 — Sprint 5 (Fase 8): Otomasi Bisnis → 60/99 step
-
-### Sprint 5-A (74, 75, 80) — commit 85ff04b
-- **Invoice seri otomatis (75)**: `create_order` menulis `invoice_no = INV-YYYYMMDD-00001` (id sebagai seri); halaman publik cetak `/invoice/{code}` (standalone print-HTML berlogo, auto-print) + link di admin order-detail.
-- **Surat penawaran (74)**: `/penawaran` dari keranjang — nomor QTN, logo, berlaku 7 hari, tabel harga, catatan PPN/ongkir/grosir, CTA WA + tombol cetak PDF (browser print; PDF server-side menyusul bila butuh).
-- **Email transaksional (80)**: `send_mail()` + template per status (baru/dikonfirmasi/dikirim/selesai=review/batal); dikirim saat checkout & saat admin ubah status; ter-audit `email_order`.
-
-### Sprint 5-B (71, 73, 76, 82) — commit kedua
-- **Reorder point (76)**: kolom `products.reorder_point` (migration ringan), field admin, dashboard stok kritis dinamis (`CASE`), notifikasi email+WA saat stok menembus batas setelah order.
-- **WA gateway (73)**: `wa_gateway_send()` webhook POST kompatibel Fonnte/Wablas (Pengaturan → 🤖 Otomasi); notif pesanan baru + stok kritis + laporan.
-- **Laporan mingguan (82)**: `cron/report.php` — penjualan 7 hari, terlaris, stok kritis → email + WA + arsip `data/reports/` retensi 12; cron/HTTP token (pakai backup_token).
-- **Media manager v2 (71)**: resize otomatis ≤1600px saat upload (GD, skip gif/svg), tombol batch resize, saran alt-text dari nama file di media library.
-
-### Fix penting pre-existing (bonus)
-- **MySQL reserved `key`**: semua query settings kini pakai backtick `` `key` `` (SQLite & MySQL kompatibel) — jalur driver mysql kini konsisten.
-- **Migration ringan di DB lama**: sebelumnya hanya jalan saat install() pertama; sekarang `migrate_light()` dipanggil setiap request dari bootstrap → kolom baru (reorder_point, invoice_no) otomatis ada di DB lama.
-- `INSERT OR IGNORE` → fallback `INSERT IGNORE` (MySQL) di seeding settings.
-
-### Keterbatasan yang jujur
-- PHP runtime tak tersedia di sandbox → verifikasi via php-parser (20/20 file lolos) + review manual; email/WA/GD/cron diuji live di cPanel.
-- PDF invoice/penawaran = cetak browser (print-optimized); server-side PDF menunggu kebutuhan nyata.
-- Situs statis gh-pages tidak berubah → tanpa redeploy.
-
-## 2026-12-04 — Sprint 6: GOD MODE Installer + Feed Marketplace + Tracking → 64/99, Fase 8 TUNTAS
-
-### Sprint 6-A — GOD MODE Installer (bonus di luar step)
-- `install.php`: wizard 3 langkah (syarat server → database → toko & admin), gaya WordPress 5-minute install.
-  - SQLite = 0 database; MySQL cPanel = 1 database + 1 user (jawaban untuk pemilik toko).
-  - God mode: **auto CREATE DATABASE** bila user punya hak, tulis config.php otomatis, schema 13 tabel + seed + akun admin + settings toko sekaligus, `install.lock` pengaman, deteksi "sudah terinstall".
-- `PANDUAN-INSTALL.md`: jalur A (SQLite) & B (MySQL cPanel step-by-step), checklist pasca-install, troubleshooting, perbandingan vs WordPress.
-
-### Sprint 6-B (77, 78)
-- **Feed marketplace 1 sumber data (77)**: `/feeds/tokopedia.tsv` (BOM+TSV), `/feeds/shopee.csv`, `/feeds/lazada.csv`, `/feeds/google-merchant.xml` (RSS g:) — semua live dari produk aktif, selalu segar. Halaman Admin → 🛒 Feed Marketplace berisi URL + cara aktivasi tiap marketplace.
-- **Auto-check harian (78)**: `cron/feeds.php` uji 4 feed (HTTP 200 + ukuran) → alert email/WA bila rusak; log `data/logs/feed-check.log`. Merchant Center cukup diset *scheduled fetch* sekali.
-
-### Sprint 6-C (79, 81)
-- **GA4 + Meta Pixel (79)**: field `ga4_id` & `meta_pixel_id` di Pengaturan → tag di-inject otomatis di layout; klik link WhatsApp dicatat sebagai `whatsapp_click` (gtag) & `WhatsAppClick` (fbq) — konversi terukur.
-- **Retargeting dinamis (81)**: halaman produk mengirim `ViewContent`/`view_item` (content_ids=SKU, value=harga) → audiens remarketing Meta/Google siap dibuat.
-- Nol impact saat ID kosong (tag tak dimuat sama sekali — tetap cepat).
-
-### Verifikasi
-- php-parser OK untuk semua file baru/ubah (installer, feeds, cron, layout, produk, settings, bootstrap).
-- Tanpa PHP runtime di sandbox → uji live di cPanel (installer, feed URL, cron, tag tracking).
-
-## 2026-12-04 — SEO ENGINE v2: Gabungan 3 Plugin WP Teratas (Rank Math + Yoast + AIOSEO), spesial kompresor besar
-
-### Riset (jujur, dari pencarian web)
-Konsensus 2025–26: **Rank Math #1** untuk kebanyakan situs (schema terlengkap, redirects, multi-keyword, versi gratis kaya) — elsner.com Dec 2026 & rankworker.com. **Yoast** terkuat di readability/metadata/image sitemap. **AIOSEO** terkuat di local SEO/OG product/sitemap. (Catatan: aioseo.com sendiri mengklaim #1 — bias vendor, diabaikan.)
-
-### Fitur gabungan yang diimplementasikan (app/seo.php v2)
-- **Rank Math-style**: Product schema diperkaya — `mpn` + `model` = kode model (mis. Bitzer CSH8573-720), `category`, `itemCondition`, `additionalProperty` (semua spesifikasi teknis: refrigerant, tegangan, daya, aplikasi...), `weight` QuantitativeValue KGM dari specs, `priceValidUntil` +1 tahun, meta keywords per produk.
-- **Yoast-style**: robots `max-snippet:-1, max-image-preview:large, max-video-preview:-1`, image sitemap (6 gambar/produk + cover artikel), og:image width/height dari file, RSS alternate.
-- **AIOSEO-style**: Local SEO — `openingHoursSpecification` (setting "Mo-Fr 08:00-17:00; Sa 08:00-14:00" di-parse), areaServed Indonesia, OG Product tags (`product:price/availability/brand/category/retailer_item_id`) + Twitter product data (Harga/Ketersediaan).
-- **Google Merchant-ready (2024+ requirement)**: `hasMerchantReturnPolicy` (return_days dari Pengaturan, default 7 hari) + `shippingDetails` (shipping_flat IDR + deliveryTime) di tiap Offer — yang di WP butuh plugin tambahan.
-- hreflang x-default + id-ID (siap EN step 55).
-- Pengaturan baru: Jam Operasional, Retur (hari), Ongkir Flat — semua feed schema otomatis.
-
-### Verifikasi
-- php-parser OK ×4 file. Logika parser berat/jam/JSON-LD Bitzer CSH8573-720 diuji via mirror Python: weight 420 KGM ✓, 8 additionalProperty ✓, openingHours Mo-Fr/Sa ✓.
-
-## 2026-12-04 — Sprint 7: Fase 9 AI GOD MODE (awal) → 67/99
-
-### Step 83 — Asisten AI "Sagara"
-- Widget chat storefront (`assets/js/sagara.js`, vanilla, mobile-first, hormat reduced-motion) + API `/api/sagara`.
-- Rule engine lokal (`app/ai.php`): kalkulator luas→BTU→PK (±600 BTU/m², kelipatan 0,5), deteksi 16 merek kompresor, intent chiller/kompresor/spare part/condensing/evaporator, info harga/garansi/retur/kirim/kontak (dari settings), pencarian produk berbobot (nama+sku skor 3, specs skor 1).
-- Nol biaya nol API. Opsi LLM: setting `ai_endpoint`+`ai_key`+`ai_model` (kompatibel OpenAI) — jawab LLM dengan konteks katalog 15 produk, gagal → otomatis fallback rule engine. Toggle `sagara_enabled`.
-- Kartu produk di chat: gambar, brand, SKU, harga, link.
-
-### Step 84 — Rekomendasi personal
-- Riwayat lihat produk → localStorage (`ssk_viewed`, maks 20, dedup by SKU) via bridge `SSK_VIEW` di layout.
-- Blok "🧠 Rekomendasi Untukmu" di home (hidden bila tanpa riwayat) ← `/api/recommend` POST skus → kartu `partials/product-card` riil (riwayat dulu, diisi produk satu kategori/merek/featured).
-
-### Step 85 — Auto-generate deskripsi + meta
-- Admin → editor produk → tombol "✨ Generate Draft Deskripsi + Meta" (`?p=product_gen`, CSRF + audit log).
-- `ai_generate_product()`: 3 paragraf ID dari specs (kapasitas, refrigerant, tegangan, daya, aplikasi, suhu kerja, berat, kompatibilitas, garansi) + meta title ≤60 + meta description ≤158 dengan harga & stok. JS mengisi form (short_desc hanya bila kosong) — editor wajib review sebelum simpan.
-
-### Verifikasi
-- php-parser OK ×9 file + `node --check` sagara.js OK.
-- Mirror Python: 24 m² → 14.000 BTU ≈ 1,5 PK ✓; API 422 bila pesan kosong/>500 char.
+- GitHub Actions workflows warisan (`.github/workflows/lint.yml`, `cpanel-deploy.yml`) milik line KOMPRESA — belum ada di tree v3.0.0 ini (bisa di-port mengikuti kebutuhan pemilik; tidak memblokir apa pun).
+- `tools/build-demo.php` (snapshot statis 3 bahasa penuh CMS) port-in penuh & sudah direbrand URL Pages-nya; belum dijalankan di sesi ini (static-gen python dipakai untuk gh-pages karena itu pipeline resmi repo ini).

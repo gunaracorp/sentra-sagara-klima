@@ -2,92 +2,131 @@
  {
   "name": "Budi Santoso",
   "role": "General Manager",
-  "content": "Kami sudah bekerja sama dengan Berkat Mandiri Pendingin selama 3 tahun untuk proyek instalasi AC di gedung-gedung perkantoran kami. Kualitas produk dan pelayanan after-sales sangat memuaskan. Tim teknisi mereka responsif dan profesional. Harga juga sangat kompetitif dibandingkan supplier lain.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Kami sudah bekerja sama dengan SENTRA SAGARA KLIMA selama 3 tahun untuk proyek instalasi AC di gedung-gedung perkantoran kami. Kualitas produk dan pelayanan after-sales sangat memuaskan. Tim teknisi mereka responsif dan profesional. Harga juga sangat kompetitif dibandingkan supplier lain.",
+   "en": "We already bekerja sama with SENTRA SAGARA KLIMA selama 3 year for proyek instalasi AC di gedung-gedung perkantoran we. Quality produk and pelayanan after-sales very memuaskan. Tim technician they responsif and profesional. Harga also very kompetitif dibandingkan supplier lain",
+   "zh": "我们 已 bekerja sama 带 SENTRA SAGARA KLIMA selama 3 年 适用于 proyek instalasi AC di gedung-gedung perkantoran 我们. 品质 produk 和 pelayanan after-sales 非常 memuaskan. Tim 技术人员 他们 responsif 和 profesional. Harga 也 非常 kompetitif dibandingkan supplier lain"
+  },
+  "rating": 5
  },
  {
   "name": "Ir. Siti Rahayu",
   "role": "Chief Engineer",
-  "content": "Sistem VRV Daikin yang dipasang oleh Berkat Mandiri Pendingin berjalan sangat baik dan hemat energi. Dari 200 kamar hotel, suhu terjaga stabil sepanjang tahun. Support teknis 24/7 mereka sangat membantu ketika ada masalah di tengah malam. Sangat direkomendasikan!",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Sistem VRV Daikin yang dipasang oleh SENTRA SAGARA KLIMA berjalan sangat baik dan hemat energi. Dari 200 kamar hotel, suhu terjaga stabil sepanjang tahun. Support teknis 24/7 mereka sangat membantu ketika ada masalah di tengah malam. Sangat direkomendasikan!",
+   "en": "Sistem VRV Daikin dipasang oleh SENTRA SAGARA KLIMA berjalan very baik and hemat energi. Dari 200 kamar hotel, suhu terjaga stabil sepanjang year. Support teknis 24/7 they very membantu when available masalah di tengah malam. Sangat direcommendationskan!",
+   "zh": "Sistem VRV Daikin dipasang oleh SENTRA SAGARA KLIMA berjalan 非常 baik 和 hemat energi. Dari 200 kamar hotel, suhu terjaga stabil sepanjang 年. Support teknis 24/7 他们 非常 membantu 当 有 masalah di tengah malam. Sangat di推荐kan!"
+  },
+  "rating": 5
  },
  {
   "name": "Ahmad Wijaya",
   "role": "Direktur",
-  "content": "Kami membeli kompresor dan spare part AC secara rutin dari Berkat Mandiri Pendingin untuk bengkel service AC kami. Harga grosir sangat bersaing, stok selalu tersedia, dan pengiriman cepat ke bengkel kami di Tangerang. Terima kasih atas kerja samanya selama ini.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Kami membeli kompresor dan spare part AC secara rutin dari SENTRA SAGARA KLIMA untuk bengkel service AC kami. Harga grosir sangat bersaing, stok selalu tersedia, dan pengiriman cepat ke bengkel kami di Tangerang. Terima kasih atas kerja samanya selama ini.",
+   "en": "We membeli compressor and spare part AC sehow to rutin from SENTRA SAGARA KLIMA for bengkel service AC we. Harga grosir very bersaing, stok selalu available, and pengiriman cepat ke bengkel we di Tangerang. Terima kasih atas kerja samanya selama ini",
+   "zh": "我们 membeli 压缩机 和 spare part AC se如何 rutin 从 SENTRA SAGARA KLIMA 适用于 bengkel service AC 我们. Harga grosir 非常 bersaing, stok selalu 有售, 和 pengiriman cepat ke bengkel 我们 di Tangerang. Terima kasih atas kerja samanya selama ini"
+  },
+  "rating": 5
  },
  {
   "name": "Dewi Lestari",
   "role": "Dept. Head Fasilitas",
-  "content": "Chiller dan cold room dari Berkat Mandiri Pendingin membantu rumah sakit kami menjaga standar penyimpanan obat dan vaksin. Instalasi rapi, tepat waktu, dan sesuai regulasi Kementerian Kesehatan. Kami sangat puas dengan kinerja mesin pendingin yang sudah beroperasi 2 tahun tanpa masalah.",
-  "rating": 4,
-  "avatar": null
+  "content": {
+   "id": "Chiller dan cold room dari SENTRA SAGARA KLIMA membantu rumah sakit kami menjaga standar penyimpanan obat dan vaksin. Instalasi rapi, tepat waktu, dan sesuai regulasi Kementerian Kesehatan. Kami sangat puas dengan kinerja mesin pendingin yang sudah beroperasi 2 tahun tanpa masalah.",
+   "en": "Chiller and cold room from SENTRA SAGARA KLIMA membantu rumah sakit we menjaga styour penyimpanan obat and vaksin. Instalasi rapi, tepat waktu, and sesuai regulasi Kementerian Kesehatan. We very puas with kinerja mesin pendingin already beroperasi 2 year without masalah",
+   "zh": "冷水机组 和 cold room 从 SENTRA SAGARA KLIMA membantu rumah sakit 我们 menjaga st您r penyimpanan obat 和 vaksin. Instalasi rapi, tepat waktu, 和 sesuai regulasi Kementerian Kesehatan. 我们 非常 puas 带 kinerja mesin pendingin 已 beroperasi 2 年 不带 masalah"
+  },
+  "rating": 4
  },
  {
   "name": "Hendra Kusuma",
   "role": "Plant Manager",
-  "content": "Berkat Mandiri Pendingin menyediakan blast chiller dan cold room untuk pabrik makanan kami. Suhu terjaga dengan presisi, sangat penting untuk standar food safety. Tim mereka memahami kebutuhan industri makanan dan memberikan solusi yang tepat. Layanan terbaik!",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "SENTRA SAGARA KLIMA menyediakan blast chiller dan cold room untuk pabrik makanan kami. Suhu terjaga dengan presisi, sangat penting untuk standar food safety. Tim mereka memahami kebutuhan industri makanan dan memberikan solusi yang tepat. Layanan terbaik!",
+   "en": "SENTRA SAGARA KLIMA menyediwill blast chiller and cold room for pabrik mwillan we. Temperature terjaga with presisi, very penting for styour food safety. Tim they memahami kebutuhan industri mwillan and memberikan solusi tepat. Layanan terbaik!",
+   "zh": "SENTRA SAGARA KLIMA menyedi将 blast chiller 和 cold room 适用于 pabrik m将an 我们. 温度 terjaga 带 presisi, 非常 penting 适用于 st您r food safety. Tim 他们 memahami kebutuhan industri m将an 和 memberikan solusi tepat. Layanan terbaik!"
+  },
+  "rating": 5
  },
  {
   "name": "Rizky Pratama",
   "role": "Building Manager",
-  "content": "Sistem VRF 10 HP dari Berkat Mandiri Pendingin sudah beroperasi di area food court kami selama 1.5 tahun. Performa pendinginan excellent dan konsumsi listrik lebih rendah 25% dari sistem lama. Maintenance rutin dilakukan tepat waktu oleh tim mereka. Hubungan kerja sama yang sangat baik.",
-  "rating": 4,
-  "avatar": null
+  "content": {
+   "id": "Sistem VRF 10 HP dari SENTRA SAGARA KLIMA sudah beroperasi di area food court kami selama 1.5 tahun. Performa pendinginan excellent dan konsumsi listrik lebih rendah 25% dari sistem lama. Maintenance rutin dilakukan tepat waktu oleh tim mereka. Hubungan kerja sama yang sangat baik.",
+   "en": "Sistem VRF 10 HP from SENTRA SAGARA KLIMA already beroperasi di area food court we selama 1.5 year. Performa pendinginan excellent and konsumsi electricity more rendah 25% from sistem lama. Maintenance rutin dilakukan tepat waktu oleh tim they. Hubungan kerja sama very baik",
+   "zh": "Sistem VRF 10匹 从 SENTRA SAGARA KLIMA 已 beroperasi di area food court 我们 selama 1.5 年. Performa pendinginan excellent 和 konsumsi 电力 更 rendah 25% 从 sistem lama. Maintenance rutin dilakukan tepat waktu oleh tim 他们. Hubungan kerja sama 非常 baik"
+  },
+  "rating": 4
  },
  {
   "name": "Dr. Andi Susanto",
   "role": "Pemilik",
-  "content": "Display chiller dan freezer dari Berkat Mandiri Pendingin sangat membantu apotek kami menyimpan obat-obatan yang membutuhkan suhu terkontrol. Harga terjangkau dan kualitas mesin tahan lama. Sudah 3 unit yang kami beli dan semuanya berjalan baik.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Display chiller dan freezer dari SENTRA SAGARA KLIMA sangat membantu apotek kami menyimpan obat-obatan yang membutuhkan suhu terkontrol. Harga terjangkau dan kualitas mesin tahan lama. Sudah 3 unit yang kami beli dan semuanya berjalan baik.",
+   "en": "Display chiller and freezer from SENTRA SAGARA KLIMA very membantu apotek we menyimpan obat-obatan membutuhkan suhu terkontrol. Harga terjangkau and kualitas mesin tahan lama. Sudah 3 unit we beli and allnya berjalan baik",
+   "zh": "Display chiller 和 freezer 从 SENTRA SAGARA KLIMA 非常 membantu apotek 我们 menyimpan obat-obatan membutuhkan suhu terkontrol. Harga terjangkau 和 kualitas mesin tahan lama. Sudah 3 unit 我们 beli 和 所有nya berjalan baik"
+  },
+  "rating": 5
  },
  {
   "name": "Rudi Hartono",
   "role": "Teknisi AC Mandiri, Jakarta Timur",
-  "content": "Sudah 3 tahun langganan. Kompresor original semua, garansinya jalan terus. Pas klien komplain, tinggal klaim — diganti tanpa drama. Ini yang bikin nama baik teknisi terjaga.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Sudah 3 tahun langganan. Kompresor original semua, garansinya jalan terus. Pas klien komplain, tinggal klaim — diganti tanpa drama. Ini yang bikin nama baik teknisi terjaga.",
+   "en": "Sudah 3 year langganan. Compressor original all, garansinya jalan terus. Pas klien komplain, tinggal klaim — direplACe without drama. Ini bikin nama baik technician terjaga",
+   "zh": "Sudah 3 年 langganan. 压缩机 original 所有, garansinya jalan terus. Pas klien komplain, tinggal klaim — di更换 不带 drama. Ini bikin nama baik 技术人员 terjaga"
+  },
+  "rating": 5
  },
  {
   "name": "Sinta Dewi",
   "role": "Ibu Rumah Tangga, Bandung",
-  "content": "AC kami jebol di tengah Ramadan, panas banget rasanya nyari toko. Lewat Juragan Kompresor, dibantu AI-nya pilih kompresor 1 PK R32, besoknya sampai. Teknisi mereka juga bantu arahkan tukang AC kami via WA. Recommended!",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "AC kami jebol di tengah Ramadan, panas banget rasanya nyari toko. Lewat SENTRA SAGARA KLIMA, dibantu AI-nya pilih kompresor 1 PK R32, besoknya sampai. Teknisi mereka juga bantu arahkan tukang AC kami via WA. Recommended!",
+   "en": "AC we jebol di tengah Ramaand, panas banget rasanya nyari toko. Lewat SENTRA SAGARA KLIMA, dibantu AI-nya choose compressor 1 HP R32, besoknya sampai. Teknisi they also bantu arahkan tukang AC we via WA. Recommended!",
+   "zh": "AC 我们 jebol di tengah Rama和, panas banget rasanya nyari toko. Lewat SENTRA SAGARA KLIMA, dibantu AI-nya 选择 压缩机 1匹 R32, besoknya sampai. Teknisi 他们 也 bantu arahkan tukang AC 我们 via WA. Recommended!"
+  },
+  "rating": 5
  },
  {
   "name": "Bpk. Hendra Wijaya",
   "role": "Owner Resto Seafood, Surabaya",
-  "content": "Butuh 4 unit scroll Copeland 5 PK untuk ruang makan. Dapat harga grosir + penawaran resmi buat laporan pajak. Kirim cepat, packing kayu, aman. Langganan proyek berikutnya pasti di sini.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Butuh 4 unit scroll Copeland 5 PK untuk ruang makan. Dapat harga grosir + penawaran resmi buat laporan pajak. Kirim cepat, packing kayu, aman. Langganan proyek berikutnya pasti di sini.",
+   "en": "Butuh 4 unit scroll Copeland 5 HP for ruang mwill. Dwhatt harga grosir + penawaran resmi buat laporan pajak. Kirim cepat, pACking kayu, aman. Langganan proyek berikutnya pasti di sini",
+   "zh": "Butuh 4 unit scroll Copeland 5匹 适用于 ruang m将. D什么t harga grosir + penawaran resmi buat laporan pajak. Kirim cepat, p空调king kayu, aman. Langganan proyek berikutnya pasti di sini"
+  },
+  "rating": 5
  },
  {
   "name": "Maya Anggraini",
   "role": "Property Agent, Medan",
-  "content": "Rumah listingan saya AC-nya mati semua. Diagnosa di website ini bilang kompresor R22 lama sudah beku, direkomendasiin penggantinya. Total 3 unit dibenerin, jadi dong rumahnya terjual harga bagus!",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Rumah listingan saya AC-nya mati semua. Diagnosa di website ini bilang kompresor R22 lama sudah beku, direkomendasiin penggantinya. Total 3 unit dibenerin, jadi dong rumahnya terjual harga bagus!",
+   "en": "Rumah listingan saya AC-nya mati all. Diagnosa di website ini bilang compressor R22 lama already beku, direcommendationsin pengreplACenya. Total 3 unit dibenerin, jadi dong rumahnya terjual harga bagus!",
+   "zh": "Rumah listingan saya AC-nya mati 所有. Diagnosa di website ini bilang 压缩机 R22 lama 已 beku, di推荐in peng更换nya. Total 3 unit dibenerin, jadi dong rumahnya terjual harga bagus!"
+  },
+  "rating": 5
  },
  {
   "name": "Agus Salim",
   "role": "Teknisi Refrigerasi, Semarang",
-  "content": "Yang bikin beda: ada Kalkulator PK dan cek kompatibilitas model. Klien suka nanya \"mas, yang cocok yang mana?\" tinggal kasih lihat hasil di web ini. Kredibilitas naik, deal makin cepat.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Yang bikin beda: ada Kalkulator PK dan cek kompatibilitas model. Klien suka nanya \"mas, yang cocok yang mana?\" tinggal kasih lihat hasil di web ini. Kredibilitas naik, deal makin cepat.",
+   "en": "bikin difference: available Kalkulator PK and cek kompatibilitas model. Klien suka nanya \"mas, cocok which one?\" tinggal kasih lihat hasil di web ini. Kredibilitas naik, deal makin cepat",
+   "zh": "bikin 区别: 有 Kalkulator PK 和 cek kompatibilitas model. Klien suka nanya \"mas, cocok 哪个?\" tinggal kasih lihat hasil di web ini. Kredibilitas naik, deal makin cepat"
+  },
+  "rating": 5
  },
  {
   "name": "Lina Kartika",
   "role": "Owner Laundry, Makassar",
-  "content": "Pertama kali beli sparepart online dan takut ketipu. Ternyata kompresornya segel resmi, ada nomor seri, bisa dicek. Garansi 1 tahun ditulis jelas. Sudah repeat order 2x.",
-  "rating": 5,
-  "avatar": null
+  "content": {
+   "id": "Pertama kali beli sparepart online dan takut ketipu. Ternyata kompresornya segel resmi, ada nomor seri, bisa dicek. Garansi 1 tahun ditulis jelas. Sudah repeat order 2x.",
+   "en": "Pertama kali beli sparepart online and takut ketipu. Ternyata compressornya segel resmi, available nomor seri, can dicek. Warranty 1 year ditulis jelas. Sudah repeat order 2x",
+   "zh": "Pertama kali beli sparepart online 和 takut ketipu. Ternyata 压缩机nya segel resmi, 有 nomor seri, 可以 dicek. 保修 1 年 ditulis jelas. Sudah repeat order 2x"
+  },
+  "rating": 5
  }
 ]

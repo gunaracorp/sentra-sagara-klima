@@ -1,0 +1,50 @@
+# SENTRA SAGARA KLIMA CMS — Docker dev environment (Roadmap #76)
+# Pemakaian:
+#   docker compose up -d        → nyalakan (web + mysql + phpmyadmin)
+#   docker compose up -d --build → rebuild setelah Dockerfile berubah
+#   buka http://localhost:8080   → CMS (installer tampil bila config.php belum ada)
+#   buka http://localhost:8081   → phpMyAdmin
+#   docker compose down          → matikan (data MySQL tetap di volume)
+services:
+  web:
+    build: ./docker
+    container_name: sagara-web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html               # repo live — edit langsung terlihat
+    depends_on:
+      - db
+    environment:
+      # hint kecil di halaman installer (tidak wajib)
+      SSK_DOCKER: "1"
+
+  db:
+    image: mysql:8.0
+    container_name: sagara-db
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: sagara_root
+      MYSQL_DATABASE: sagara
+      MYSQL_USER: sagara
+      MYSQL_PASSWORD: sagara_dev
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: sagara-pma
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: sagara
+      PMA_PASSWORD: sagara_dev
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      - db
+
+volumes:
+  dbdata:

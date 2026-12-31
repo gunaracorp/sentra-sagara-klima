@@ -1,0 +1,17 @@
+#!/bin/bash
+# ═══════════════════════════════════════════════════════════════
+# SENTRA SAGARA KLIMA CMS — Deploy cPanel Git Version Control (v2)
+# ═══════════════════════════════════════════════════════════════
+# File ini WAJIB di direktori teratas repo (docs.cpanel.net).
+# Tanpa wildcard * di tasks — wildcard bisa ikut men-deploy .git
+# dan merusak repositori (peringatan resmi cPanel).
+# Semua logika penyalinan ada di .cpanel/deploy.sh.
+#
+# v2 (Roadmap #73 — rollback 1-klik): SEBELUM menyalin versi baru,
+# isi public_html diarsipkan ke $HOME/sagara-releases/<timestamp>/
+# (retensi 5 rilis). Kembali ke rilis sebelumnya cukup satu perintah:
+#   /bin/bash .cpanel/rollback.sh            ← daftar + paksa terbaru
+#   /bin/bash .cpanel/rollback.sh <id>       ← restore rilis spesifik
+deployment:
+  tasks:
+    - /bin/bash .cpanel/deploy.sh

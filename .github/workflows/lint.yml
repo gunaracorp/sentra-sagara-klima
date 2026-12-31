@@ -1,0 +1,122 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: PHP syntax check (php -l seluruh repo)
+        run: |
+          ERR=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" || ERR=1
+          done < <(find . -name '*.php' -not -path './.git/*' -print0)
+          exit $ERR
+
+      - name: JS syntax check (node --check)
+        run: |
+          ERR=0
+          while IFS= read -r -d '' f; do
+            node --check "$f" || ERR=1
+          done < <(find assets -name '*.js' -print0 2>/dev/null)
+          exit $ERR
+
+      - name: JSON validation
+        run: |
+          ERR=0
+          while IFS= read -r f; do
+            python3 -m json.tool "$f" > /dev/null || ERR=1
+          done < <(find assets docs -name '*.json' 2>/dev/null)
+          exit $ERR
+
+      - name: Maintenance scripts security regression checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          ERR=0
+
+          # 1) Kunci maintenance lama tidak boleh ada di file mana pun
+          #    (pemindaian seluruh repo, redaksi wajib tuntas).
+          #    Riwayat: guard lama memakai prefiks "! grep" — di bawah
+          #    "set -e" perintah berprefiks "!" DIKECUALIKAN dari errexit,
+          #    sehingga guard diam-diam tidak pernah bisa gagal (false-pass).
+          #    Kini semua guard memakai if + exit 1 yang benar-benar menegakkan.
+          if grep -R -n -F "BUAYA2026" --exclude-dir=.git --exclude=lint.yml .; then
+            echo "::error::Kunci maintenance lama masih ditemukan di repo"
+            ERR=1
+          fi
+
+          # 2) Skrip pemeliharaan wajib tetap CLI-only & tanpa parameter HTTP.
+          for file in cek-sagara.php fix-sagara.php; do
+            if ! grep -Fq "PHP_SAPI !== 'cli'" "$file"; then
+              echo "::error::$file tidak lagi CLI-only"
+              ERR=1
+            fi
+            for pat in '$_GET' '$_POST'; do
+              if grep -Fq "$pat" "$file"; then
+                echo "::error::$file membaca parameter HTTP terlarang: $pat"
+                ERR=1
+              fi
+            done
+          done
+
+          # 3) fix-sagara.php tidak boleh menghidupkan operasi destruktif/shell.
+          for pat in 'unlink(' 'rmdir(' 'shell_exec(' 'exec(' 'system('; do
+            if grep -Fq "$pat" fix-sagara.php; then
+              echo "::error::fix-sagara.php berisi pola terlarang: $pat"
+              ERR=1
+            fi
+          done
+
+          # 4) .htaccess wajib tetap menolak HTTP ke kedua skrip (defense-in-depth).
+          if ! grep -Fq 'cek-sagara\.php' .htaccess || ! grep -Fq 'fix-sagara\.php' .htaccess; then
+            echo "::error::.htaccess tidak lagi menolak akses ke skrip pemeliharaan"
+            ERR=1
+          fi
+
+          if [ "$ERR" -ne 0 ]; then
+            echo "MAINTENANCE_SECURITY_GUARDS_FAILED"
+            exit 1
+          fi
+          echo "MAINTENANCE_SECURITY_GUARDS_OK"
+
+      - name: Storefront header regression checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'nav-mega-panel' views/partials/header.php
+          grep -Fq 'm-drop m-catalog-drop' views/partials/header.php
+          grep -Fq 'm-drop m-info-drop' views/partials/header.php
+          grep -Fq 'id="dq"' views/partials/header.php
+          grep -Fq 'id="suggest"' views/partials/header.php
+          grep -Fq 'id="cartBadge"' views/partials/header.php
+          grep -Fq 'aria-modal="true"' views/partials/header.php
+          grep -Fq 'navPages' views/partials/header.php
+          grep -Fq 'header-drop, .site-header .m-drop' assets/js/sagara.js
+          grep -Fq 'focus trap' docs/HEADER-UX.md
+          grep -Eq "const CACHE[[:space:]]*=[[:space:]]*'sagara-v[0-9.]+'" assets/sw.js
+          # Guard anti-kejadian insiden blank v1.21.x (2026-12-31):
+          if grep -Fq 'var headerDrops = $(' assets/js/sagara.js; then
+            echo "::error::headerDrops memakai \$ (querySelector, elemen tunggal) — wajib \$\$ (koleksi); pola \$ + .forEach adalah bug penyebab halaman blank"
+            exit 1
+          fi
+          if grep -Eq '^\.reveal \{ opacity: 0' assets/css/sagara.css assets/dist/sagara.min.css; then
+            echo "::error::CSS menyembunyikan .reveal secara permanen — wajib pola .reveal.pre:not(.in) (jaring pengaman anti-blank v1.21.4)"
+            exit 1
+          fi
+          if grep -Eq 'header-fav|fav-badge|header-wa|m-wa|wa_link\(|/favorit' views/partials/header.php; then
+            echo "::error::Kontrol favorit/WhatsApp masih ditemukan di header"
+            exit 1
+          fi
+          echo "STOREFRONT_HEADER_REGRESSION_OK"

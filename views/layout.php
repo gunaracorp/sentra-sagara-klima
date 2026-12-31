@@ -1,127 +1,148 @@
-<?php // Layout utama storefront
-$site = settings();
-$lang = current_lang();
-$qs = $_GET;
+<?php
+/**
+ * SENTRA SAGARA KLIMA CMS — Layout utama storefront
+ * $content berisi hasil render view; SEO state dari seo_get().
+ */
+$seo       = seo_get();
+$lang      = current_lang();
+$alt       = $seo['alternates'] ?? [];
+$siteName  = setting('site_name');
+/* OG galeri 1–4 gambar (v1.10.0) + fix URL ganda untuk gambar eksternal
+   (bug lama: base_url() . image_url() → "https://sitehttps://…" rusak) */
+$ogImages  = array_slice(array_filter(array_map('image_abs', (array)($seo['og_images'] ?? []))), 0, 4);
+if (!$ogImages && !empty($seo['og_image'])) {
+    $ogImages = [image_abs($seo['og_image'])];
+}
+$ogImg     = $ogImages[0] ?? image_abs((string)setting('og_image'));
+$canonical = base_url() . u($GLOBALS['__route_path'] ?? '/');
+$navPages  = nav_pages();
+/* Pipeline minify (Roadmap #13): pakai aset dist bila build tersedia,
+   fallback ke sumber utuh — tanpa konfigurasi tambahan. */
+$distCss = is_file(SSK_ROOT . '/assets/dist/sagara.min.css') ? '/assets/dist/sagara.min.css' : '/assets/css/sagara.css';
+$distJs  = is_file(SSK_ROOT . '/assets/dist/sagara.min.js') ? '/assets/dist/sagara.min.js' : '/assets/js/sagara.js';
 ?>
-<!doctype html>
-<html lang="<?= $lang ?>">
+<!DOCTYPE html>
+<html lang="<?= e($lang === 'zh' ? 'zh-CN' : $lang) ?>">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?= seo_head($seo ?? []) ?>
-<?= tracking_head() ?>
-<link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+<title><?= e(seo_title()) ?></title>
+<meta name="description" content="<?= e(seo_description()) ?>">
+<?php /* Staging environment (Roadmap #72): seluruh halaman noindex, tanpa kecuali */
+$__robots = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+if (SSK_APP_ENV === 'staging') {
+    $__robots = 'noindex, nofollow';
+} elseif (!empty($seo['noindex'])) {
+    $__robots = 'noindex, follow';
+} ?>
+<meta name="robots" content="<?= $__robots ?>">
+<meta name="geo.region" content="ID-JK">
+<meta name="geo.placename" content="Jakarta Barat, Indonesia">
+<meta name="ICBM" content="-6.15513, 106.81059">
+<link rel="canonical" href="<?= e($canonical) ?>">
+<?php foreach ([['google-site-verification', 'seo_gsc_verify'], ['msvalidate.01', 'seo_bing_verify'], ['yandex-verification', 'seo_yandex_verify']] as [$mv, $mk]):
+    if (trim((string)setting($mk)) !== ''): ?>
+<meta name="<?= e($mv) ?>" content="<?= e(setting($mk)) ?>">
+<?php endif; endforeach; ?>
+<?php foreach ($alt as $lg => $altUrl): ?>
+<link rel="alternate" hreflang="<?= e($lg === 'zh' ? 'zh-CN' : $lg) ?>" href="<?= e($altUrl) ?>">
+<?php endforeach; ?>
+<link rel="alternate" hreflang="x-default" href="<?= e(base_url() . u_plain($GLOBALS['__route_path'] ?? '/')) ?>">
+
+<!-- Open Graph -->
+<meta property="og:type" content="<?= e($seo['og_type'] ?? 'website') ?>">
+<meta property="og:site_name" content="<?= e($siteName) ?>">
+<meta property="og:title" content="<?= e(seo_title()) ?>">
+<meta property="og:description" content="<?= e(seo_description()) ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
+<?php /* Galeri OG multi-gambar (v1.10.0): produk mengekspor hingga 4 gambar */ ?>
+<?php foreach ($ogImages as $ogi): ?>
+<meta property="og:image" content="<?= e($ogi) ?>">
+<meta property="og:image:secure_url" content="<?= e($ogi) ?>">
+<?php endforeach; ?>
+<?php if (!$ogImages): ?>
+<meta property="og:image" content="<?= e($ogImg) ?>">
+<?php endif; ?>
+<meta property="og:image:alt" content="<?= e(seo_title()) ?>">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:locale" content="<?= e($lang === 'id' ? 'id_ID' : ($lang === 'zh' ? 'zh_CN' : 'en_US')) ?>">
+<?php if (($seo['og_type'] ?? '') === 'article'): ?>
+<?php if (!empty($seo['article_published'])): ?><meta property="article:published_time" content="<?= e($seo['article_published']) ?>"><?php endif; ?>
+<?php if (!empty($seo['article_modified'])): ?><meta property="article:modified_time" content="<?= e($seo['article_modified']) ?>"><?php endif; ?>
+<?php endif; ?>
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e(seo_title()) ?>">
+<meta name="twitter:description" content="<?= e(seo_description()) ?>">
+<meta name="twitter:image" content="<?= e($ogImg) ?>">
+<meta name="twitter:image:alt" content="<?= e(seo_title()) ?>">
+
+<link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<?php /* Splash iOS (Roadmap #84) — file dibuat via php tools/build_splash.php */
+$splashes = [
+    ['1290x2796', '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)'],
+    ['1179x2556', '(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)'],
+    ['1284x2778', '(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)'],
+    ['1170x2532', '(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)'],
+    ['828x1792',  '(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)'],
+    ['750x1334',  '(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)'],
+    ['2048x2732', '(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)'],
+];
+foreach ($splashes as [$sz, $mq]): if (is_file(SSK_ROOT . "/assets/img/brand/splash-{$sz}.png")): ?>
+<link rel="apple-touch-startup-image" media="<?= e($mq) ?>" href="/assets/img/brand/splash-<?= e($sz) ?>.png">
+<?php endif; endforeach; ?>
+<link rel="alternate" type="application/rss+xml" title="<?= e($siteName) ?> RSS" href="/feed.xml">
+<?php /* Preload aset kritis (Roadmap #12): CSS, logo, dan gambar LCP beranda */ ?>
+<link rel="preload" as="style" href="<?= e($distCss) ?>?v=<?= SSK_ASSET_VER ?>">
+<link rel="preload" as="image" href="/assets/img/brand/logo.png">
+<?php if (($GLOBALS['__route_path'] ?? '/') === '/'): ?>
+<link rel="preload" as="image" href="/assets/img/brand/lencana.webp" fetchpriority="high">
+<?php endif; ?>
+<link rel="stylesheet" href="<?= e($distCss) ?>?v=<?= SSK_ASSET_VER ?>">
+<?php if (!empty(setting('ga4_id'))): ?>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(setting('ga4_id')) ?>"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',<?= json_encode(setting('ga4_id')) ?>);</script>
+<?php endif; ?>
+<?php foreach (($seo['jsonld'] ?? []) as $graph): ?>
+<?= jsonld_script([$graph]) ?>
+<?php endforeach; ?>
 </head>
-<?php $flashes = get_flashes(); ?>
-<body<?= !empty($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?><?= $flashes ? ' data-flashes="' . e(json_encode(array_map(fn($f) => ['m' => $f['m'], 't' => $f['t']], $flashes), JSON_UNESCAPED_UNICODE)) . '"' : '' ?>>
-<div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<a class="skip-link" href="#main"><?= e(t('skip_to_content')) ?></a>
 
-<a class="skip" href="#main">Langsung ke konten</a>
+<div class="aurora" aria-hidden="true">
+    <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
+    <span class="grid-overlay"></span>
+</div>
 
-<div class="topbar" role="note">🚚 Pengiriman Seluruh Indonesia &nbsp;•&nbsp; ✅ Garansi Resmi &nbsp;•&nbsp; 💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 500+ Produk HVAC Siap Kirim</div>
-
-<header class="hdr">
-  <div class="wrap hdr-in">
-    <a class="logo" href="<?= url('') ?>" aria-label="Beranda <?= e($site['site_name']) ?>">
-      <img src="<?= asset('assets/logo.svg') ?>" alt="Logo <?= e($site['site_name']) ?>" width="42" height="42">
-      <span class="logo-txt">SENTRA<em>SAGARA</em>KLIMA</span>
-    </a>
-    <form class="search" action="<?= url('katalog') ?>" role="search" autocomplete="off">
-      <svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.35-4.35"/></svg>
-      <input type="search" name="q" placeholder="Cari kompresor, spare part, refrigerant…" value="<?= e(is_string($_GET['q'] ?? '') ? $_GET['q'] : '') ?>" aria-label="Cari produk" data-suggest="<?= url('api/search') ?>">
-      <button type="submit" aria-label="Cari">Cari</button>
-      <div class="sugg" id="sugg" hidden></div>
-    </form>
-    <div class="hdr-act">
-      <a class="icon-btn" href="<?= url('keranjang') ?>" aria-label="Keranjang belanja">
-        <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 6h15l-1.5 9h-12z M6 6 5 3H2m4 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm12 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
-        <span class="badge"><?= cart_count() ?: '' ?></span>
-      </a>
-      <button class="icon-btn nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
-        <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
-    </div>
-  </div>
-  <nav class="nav wrap" id="nav" aria-label="Navigasi utama">
-    <a href="<?= url('katalog') ?>">Katalog</a>
-    <?php foreach (array_slice(all_categories(), 0, 6) as $c): ?>
-      <a href="<?= url('kategori/' . $c['slug']) ?>"><?= e($c['name']) ?></a>
-    <?php endforeach; ?>
-    <a href="<?= url('artikel') ?>">Insights</a>
-    <a href="<?= url('tentang') ?>">Tentang</a>
-    <a href="<?= url('kontak') ?>" class="nav-cta">Konsultasi Gratis</a>
-    <span class="lang">
-      <a href="?lang=id"<?= $lang === 'id' ? ' aria-current="true"' : '' ?>>ID</a><i>/</i><a href="?lang=en"<?= $lang === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
-    </span>
-  </nav>
-</header>
+<?php require SSK_ROOT . '/views/partials/header.php'; ?>
 
 <main id="main">
-<?= $content ?? '' ?>
+<?= $content ?>
 </main>
 
-<footer class="ftr">
-  <div class="wrap ftr-in">
-    <div class="ftr-col ftr-brand">
-      <a class="logo" href="<?= url('') ?>">
-        <img src="<?= asset('assets/logo.svg') ?>" alt="" width="36" height="36">
-        <span class="logo-txt">SENTRA<em>SAGARA</em>KLIMA</span>
-      </a>
-      <p><?= e($site['tagline']) ?>. Produk original dengan garansi resmi, dikirim ke seluruh Indonesia.</p>
-      <div class="ftr-soc">
-        <?php if ($site['instagram']): ?><a href="<?= e($site['instagram']) ?>" rel="noopener" aria-label="Instagram">IG</a><?php endif; ?>
-        <?php if ($site['facebook']): ?><a href="<?= e($site['facebook']) ?>" rel="noopener" aria-label="Facebook">FB</a><?php endif; ?>
-        <?php if ($site['tiktok']): ?><a href="<?= e($site['tiktok']) ?>" rel="noopener" aria-label="TikTok">TT</a><?php endif; ?>
-        <?php if ($site['tokopedia']): ?><a href="<?= e($site['tokopedia']) ?>" rel="noopener">Tokopedia</a><?php endif; ?>
-        <?php if ($site['shopee']): ?><a href="<?= e($site['shopee']) ?>" rel="noopener">Shopee</a><?php endif; ?>
-      </div>
-    </div>
-    <div class="ftr-col">
-      <h4>Kategori</h4>
-      <ul>
-        <?php foreach (array_slice(all_categories(), 0, 7) as $c): ?>
-          <li><a href="<?= url('kategori/' . $c['slug']) ?>"><?= e($c['name']) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    </div>
-    <div class="ftr-col">
-      <h4>Perusahaan</h4>
-      <ul>
-        <li><a href="<?= url('tentang') ?>">Tentang Kami</a></li>
-        <li><a href="<?= url('artikel') ?>">Insights &amp; Panduan</a></li>
-        <li><a href="<?= url('kontak') ?>">Kontak &amp; Konsultasi</a></li>
-        <li><a href="<?= url('katalog?sort=popular') ?>">Produk Terlaris</a></li>
-      </ul>
-    </div>
-    <div class="ftr-col">
-      <h4>Hubungi Kami</h4>
-      <ul class="ftr-contact">
-        <?php if ($site['phone']): ?><li>📞 <a href="tel:<?= e($site['phone']) ?>"><?= e($site['phone']) ?></a></li><?php endif; ?>
-        <?php if ($site['wa_number']): ?><li>💬 <a href="<?= e(wa_link($site['wa_number'], 'Halo, saya mau tanya produk.')) ?>" rel="noopener">WhatsApp CS</a></li><?php endif; ?>
-        <?php if ($site['email']): ?><li>✉️ <a href="mailto:<?= e($site['email']) ?>"><?= e($site['email']) ?></a></li><?php endif; ?>
-        <?php if ($site['address']): ?><li>📍 <?= e($site['address']) ?></li><?php endif; ?>
-      </ul>
-      <p class="pay">Transfer Bank • QRIS • COD • Midtrans <small>(segera)</small></p>
-    </div>
-  </div>
-  <div class="wrap ftr-legal">
-    <span>© <?= date('Y') ?> <?= e($site['site_name']) ?> — Semua hak dilindungi.</span>
-    <span class="ftr-pp"><a href="<?= e(url('sitemap.xml')) ?>">Sitemap</a> · <a href="<?= e(url('feed.xml')) ?>">RSS</a></span>
-  </div>
-</footer>
+<?php require SSK_ROOT . '/views/partials/footer.php'; ?>
 
-<?php if (!empty($site['wa_number']) && ($seo['robots'] ?? '') !== 'noindex, nofollow'): ?>
-<a class="wa-float" href="<?= e(wa_link($site['wa_number'], 'Halo, saya mau konsultasi produk HVAC.')) ?>" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
-  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.5 28l6.3-1.7c1.6.9 3.4 1.3 5.2 1.3 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm6.9 16.6c-.3.8-1.5 1.5-2.1 1.6-.5.1-1.2.1-1.9-.1-.5-.1-1.1-.3-1.9-.7-3.3-1.4-5.4-4.8-5.6-5s-.8-1.1-.8-2.1.5-1.5.7-1.7c.2-.2.5-.3.6-.3h.5c.2 0 .4-.1.6.4s.7 1.7.8 1.8c0 .1.1.3 0 .4-.3.7-.7.9-.5 1.2.8 1.3 1.7 2 3.1 2.7.2.1.4.1.5-.1s.6-.7.8-.9c.2-.2.3-.2.5-.1l2.1 1c.2.1.4.2.4.3.1.1.1.6-.3 1.6z"/></svg>
-  <span>Chat CS</span>
-</a>
-<?php endif; ?>
+<?php require SSK_ROOT . '/views/partials/wa-widget.php'; ?>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<?php if (!empty($GLOBALS['SSK_TRACK_PRODUCT'])): $tp = $GLOBALS['SSK_TRACK_PRODUCT']; ?>
-<script>window.SSK_VIEW=<?= json_encode($tp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.SSK_BASE=<?= json_encode(base_url()) ?>;</script>
-<?php endif; ?>
-<script src="<?= asset('assets/js/app.js') ?>" defer></script>
-<?php if (setting('sagara_enabled') === '1'): ?><script src="<?= asset('assets/js/sagara.js') ?>" defer></script><?php endif; ?>
+<?php require SSK_ROOT . '/views/partials/bottom-nav.php'; /* Roadmap #81 */ ?>
+
+<button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
+
+<script>window.SSK = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>', heat: <?= setting('heat_enabled') === '1' ? 'true' : 'false' ?>, visits: <?= setting('visits_enabled') === '1' ? 'true' : 'false' ?>, liveBadge: <?= setting('visits_live_badge') === '1' ? 'true' : 'false' ?>, ga: <?= json_encode($GLOBALS['__ga_page'] ?? null, JSON_UNESCAPED_UNICODE) ?: 'null' ?> };</script>
+<script src="<?= e($distJs) ?>?v=<?= SSK_ASSET_VER ?>" defer></script>
+<?php if (setting('sagara_enabled', '1') !== '0'): ?><script>window.SSK_BASE=<?= json_encode(base_url()) ?>;</script>
+<script src="<?= e(u('/assets/js/sagara-ai.js')) ?>?v=<?= SSK_ASSET_VER ?>" defer></script><?php endif; ?>
+<script>
+/* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/assets/sw.js').catch(() => {});
+}
+</script>
 </body>
 </html>

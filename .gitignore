@@ -1,11 +1,22 @@
-# runtime data
-data/*.sqlite*
-data/logs/
-uploads/
-!uploads/.gitkeep
+# SENTRA SAGARA KLIMA CMS — file yang tidak ikut ke git
+# Kredensial & data hidup di server, bukan di repo.
 
-# OS junk
+config.php
+config.php.bak*
+*.env
+.env*
+data/sagara.sqlite
+data/sagara.sqlite-journal
+data/sagara.sqlite-wal
+data/sagara.sqlite-shm
+data/uploads/*
+!data/uploads/.htaccess
+data/logs/
+data/backup/
+data/*.log
+
 .DS_Store
 Thumbs.db
-*.log
-__pycache__
+desktop.ini
+*.bak
+dev.log

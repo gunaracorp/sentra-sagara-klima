@@ -46,9 +46,38 @@ LEGACY_SITEMAP_URLS = (
       }.items() for b in bs]
 )
 
+def tid(v):
+    """v3.0.0: field trilingual {id,en,zh} → string bahasa utama (id→en→zh)."""
+    if isinstance(v, dict):
+        return v.get("id") or v.get("en") or v.get("zh") or ""
+    return v or ""
+
 def load(name):
+    """Muat seed + normalisasi format trilingual CMS v3 → format flat generator."""
     with open(f"{SEED}/{name}.json", encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    if name == "products":
+        for p in data:
+            p["name"] = tid(p.get("name"))
+            p["short_desc"] = tid(p.get("short"))
+            p["description"] = tid(p.get("desc"))
+            p["meta_title"] = p.get("meta_title") or ""
+            p["meta_description"] = p.get("meta_description") or ""
+            p["tiers"] = p.get("tiers") or []
+    elif name in ("brands", "categories"):
+        for x in data:
+            x["name"] = tid(x.get("name"))
+            x["description"] = tid(x.get("desc"))
+    elif name == "articles":
+        for a in data:
+            a["title"] = tid(a.get("title"))
+            a["excerpt"] = tid(a.get("excerpt"))
+            a["content"] = tid(a.get("content"))
+    elif name == "faqs":
+        for q in data:
+            q["question"] = tid(q.get("question") or q.get("q"))
+            q["answer"] = tid(q.get("answer") or q.get("a"))
+    return data
 
 products = load("products"); brands = load("brands"); categories = load("categories")
 articles = load("articles"); testimonials = load("testimonials"); faqs = load("faqs")
@@ -73,6 +102,11 @@ for p in products:
     p["_cat_name"] = next((c["name"] for c in categories if c["slug"] == p.get("category")), "")
 brands = [b for b in brands if any(p["_brand_slug"] == b["slug"] for p in products)]
 brand_by_slug = {b["slug"]: b for b in brands}
+# v3.0.0: seed trilingual menyimpan brand sebagai slug — resolusi ke nama display
+for p in products:
+    b = brand_by_slug.get(p["_brand_slug"])
+    if b:
+        p["_brand_name"] = b["name"]
 cat_by_slug = {c["slug"]: c for c in categories}
 articles_by_slug = {a["slug"]: a for a in articles}
 product_slugs = {p["slug"] for p in products}
@@ -775,8 +809,10 @@ def copy_assets():
     shutil.copy(f"{IMG}/logo.svg", f"{dst}/logo.svg")
     shutil.copy(f"{IMG}/favicon.svg", f"{dst}/favicon.svg")
     os.makedirs(f"{dst}/css", exist_ok=True); os.makedirs(f"{dst}/js", exist_ok=True)
-    shutil.copy(f"{SRC}/assets/css/style.css", f"{dst}/css/style.css")
-    shutil.copy(f"{SRC}/assets/css/v2.css", f"{dst}/css/v2.css")
+    # v3.0.0: css situs statis di-vendor di tools/static-gen/ — self-contained,
+    # tidak lagi tergantung aset CMS (yang kini desain "AURORA OCEAN" sendiri).
+    shutil.copy(os.path.join(BASE_DIR, "static-style.css"), f"{dst}/css/style.css")
+    shutil.copy(os.path.join(BASE_DIR, "static-v2.css"), f"{dst}/css/v2.css")
     shutil.copy(os.path.join(BASE_DIR, "static-app.js"), f"{dst}/js/static-app.js")
     shutil.copy(os.path.join(BASE_DIR, "static-v2.js"), f"{dst}/js/static-v2.js")
 

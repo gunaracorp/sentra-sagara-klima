@@ -1,0 +1,69 @@
+════════════════════════════════════════════════════════════════════════
+ PANDUAN PEMULIHAN cPanel — SENTRA SAGARA KLIMA CMS (AMAN)
+ Izin folder/file, ekstraksi ZIP, dan pemeriksaan instalasi
+════════════════════════════════════════════════════════════════════════
+
+PENTING — PERUBAHAN KEAMANAN
+----------------------------
+Jangan pernah membuka skrip pemulihan melalui URL browser. Skrip
+cek-sagara.php dan fix-sagara.php sekarang hanya untuk Terminal/CLI.
+Mode penghapusan jarak jauh (purge) telah dihapus. Jangan gunakan salinan
+lama kedua file tersebut yang pernah memakai kunci bersama statis.
+
+Jika salinan lama pernah berada di public_html:
+1. Hapus fix-sagara.php dan cek-sagara.php lama dari public_html.
+2. Periksa access log cPanel untuk permintaan ke kedua nama file tersebut.
+3. Bila pernah diakses dari pihak yang tidak dikenal, ganti password user
+   database MySQL dan password admin CMS, lalu periksa integritas situs.
+4. Pastikan backup terbaru tersedia sebelum melakukan perubahan lanjutan.
+
+A. PEMULIHAN TANPA TERMINAL
+---------------------------
+1. cPanel → File Manager → public_html.
+2. Buat backup/arsip dari file dan database sebelum memperbaiki izin.
+3. Klik kanan folder yang bermasalah → Change Permissions → 0755.
+4. Untuk file biasa, gunakan 0644.
+5. Terapkan secara rekursif hanya pada folder instalasi yang benar.
+6. Jika File Manager menolak perubahan karena pemilik file berbeda,
+   hubungi support hosting. Minta pemeriksaan ownership/chown oleh admin.
+
+B. PEMULIHAN DENGAN TERMINAL cPanel
+-----------------------------------
+Jalankan hanya setelah memastikan direktori aktif benar:
+
+   cd ~/public_html
+   php fix-sagara.php --yes
+
+Skrip ini hanya menyinkronkan izin folder ke 0755 dan file ke 0644.
+Skrip tidak memiliki perintah purge dan tidak menghapus file/folder.
+Direktori .git dan symbolic link dilewati.
+
+C. DIAGNOSTIK INSTALASI
+-----------------------
+Dari direktori instalasi:
+
+   php cek-sagara.php
+   php cek-sagara.php --search="SKU-ATAU-NAMA-PRODUK"
+
+Pemeriksaan seeding ulang hanya bila database/backup sudah diperiksa:
+
+   php cek-sagara.php --reseed --yes
+
+Perintah reseed dapat menulis data seed ke database. Jangan jalankan pada
+database produksi sebelum membuat backup dan memahami dampaknya.
+
+D. JIKA TIDAK MEMILIKI TERMINAL
+-------------------------------
+Gunakan panel File Manager untuk pemeriksaan dan perubahan izin manual.
+Jangan mengaktifkan kembali endpoint browser untuk menggantikan Terminal.
+Jika ownership tidak dapat diubah, minta bantuan provider hosting.
+
+E. SETELAH PERBAIKAN
+--------------------
+1. Pastikan PHP 8.2 atau lebih baru aktif di cPanel → MultiPHP Manager.
+2. Pastikan ekstensi pdo_mysql, mbstring, json, dan gd tersedia.
+3. Pastikan config.php tidak dapat diunduh melalui HTTP.
+4. Buka situs dan /admin, lalu uji halaman katalog serta detail produk.
+5. Jalankan backup database dan file setelah kondisi normal.
+
+SENTRA SAGARA KLIMA CMS — Panduan pemulihan aman.

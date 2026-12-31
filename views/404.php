@@ -1,15 +1,16 @@
-<section class="sec"><div class="wrap wrap-narrow">
-  <div class="empty reveal">
-    <span class="empty-ic">🛰️</span>
-    <h1>404 — Halaman Tidak Ditemukan</h1>
-    <p>Halaman yang kamu cari sudah pindah, dihapus, atau alamatnya salah. Coba cari produknya lewat katalog.</p>
-    <form class="search search-404" action="<?= url('katalog') ?>" role="search">
-      <input type="search" name="q" placeholder="Cari produk…" aria-label="Cari produk">
-      <button type="submit">Cari</button>
-    </form>
-    <div class="empty-cta">
-      <a class="btn btn-primary" href="<?= url('katalog') ?>">Buka Katalog</a>
-      <a class="btn btn-ghost" href="<?= url('') ?>">Beranda</a>
+<?php
+/** Halaman 404 */
+?>
+<section class="section">
+    <div class="wrap narrow center-404">
+        <div class="empty-state reveal">
+            <span class="empty-icon big">🛰️</span>
+            <h1 class="page-title">404 — <?= e(t('not_found_title')) ?></h1>
+            <p><?= e(t('not_found_desc')) ?></p>
+            <div class="hero-cta">
+                <a class="btn btn-glow" href="<?= u('/') ?>"><?= e(t('not_found_back')) ?></a>
+                <a class="btn btn-outline" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'))) ?>"><?= icon_svg('wa') ?> WhatsApp</a>
+            </div>
+        </div>
     </div>
-  </div>
-</div></section>
+</section>

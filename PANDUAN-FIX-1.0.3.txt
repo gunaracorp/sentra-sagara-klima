@@ -1,0 +1,83 @@
+════════════════════════════════════════════════════════════════════════
+ PANDUAN UPLOAD & INSTALL — SENTRA SAGARA KLIMA CMS v1.0.3 (RAJAWAL) — CPANEL READY
+ Paket ini sudah dipatch: seeding 739 produk ANTI-GAGAL & RESUMABLE.
+ Semua file PHP di-lint dan diuji dengan binary PHP 8.2 asli (8.2.32).
+════════════════════════════════════════════════════════════════════════
+
+⚠️ DOKUMEN HISTORIS (era v1.0.3, 2026). Sejak v1.16.1 (GARDA EMAS),
+   cek-sagara.php & fix-sagara.php hanya berjalan via PHP CLI,
+   akses HTTP ditolak, dan kunci lama dicabut. Langkah "buka URL di
+   browser" di bawah TIDAK BERLAKU lagi — gunakan Terminal cPanel:
+     php fix-sagara.php --yes             (pemulihan izin)
+     php cek-sagara.php                   (diagnosa)
+     php cek-sagara.php --reseed --yes    (seeding ulang)
+   Rincian: docs/SECURITY.md.
+════════════════════════════════════════════════════════════════════════
+
+■ SEBELUM UPLOAD (1 menit, di cPanel)
+
+ 1. MultiPHP Manager → pilih domain sagaraklima.web.id → PHP 8.2 (atau
+    8.3). Semua file paket ini sudah diverifikasi kompatibel 8.2.
+ 2. MySQL Databases → buat DB + user (mis. usercp_sagara) → ADD USER
+    → ALL PRIVILEGES. Catat: nama DB, user, password (semua berprefix).
+ 3. (Opsional tapi disarankan) MultiPHP INI Editor:
+      max_execution_time = 300
+      memory_limit       = 256M
+    Tidak wajib — seeding v1.0.3 sudah tahan timeout (resumable).
+
+■ UPLOAD & INSTALL (5 menit)
+
+ 1. cPanel → File Manager → public_html.
+    MASALAH LAMA "Permission denied" saat extract? Jalankan dulu via
+    Terminal cPanel:  php fix-sagara.php --yes
+    → izin folder/file dibebaskan 755/644 → upload & extract ZIP ini.
+    (Catatan historis: era lama menjalankan skrip ini lewat URL browser
+    dengan kunci — cara itu sudah ditutup sejak v1.16.1.)
+ 2. Upload sagara-cms-v1.0.3-cpanel-ready.zip → klik kanan → Extract
+    → isi ZIP masuk LANGSUNG di public_html (index.php harus ada di
+    public_html, bukan di dalam subfolder).
+ 3. Buka https://sagaraklima.web.id/install.php → 4 langkah:
+      cek server → MySQL (isi DB/user/pass dari langkah pra-upload)
+      → akun admin → selesai.
+ 4. Halaman "Instalasi Berhasil" sekarang JUJUR:
+      • "Terverifikasi: 739 produk, 58 merek, ..." → BERES, situs siap.
+      • "⚠️ produk belum ter-seed (0)" → lanjut ke bagian FIX di bawah.
+
+■ BAGIAN FIX — PRODUK MASIH 0? (2 menit, tanpa phpMyAdmin)
+
+ 1. Di Terminal cPanel:  php cek-sagara.php
+    → laporan: PHP, ekstensi, file seed, jumlah baris per tabel, log.
+ 2. Jalankan  php cek-sagara.php --reseed --yes  ("Jalankan ulang
+    seeding"). Aman diulang berkali-kali — TIDAK membuat duplikat
+    (INSERT IGNORE).
+ 3. Tunggu sampai "✅ Seeding LENGKAP — 739 produk" lalu buka situs.
+    Browser masih terlihat lama? Hard refresh: Ctrl+F5.
+
+■ FIX VIA phpMyAdmin (alternatif kalau installer tidak bisa diakses)
+
+ 1. cPanel → phpMyAdmin → pilih database CMS.
+ 2. Tab SQL, jalankan (INI MENGOSONGKAN KONTEN — admin & pengaturan
+    manual ikut hilang; akun admin dibuat ulang saat install ulang):
+      DROP TABLE IF EXISTS settings, categories, brands, products,
+        articles, pages, faqs, testimonials, redirects, media,
+        audit_log, contact_messages, contact_rate, seo_404s;
+    (tabel users SENGAJA tidak di-drop agar login admin tetap ada)
+ 3. Buka https://sagaraklima.web.id/ sekali → CMS otomatis membangun
+    ulang semua tabel + men-seed 739 produk (bisa 10-60 detik, normal).
+ 4. Kalau terputus (timeout), ulangi langkah 2-3 — v1.0.3 RESUMABLE:
+    bagian yang sudah terisi dilewati, sisanya dilanjutkan otomatis.
+
+■ SITUASI KHUSUS
+
+ • "One moment, please..." / "Please wait while your request is being
+   verified..." → halaman ANTI-BOT milik hosting, bukan error CMS.
+   Browser normal selalu lolos. Bot/SEO tool yang tertahan bukan bug.
+ • Gambar produk: paket ini memuat 476 gambar (semua yang dirujuk
+   seed) + 86 logo merek. Foto studio "asli menyusul" dari pemilik
+   CMS tinggal overwrite file di assets/img/products/.
+ • Hapus file ini setelah situs normal: install.php (auto-lock),
+   cek-sagara.php, fix-sagara.php.
+ • Log error: data/logs/php-error.log (bisa dilihat via Terminal:
+   php cek-sagara.php).
+
+Deploy v1.0.3 (RAJAWAL) · base v1.0.2 (BUAYA LAUT) · PT Sentra Indoklima

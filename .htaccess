@@ -1,50 +1,69 @@
-# =====================================================
-# SENTRA SAGARA KLIMA — Apache/LiteSpeed (cPanel) config
-# =====================================================
+# ═══════════════════════════════════════════════════════
+# SENTRA SAGARA KLIMA CMS — Apache config shared hosting
+# Pretty URL + keamanan + cache + kompresi
+# ═══════════════════════════════════════════════════════
 
 Options -Indexes
 
 <IfModule mod_rewrite.c>
-  RewriteEngine On
+    RewriteEngine On
 
-  # (Opsional) Paksa HTTPS — buka blok ini setelah SSL aktif:
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    # Paksa HTTPS (aktifkan bila domain sudah punya SSL — wajib untuk WA links)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 
-  # Semua request yang bukan file/folder nyata → index.php
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ index.php [QSA,L]
+    # Aset statis dilayani langsung
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Front controller admin (WAJIB sebelum rule umum — tanpa ini
+    # /admin/login jatuh ke root index.php dan menjadi 404)
+    RewriteRule ^admin(/|$) admin/index.php [L]
+
+    # Semua rute → front controller
+    RewriteRule ^ index.php [L]
 </IfModule>
 
-# Lindungi file sensitif
-<FilesMatch "\.(sqlite|db|log|json)$">
-  <IfModule mod_authz_core.c>
-    Require all denied
-  </IfModule>
-  <IfModule !mod_authz_core.c>
-    Deny from all
-  </IfModule>
+# ---------- Blokir akses file sensitif dan alat maintenance CLI ----------
+<FilesMatch "^(config\.php|config-sample\.php|.*\.sqlite.*|install\.lock|~.*|\.env.*|\.last-.*\.txt|cek-sagara\.php|fix-sagara\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
-# data/seed/*.json dibutuhkan oleh PHP internal — tetap diblok dari web (benar).
 
-# Kompresi
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
-</IfModule>
 
-# Cache aset statis
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType image/webp "access plus 30 days"
-  ExpiresByType image/svg+xml "access plus 30 days"
-  ExpiresByType text/css "access plus 7 days"
-  ExpiresByType application/javascript "access plus 7 days"
-</IfModule>
-
-# Keamanan header
+# ---------- Keamanan header ----------
 <IfModule mod_headers.c>
-  Header set X-Content-Type-Options "nosniff"
-  Header set X-Frame-Options "SAMEORIGIN"
-  Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header set X-XSS-Protection "1; mode=block"
 </IfModule>
+
+# ---------- Kompresi ----------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/xml application/xml application/rss+xml
+</IfModule>
+
+# ---------- Cache aset statis ----------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/svg+xml "access plus 6 months"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+# ---------- PHP ----------
+# display_errors dikontrol di app/bootstrap.php (ini_set) — aman untuk
+# Apache mod_php, LiteSpeed, DAN PHP-FPM (php_flag di .htaccess bisa 500 di FPM).
+
+ErrorDocument 404 /index.php

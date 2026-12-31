@@ -1,0 +1,22 @@
+{
+    "name": "SENTRA SAGARA KLIMA — Pusat Sparepart AC & Kompresor",
+    "short_name": "SENTRA SAGARA KLIMA",
+    "description": "Katalog 151+ produk, 42 merek, sparepart AC & kompresor terlengkap — Harco Glodok Lt.5 Blok F10 Jakarta.",
+    "lang": "id",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#0b1120",
+    "theme_color": "#0b1120",
+    "icons": [
+        { "src": "/assets/img/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/assets/img/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/assets/img/brand/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "/assets/img/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Katalog Produk", "url": "/produk", "icons": [{ "src": "/assets/img/brand/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Hubungi WhatsApp", "url": "/kontak", "icons": [{ "src": "/assets/img/brand/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

@@ -1,0 +1,26 @@
+# Hardening folder uploads (Roadmap #8) — PHP TIDAK BOLEH dieksekusi di sini.
+# Semua file di data/uploads/* hanya boleh dilayani sebagai gambar statis.
+
+# Apache mod_php: matikan engine di folder ini
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+# LiteSpeed / PHP-FPM / CGI: tolak semua berkas skrip
+<FilesMatch "\.(php|php3|php4|php5|php7|php8|phtml|pht|phar|cgi|pl|py|sh|asp|aspx)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Header aman untuk semua gambar
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

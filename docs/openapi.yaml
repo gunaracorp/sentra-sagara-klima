@@ -1,0 +1,188 @@
+openapi: 3.1.0
+info:
+  title: SENTRA SAGARA KLIMA Public API v1
+  version: "1.0"
+  summary: API read-only katalog sparepart AC & kompresor
+  description: |
+    API publik read-only untuk katalog SENTRA SAGARA KLIMA (sagaraklima.web.id).
+    Semua respons JSON UTF-8. Data produk tidak memuat harga —
+    kebijakan PT Sentra Indoklima: penawaran via WhatsApp.
+    Bahasa respons mengikuti parameter ?lang=id|en|zh (default id).
+  contact:
+    name: SENTRA SAGARA KLIMA
+    url: https://sagaraklima.web.id/kontak
+    email: sales@sagaraklima.web.id
+servers:
+  - url: https://sagaraklima.web.id
+    description: Produksi
+  - url: http://localhost:8080
+    description: Dev lokal
+tags:
+  - name: produk
+    description: Katalog produk
+  - name: taksonomi
+    description: Kategori & merek
+security:
+  - {}
+paths:
+  /api/v1/produk.json:
+    get:
+      operationId: listProducts
+      tags: [produk]
+      summary: Daftar produk (pagination)
+      description: Filter sama dengan katalog storefront. Maksimal 100 item per halaman.
+      parameters:
+        - { in: query, name: p, schema: { type: integer, minimum: 1, default: 1 }, description: Nomor halaman }
+        - { in: query, name: per, schema: { type: integer, minimum: 1, maximum: 100, default: 24 }, description: Item per halaman }
+        - { in: query, name: q, schema: { type: string }, description: Kata kunci (nama/SKU) }
+        - { in: query, name: kategori, schema: { type: string }, description: Slug kategori }
+        - { in: query, name: merek, schema: { type: string }, description: Slug merek }
+        - { in: query, name: tipe, schema: { type: string }, description: "Facet: nilai spesifikasi 'tipe' (mis. scroll)" }
+        - { in: query, name: ref, schema: { type: string }, description: "Facet: nilai spesifikasi 'refrigerant' (mis. R32)" }
+        - { in: query, name: avail, schema: { type: string, enum: [ready, preorder, habis] }, description: Status ketersediaan }
+        - { in: query, name: sort, schema: { type: string, enum: [terbaru, terlaris, nama], default: terbaru } }
+        - { in: query, name: lang, schema: { type: string, enum: [id, en, zh], default: id } }
+        - { $ref: '#/components/parameters/apiKey' }
+      responses:
+        '200': { $ref: '#/components/responses/ProductList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/produk/{slug}.json:
+    get:
+      operationId: getProduct
+      tags: [produk]
+      summary: Detail satu produk
+      parameters:
+        - { in: path, name: slug, required: true, schema: { type: string }, description: Slug produk }
+        - { in: query, name: lang, schema: { type: string, enum: [id, en, zh], default: id } }
+        - { $ref: '#/components/parameters/apiKey' }
+      responses:
+        '200': { $ref: '#/components/responses/ProductDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/kategori.json:
+    get:
+      operationId: listCategories
+      tags: [taksonomi]
+      summary: Semua kategori + jumlah produk
+      parameters:
+        - { in: query, name: lang, schema: { type: string, enum: [id, en, zh], default: id } }
+        - { $ref: '#/components/parameters/apiKey' }
+      responses:
+        '200': { $ref: '#/components/responses/Taxonomy' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/merek.json:
+    get:
+      operationId: listBrands
+      tags: [taksonomi]
+      summary: Semua merek + jumlah produk
+      parameters:
+        - { in: query, name: lang, schema: { type: string, enum: [id, en, zh], default: id } }
+        - { $ref: '#/components/parameters/apiKey' }
+      responses:
+        '200': { $ref: '#/components/responses/Taxonomy' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+components:
+  parameters:
+    apiKey:
+      in: header
+      name: X-API-Key
+      required: false
+      description: Wajib HANYA bila pemilik menyetel Kunci API di Pengaturan admin; bisa juga dikirim sebagai ?key=.
+      schema: { type: string }
+  responses:
+    ProductList:
+      description: Daftar produk + meta pagination
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                type: object
+                properties:
+                  total: { type: integer, example: 739 }
+                  page:  { type: integer, example: 1 }
+                  pages: { type: integer, example: 31 }
+                  per:   { type: integer, example: 24 }
+              items:
+                type: array
+                items: { $ref: '#/components/schemas/Product' }
+    ProductDetail:
+      description: Detail lengkap satu produk
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Product'
+              - type: object
+                properties:
+                  desc:       { type: string }
+                  features:   { type: array, items: { type: string } }
+                  compatible: { type: array, items: { type: string } }
+                  images:     { type: array, items: { type: string } }
+                  warranty:   { type: string }
+    Taxonomy:
+      description: Daftar kategori / merek
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta: { type: object, properties: { total: { type: integer } } }
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    slug:     { type: string }
+                    name:     { type: string }
+                    products: { type: integer }
+                    url:      { type: string, format: uri }
+    NotFound:
+      description: Tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Kunci API tidak valid (bila kunci aktif)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Melewati 60 req/menit
+      headers:
+        Retry-After: { schema: { type: integer }, description: Detik tunggu sebelum mencoba lagi }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Product:
+      type: object
+      properties:
+        slug:          { type: string, example: ftkc25tvm4-daikin-ftkc25tvm4 }
+        sku:           { type: string, example: FTKC25TVM4 }
+        name:          { type: string }
+        name_id:       { type: string }
+        name_en:       { type: string }
+        name_zh:       { type: string }
+        short:         { type: string }
+        brand:         { type: string, example: Daikin }
+        category:      { type: string, example: ac-split }
+        category_name: { type: string }
+        availability:  { type: string, enum: [ready, preorder, habis] }
+        image:         { type: string, format: uri-reference }
+        url:           { type: string, format: uri }
+        specs:
+          type: object
+          description: Pasangan kunci-nilai spesifikasi (kunci slug, mis. refrigerant)
+          additionalProperties: { type: string }
+        updated_at:    { type: string }
+    Error:
+      type: object
+      properties:
+        error:   { type: string }
+        message: { type: string }
