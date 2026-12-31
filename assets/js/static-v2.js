@@ -401,7 +401,9 @@
     new IntersectionObserver(function (en) {
       var e0 = en[0];
       sticky.hidden = false;
-      sticky.classList.toggle('show', !e0.isIntersecting && e0.boundingClientRect.top < 0);
+      var on = !e0.isIntersecting && e0.boundingClientRect.top < 0;
+      sticky.classList.toggle('show', on);
+      d.body.classList.toggle('sticky-on', on);   // tombol WA melayang naik di atas bilah sticky (ponsel)
     }, { threshold: 0 }).observe(pCta);
   }
 

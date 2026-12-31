@@ -210,7 +210,7 @@ h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
 /* ---------- Sections ---------- */
 .sec { padding: clamp(28px, 5vw, 54px) 0; }
 .sec-alt { background: var(--bg2); border-block: 1px solid var(--line); }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-bottom: 18px; }
 .sec-head h2 { margin: 0; }
 .sec-more { font-size: .88rem; font-weight: 700; color: var(--acc); }
 .page-head { padding: clamp(20px, 4vw, 40px) 0 6px; }
@@ -545,7 +545,7 @@ h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
   .nav a { font-size: 1rem; padding: 6px 0; }
   @keyframes navIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
   .hdr-in { flex-wrap: wrap; }
-  .search { order: 3; flex-basis: 100%; }
+  .search { order: 3; flex-basis: 100%; min-width: 0; }   /* min-width:0 → boleh menyusut (input bawaan 20 kolom) supaya tak meluber di layar 320 px */
 }
 @media (max-width: 640px) {
   .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -562,7 +562,12 @@ h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
   .logo-txt { font-size: .78rem; }
   .icon-btn { width: 40px; height: 40px; }
   .hdr-in { gap: 10px; padding-block: 10px; }
-  .wa-float { right: 12px; bottom: 92px; padding: 10px 16px; font-size: .85rem; }
+  .wa-float { right: 12px; bottom: 18px; padding: 10px 16px; font-size: .85rem; }
+  /* ponsel: tombol melayang tampil setelah mulai scroll — tidak menutupi CTA/statistik hero saat muat awal.
+     Hanya bila JS hidup (kelas .js); tanpa JS tombol selalu terlihat. Bilah sticky produk menaikkannya. */
+  .js .wa-float { opacity: 0; pointer-events: none; transform: translateY(14px); animation: none; transition: opacity .25s, transform .25s; }
+  .js .wa-float.show { opacity: 1; pointer-events: auto; transform: none; }
+  body.sticky-on .wa-float { bottom: 92px; }
   .cart-foot { flex-direction: column; align-items: stretch; }
   .cart-sum { text-align: left; }
   .cart-sum .btn { justify-self: stretch; }
