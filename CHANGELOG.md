@@ -30,7 +30,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - Konstanta `KOMPRESA_*` → `SSK_*`; file aset/teknis rename (`sagara.css`, `sagara.js`, `sagara.min.*`, `cek-sagara.php`, `fix-sagara.php`); cache SW `sagara-v3.0.0`; localStorage keys baru.
 
 ### Added — Generator statis GitHub Pages 2× lebih besar
-- `tools/static-gen/` port penuh + normalisasi seed trilingual → **915 halaman, 50 landing, sitemap 1.011 URL** (dari 277 halaman); CSS situs statis di-vendor self-contained.
+- `tools/static-gen/` port penuh + normalisasi seed trilingual → **1.009 halaman final (915 baru + 94 legacy dipulihkan via `SSK_LEGACY`), 50 landing, sitemap 1.011 URL** (dari 277 halaman); CSS situs statis di-vendor self-contained.
 
 ### Security — akun admin resmi
 - `admin@sagaraklima.web.id` dibuat otomatis (installer default **dan** auto-install). Password default = password installer (pola sama seperti KOMPRESA) — **WAJIB diganti dari menu Pengguna setelah login pertama**.

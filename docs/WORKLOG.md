@@ -95,11 +95,14 @@
 **Langkah deploy (dikerjakan tepat setelah sesi I, repositori pemilik):**
 
 1. **Branch `main`** — commit tunggal besar «v3.0.0 CENDRAWASIH EMAS — GOD MODE NEXUS» berisi seluruh perubahan sesi I (pesan commit merinci modul). Push ke `github.com/gunaracorp/sentra-sagara-klima`.
-2. **Branch `gh-pages`** (situs live) — dibangun ulang dari `tools/static-gen/build_static.py`: **915 halaman** (naik dari 277), **sitemap 1.011 URL**, 50 landing `/k/`, katalog 740 produk, ikon/og-cover/splash SSK baru, manifest + sw + feed.xml + llms.txt + verification file dipertahankan. Commit + push → situs live https://gunaracorp.github.io/sentra-sagara-klima diperbarui.
+2. **Branch `gh-pages`** (situs live) — dibangun ulang dari `tools/static-gen/build_static.py`: **915 halaman** (naik dari 277), sitemap 1.011 URL, 50 landing `/k/`, katalog 740 produk, ikon/og-cover/splash SSK baru, manifest + sw + feed.xml + llms.txt + verification file dipertahankan. Commit `3f8af64` + push.
+   - **Insiden kecil & pemulihan (tercatat apa adanya):** push pertama menghapus halaman legacy (`r/` refrigerant, `kota/`, `glosarium/`, `panduan/`, `kompatibilitas/`) karena env `SSK_LEGACY` tidak diset — generator menulis "INFO: SSK_LEGACY tidak diset". Diregenerasi dengan `SSK_LEGACY=<checkout gh-pages 9e1b8a0>` → **total final 1.009 halaman** (94 hal legacy dipulihkan + patch kontak CS lama→Dewi Indrayani otomatis oleh generator); push pemulihan `d862795`. **Nol URL lama yang mati.** Pelajaran: `SSK_LEGACY` wajib diset saat regenerasi gh-pages.
+3. Commit follow-up docs di `main`: koreksi angka deploy pada WORKLOG (entri ini).
 
 ### Verifikasi deploy
 
-- Diverifikasi dari sandbox: HTTP response GitHub (push sukses = non-fast-forward ditolak/error kredensial tidak ada); situs live dipastikan ulang oleh pemilik (cache Pages bisa butuh ±1–10 menit + hard refresh).
+- Push `main` a315566 & `gh-pages` 3f8af64→d862795 sukses (non-fast-forward ditolak = tidak ada; kredensial token pemilik).
+- Situs live https://gunaracorp.github.io/sentra-sagara-klima diperbarui otomatis oleh GitHub Pages (cache Pages bisa butuh ±1–10 menit; pemilik disarankan hard refresh).
 
 ### Batasan
 
