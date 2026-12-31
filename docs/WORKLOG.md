@@ -158,3 +158,10 @@
 **Bukti akhir di live (commit gh-pages `07f8a1b`, audit seluruh sitemap dengan `tools/live_audit.py`, 16 utas):** 1.011/1.011 URL **200** · 0 halaman ber-harga "Rp <angka>" · 0 tombol tema di DOM · 0 aset versi lama · 0 "Keunggulan" rusak. Render browser sungguhan ke live (desktop 1366 px, ponsel 390 px): beranda, katalog, produk, hub refrigeran, legacy kota/glosarium — **0 error JS**, tanpa scroll horizontal di ponsel (header 116 px), menu ponsel membuka 10 tautan, bilah sticky "Harga via WA" tidak menutupi footer, reveal 58/58 elemen muncul saat scroll. Idempotensi: dua build berturut-turut menghasilkan output identik byte-per-byte.
 
 **Uji yang sengaja tidak dilakukan / batas:** A/B konversi warna (tidak ada trafik/instrumen); uji kontras adalah hitungan token, bukan pemindaian piksel; screenshot headless (font sandbox) bukan render perangkat nyata.
+
+**Penutup sesi — sentuhan UX ponsel dari render nyata (gh-pages `d2cfad7`, main `a7b8d8b`, aset **v6** / SW `ssk-v6`):**
+- Tombol WA melayang di ponsel kini tampil setelah mulai scroll (> 320 px) — sebelumnya menutupi baris statistik hero saat muat awal (dan berpotensi menutupi CTA di layar pendek); di halaman produk ia naik di atas bilah sticky "Harga via WA" (`body.sticky-on`). Tanpa JS tombol tetap terlihat.
+- Formula cari di header bisa menyusut (`min-width:0`) → overflow horizontal 10 px di layar 320 px hilang (diuji: beranda, katalog, produk, legacy kota, hub, kalkulator, FAQ, artikel, merek, bandingkan — lebar dokumen = 320).
+- `.sec-head` membungkus rapi di layar sempit.
+- Audit live ulang (`tools/live_audit.py`, commit `d2cfad7`): 1.011/1.011 URL 200 · 0 harga · 0 tombol tema · 0 Keunggulan rusak · aset v6.
+- Workflow GitHub untuk setiap push `main`: **Lint = success**, **cPanel Autodeploy = success** (isinya memicu deployment ke hosting; kondisi akhir di hosting tidak bisa diverifikasi dari sini — `sagaraklima.web.id` menjawab halaman tantangan JS/WAF).
