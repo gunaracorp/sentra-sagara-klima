@@ -28,6 +28,24 @@ IMG = f"{SRC}/assets"
 # ("feeds" tidak lagi disalin: feed Google Merchant lama memuat harga — bertentangan
 # dengan kebijakan tanpa harga publik.)
 LEGACY_DIRS = ["kota", "glosarium", "panduan", "refrigerant", "r", "kompatibilitas"]
+# Refrigeran legacy: halaman merek r/<ref>/<merek>/ berasal dari checkout lama; halaman induk
+# r/<ref>/ TIDAK pernah ada di gh-pages lama padahal sudah masuk sitemap (5 URL 404 sejak v3)
+# → kini dibangun sungguhan oleh build_refrigerant_hub().
+REFRIGERANTS = ("r22", "r32", "r134a", "r404a", "r410a")
+REFRIGERANT_BRANDS = {
+    "r134a": ("berkat-mandiri", "bitzer", "carlyle", "carrier", "copeland", "daikin", "danfoss",
+              "frascold", "kulthorn-kirby", "mcquay", "refcomp", "tecumseh", "trane"),
+    "r22": ("bitzer", "carlyle", "copeland", "danfoss", "mitsubishi-electric", "refcomp", "sanyo"),
+    "r32": ("changhong", "daikin", "fujitsu-general", "gree", "highly", "lg", "midea", "mitsubishi",
+            "panasonic", "samsung", "sharp"),
+    "r404a": ("berkat-mandiri", "bitzer", "copeland", "daikin", "danfoss", "embraco", "frascold", "refcomp"),
+    "r410a": ("berkat-mandiri", "copeland", "daikin", "danfoss", "gmcc", "gree", "hitachi", "mitsubishi",
+              "panasonic", "samsung", "toshiba", "trane"),
+}
+# Nama kimia menurut penandaan ASHRAE (fakta umum, bukan klaim produk)
+REFRIGERANT_CHEM = {"r22": "HCFC-22 (chlorodifluoromethane)", "r32": "HFC-32 (difluoromethane)",
+                    "r134a": "HFC-134a (1,1,1,2-tetrafluoroethane)",
+                    "r404a": "campuran HFC (R-125 / R-143a / R-134a)", "r410a": "campuran HFC (R-32 / R-125, 50/50)"}
 LEGACY_SITEMAP_URLS = (
     ["kota/", "glosarium/", "panduan/", "refrigerant/", "kompatibilitas/"]
     + [f"kota/{p}/" for p in (
@@ -39,17 +57,8 @@ LEGACY_SITEMAP_URLS = (
         "papua-selatan", "papua-tengah", "riau", "sulawesi-barat", "sulawesi-selatan",
         "sulawesi-tengah", "sulawesi-tenggara", "sulawesi-utara", "sumatera-barat",
         "sumatera-selatan", "sumatera-utara")]
-    + [f"r/{g}/" for g in ("r22", "r32", "r134a", "r404a", "r410a")]
-    + [f"r/{g}/{b}/" for g, bs in {
-        "r134a": ("berkat-mandiri", "bitzer", "carlyle", "carrier", "copeland", "daikin", "danfoss",
-                  "frascold", "kulthorn-kirby", "mcquay", "refcomp", "tecumseh", "trane"),
-        "r22": ("bitzer", "carlyle", "copeland", "danfoss", "mitsubishi-electric", "refcomp", "sanyo"),
-        "r32": ("changhong", "daikin", "fujitsu-general", "gree", "highly", "lg", "midea", "mitsubishi",
-                "panasonic", "samsung", "sharp"),
-        "r404a": ("berkat-mandiri", "bitzer", "copeland", "daikin", "danfoss", "embraco", "frascold", "refcomp"),
-        "r410a": ("berkat-mandiri", "copeland", "daikin", "danfoss", "gmcc", "gree", "hitachi", "mitsubishi",
-                  "panasonic", "samsung", "toshiba", "trane"),
-      }.items() for b in bs]
+    + [f"r/{g}/" for g in REFRIGERANTS]
+    + [f"r/{g}/{b}/" for g, bs in REFRIGERANT_BRANDS.items() for b in bs]
 )
 
 def tid(v):
@@ -454,6 +463,47 @@ def build_landing(cat_slug, brand_slug, items):
                   jsonlds=[breadcrumb_ld([("Beranda", BASE + "/"), (c["name"], url("kategori/" + c["slug"])),
                                           (b["name"], url("merek/" + b["slug"]))]), itemlist_ld(heading, items)])
     write(f"k/{cat_slug}/{brand_slug}/index.html", html)
+
+HUB_MAX = 48   # batas kartu produk per halaman hub refrigeran (halaman tetap ringan)
+
+def build_refrigerant_hubs():
+    """Halaman induk r/<ref>/ — tadinya 5 URL 404 di sitemap sejak v3 (tidak pernah dibangun).
+   Isi: nama kimia (penandaan ASHRAE), tautan ke halaman merek r/<ref>/<merek>/ yang sudah ada,
+   dan produk yang spesifikasinya mencantumkan refrigeran tsb (tanpa harga — via WhatsApp)."""
+    def bname(sl):
+        b = brand_by_slug.get(sl)
+        return b["name"] if b else sl.replace("-", " ").title()
+    for ref in REFRIGERANTS:
+        code = ref.upper()
+        pat = re.compile(r"R\s?-?\s?" + re.escape(ref[1:]) + r"(?![0-9])", re.I)
+        items = [p for p in products if any(pat.search(str(v)) for k, v in (p.get("specs") or {}).items()
+                                            if "refriger" in k.lower())]
+        items.sort(key=lambda p: (-(p.get("sold") or 0), -(p.get("rating") or 0)))
+        slugs = REFRIGERANT_BRANDS.get(ref, ())
+        cards = ""
+        for sl in slugs:
+            logo = (brand_by_slug.get(sl) or {}).get("logo")
+            cards += (f'<a class="cat-card reveal" href="{u(f"r/{ref}/{sl}/")}">'
+                      + (f'<img src="{e(logo)}" alt="Logo {e(bname(sl))}" loading="lazy" width="76" height="76">' if logo else "")
+                      + f'<strong>{e(bname(sl))}</strong><span>Kompresor &amp; unit {code}</span></a>')
+        sub = (f"{REFRIGERANT_CHEM.get(ref, 'Refrigeran ' + code)}. {len(slugs)} merek dan {len(items)} produk "
+               f"dengan spesifikasi {code} — penawaran cepat via WhatsApp, garansi resmi, kirim ke seluruh Indonesia.")
+        shown = items[:HUB_MAX]
+        more = (f'<p class="page-sub reveal" style="margin-top:10px">Menampilkan {len(shown)} dari {len(items)} produk '
+                f'(urut terlaris). <a href="{u("katalog")}">Lihat katalog lengkap →</a></p>') if len(items) > HUB_MAX else ""
+        content = page_head(f"Refrigeran {code} — Merek & Produk",
+                            [("Beranda", u("")), ("Refrigerant", u("refrigerant")), (f"Refrigeran {code}", None)], sub) + \
+            f'<section class="sec"><div class="wrap"><header class="sec-head reveal"><h2>Merek untuk {code}</h2><span class="sec-more">{len(slugs)} halaman merek</span></header><div class="cat-grid">{cards}</div></div></section>' + \
+            f'<section class="sec sec-alt"><div class="wrap"><header class="sec-head reveal"><h2>Produk dengan Spesifikasi {code}</h2><a class="sec-more" href="{u("katalog")}">Semua →</a></header>{grid(shown, "grid grid-4")}{more}</div></section>' + \
+            f'<section class="sec"><div class="wrap"><div class="art-cta reveal"><strong>Butuh rekomendasi {code} untuk unit Anda?</strong>' \
+            f'<a class="btn btn-wa" href="{e(wa_quote(f"kompresor / unit dengan refrigeran {code}."))}" target="_blank" rel="noopener">💬 Minta Penawaran via WhatsApp</a></div></div></section>'
+        html = layout(title=f"Refrigeran {code} — Merek, Kompresor & Unit",
+                      desc=f"{len(slugs)} merek dan {len(items)} produk dengan spesifikasi {code}: kompresor, unit AC, dan spare part — penawaran via WhatsApp, garansi resmi.",
+                      canonical=url(f"r/{ref}/"), content=content,
+                      jsonlds=[breadcrumb_ld([("Beranda", BASE + "/"), ("Refrigerant", url("refrigerant")),
+                                              (f"Refrigeran {code}", url(f"r/{ref}/"))]),
+                               itemlist_ld(f"Produk refrigeran {code}", shown)])
+        write(f"r/{ref}/index.html", html)
 
 def build_product(p):
     """Halaman produk v4.0 — panel penawaran WhatsApp (tanpa angka harga) + daftar permintaan."""
@@ -1102,7 +1152,8 @@ def preserve_legacy() -> int:
             with open(fp, encoding="utf-8") as f:
                 txt = f.read()
             new = txt
-            if fn.endswith(".html") and rel.split(os.sep)[0] in LEGACY_DIRS:
+            is_hub = rel.replace(os.sep, "/") in {f"r/{g}" for g in REFRIGERANTS} and fn == "index.html"
+            if fn.endswith(".html") and rel.split(os.sep)[0] in LEGACY_DIRS and not is_hub:   # hub r/<ref>/ dibangun baru, bukan legacy
                 new, st = patch_legacy_html(new); n_legacy += 1
                 for k in tot: tot[k] += st[k]
             for a, b in repl:
@@ -1141,6 +1192,7 @@ def main():
     build_kalkulator()
     build_faq()
     build_merek_index()
+    build_refrigerant_hubs()
     build_bandingkan()
     build_seo_files()
     copy_assets()
