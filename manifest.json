@@ -1,12 +1,12 @@
 {
  "name": "SENTRA SAGARA KLIMA",
  "short_name": "SSK Klima",
- "description": "Pusat Kompresor, AC & Spare Part HVAC — Sentra Sagara Klima — distributor & toko kompresor AC, spare part, refrigerant, dan sistem",
+ "description": "Sentra Sagara Klima — distributor & toko kompresor AC, spare part, refrigerant, dan sistem pendingin terlengkap. Garansi resmi, penawaran cepat via WhatsApp, kirim ke seluruh Indonesia.",
  "start_url": "/sentra-sagara-klima/",
  "scope": "/sentra-sagara-klima/",
  "display": "standalone",
- "background_color": "#050b14",
- "theme_color": "#050b14",
+ "background_color": "#ffffff",
+ "theme_color": "#0B3FD6",
  "lang": "id",
  "icons": [
   {
