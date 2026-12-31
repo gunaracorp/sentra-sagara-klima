@@ -145,3 +145,16 @@
 - Sakelar dark/light **admin** dipertahankan (alat internal); tema siang/malam yang dihapus adalah milik situs publik.
 - Tahun berdiri tidak konsisten antar-properti (CMS `stat_year` 2007 vs teks halaman Tentang 2008 vs situs statis "15 tahun") — pemilik perlu menetapkan satu angka.
 - Token GitHub dipakai hanya untuk push; disarankan pemilik **mencabut/rotate** token tersebut karena sudah pernah ditempel di obrolan.
+
+**Lanjutan sesi yang sama — temuan dari verifikasi situs LIVE (setelah deploy) & perbaikannya**
+
+| Temuan di live | Sebab | Perbaikan | Commit |
+|---|---|---|---|
+| Bagian "Keunggulan" di 739 halaman produk mencetak `✨ id / en / zh` | `build_static.py` mengiterasi dict trilingual `features` sebagai kunci | ambil daftar `"id"` | gh-pages `5ddec30`, main `6776a0e` |
+| Versi aset menumpuk `?v=4?v=4` di 94 halaman legacy saat build diulang | `patch_legacy_html` menambah `?v=` di atas URL yang sudah berversi (tidak idempoten; sumber legacy kini = hasil build sendiri) | regex normalisasi: lepas semua `?v=N`, pasang versi sekarang | main `6776a0e` |
+| Konten ber-efek reveal beresiko tak terlihat bila JS mati/gagal muat (tidak ada jatuh-cadangan) | `.reveal{opacity:0}` berlaku tanpa syarat | `.reveal` tersembunyi hanya bila `<html>` ber-`js` (skrip inline di `<head>`); `prefers-reduced-motion` tetap | gh-pages `f0545ee`, main `e3083a9` (aset naik ke **v5**, SW `ssk-v5`) |
+| 5 URL 404 di sitemap: `/r/{r22,r32,r134a,r404a,r410a}/` | tercantum di `LEGACY_SITEMAP_URLS` sejak v3 tetapi tidak pernah dibangun (tidak ada di riwayat gh-pages) | dibangun sebagai halaman induk refrigeran (nama kimia ASHRAE, kartu merek → `r/<ref>/<merek>/`, produk ber-spesifikasi refrigeran tsb, CTA WA) | gh-pages `07f8a1b`, main `27c254f` |
+
+**Bukti akhir di live (commit gh-pages `07f8a1b`, audit seluruh sitemap dengan `scripts/live_audit.py`, 16 utas):** 1.011/1.011 URL **200** · 0 halaman ber-harga "Rp <angka>" · 0 tombol tema di DOM · 0 aset versi lama · 0 "Keunggulan" rusak. Render browser sungguhan ke live (desktop 1366 px, ponsel 390 px): beranda, katalog, produk, hub refrigeran, legacy kota/glosarium — **0 error JS**, tanpa scroll horizontal di ponsel (header 116 px), menu ponsel membuka 10 tautan, bilah sticky "Harga via WA" tidak menutupi footer, reveal 58/58 elemen muncul saat scroll. Idempotensi: dua build berturut-turut menghasilkan output identik byte-per-byte.
+
+**Uji yang sengaja tidak dilakukan / batas:** A/B konversi warna (tidak ada trafik/instrumen); uji kontras adalah hitungan token, bukan pemindaian piksel; screenshot headless (font sandbox) bukan render perangkat nyata.
