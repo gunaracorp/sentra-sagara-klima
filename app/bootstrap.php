@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('SSK_ROOT', dirname(__DIR__));
-define('SSK_VERSION', '3.0.0');
-define('SSK_CODENAME', 'CENDRAWASIH EMAS');
-define('SSK_ASSET_VER', '3.0.0');
+define('SSK_VERSION', '4.0.0');
+define('SSK_CODENAME', 'BIRU SAGARA');
+define('SSK_ASSET_VER', '4.0.0');
 define('SSK_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);

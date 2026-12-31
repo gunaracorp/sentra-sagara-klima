@@ -3,11 +3,11 @@
 
 <img src="assets/img/brand/icon-512.png" alt="SENTRA SAGARA KLIMA — Pusat Kompresor, AC & Spare Part HVAC" width="150" />
 
-# SENTRA SAGARA KLIMA — CMS v3.0.0 «CENDRAWASIH EMAS»
+# SENTRA SAGARA KLIMA — CMS v4.0.0 «BIRU SAGARA»
 
 **GOD MODE NEXUS** — *CMS PHP murni paling lengkap untuk toko kompresor, AC & spare part HVAC: 740 produk × 3 bahasa × 4 feed marketplace × asisten AI × PWA — jalan di shared hosting mana pun.*
 
-[![Versi](https://img.shields.io/badge/versi-v3.0.0_CENDRAWASIH_EMAS-0891b2?style=for-the-badge&labelColor=050b14)](#-yang-baru-di-v300-cendrawasih-emas)
+[![Versi](https://img.shields.io/badge/versi-v4.0.0_BIRU_SAGARA-0B3FD6?style=for-the-badge&labelColor=0A1633)](#-yang-baru-di-v400-biru-sagara--satu-warna-satu-tema-tanpa-harga)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![DB](https://img.shields.io/badge/DB-MySQL__atau_SQLite-4479a1?style=for-the-badge)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -25,7 +25,21 @@
 
 ---
 
-> **SENTRA SAGARA KLIMA CMS v3.0.0** adalah hasil *upgrade* besar repo ini: **seluruh fitur KOMPRESA CMS v1.23.0 «JALAK EMAS»** (repo [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa) — yang sebelumnya merupakan gabungan sempurna dari 3 repo lama termasuk repo ini) di-port penuh, **di-rebranding total menjadi identitas Sentra Sagara Klima**, lalu **digabung kembali dengan fitur eksklusif SSK v2.0** yang hanya ada di repo ini (asisten AI Sagara, feed marketplace 4 toko, generator statis GitHub Pages). Hasilnya satu basis kode terlengkap: mesin KOMPRESA + jiwa Sagara.
+> **SENTRA SAGARA KLIMA CMS v4.0.0** (mesin v3.0.0 «CENDRAWASIH EMAS») adalah hasil *upgrade* besar repo ini: **seluruh fitur KOMPRESA CMS v1.23.0 «JALAK EMAS»** (repo [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa) — yang sebelumnya merupakan gabungan sempurna dari 3 repo lama termasuk repo ini) di-port penuh, **di-rebranding total menjadi identitas Sentra Sagara Klima**, lalu **digabung kembali dengan fitur eksklusif SSK v2.0** yang hanya ada di repo ini (asisten AI Sagara, feed marketplace 4 toko, generator statis GitHub Pages). Hasilnya satu basis kode terlengkap: mesin KOMPRESA + jiwa Sagara.
+
+## 🎉 Yang baru di v4.0.0 «BIRU SAGARA» — SATU WARNA · SATU TEMA · TANPA HARGA
+
+> Keputusan pemilik: **satu warna merek seumur hidup, satu tema terang (tanpa siang/malam — tema ganda selalu punya bagian yang "A jelas, B jelek"), dan tidak ada harga kompresor di situs publik — penawaran selalu lewat WhatsApp CS.**
+
+| # | Perubahan | Detail |
+|---|-----------|--------|
+| 1 | **Warna merek tunggal: Biru Sagara `#0B3FD6`** | Safir laut jenuh (hue ±225°). Kontras 7,79:1 di putih (AA untuk teks normal & teks putih di tombol). Biru = bahasa warna kategori HVAC (52% dari 85 logo merek yang dijual biru/cyan — diukur dari `assets/logos`). Logo/favicon/ikon PWA/OG/splash dibuat ulang; bentuk snowflake dipertahankan. |
+| 2 | **Satu tema terang** | Kanvas putih, teks navy `#0A1633` (17,9:1), aksen tunggal. Tombol tema, CSS `[data-theme]`, localStorage `ssk_theme`, dan aksi "Ganti tema" dihapus dari situs statis. Efek neon (aurora gelap, salju, cursor-glow, conic border) dihapus. |
+| 3 | **Tanpa harga publik** | 18.965 kemunculan harga di 951 file → **0**. Kartu/produk/katalog/keranjang/pembanding/quick view/palette/saran pencarian, `data/products.json`, JSON-LD (`offers` dihapus), filter & sort harga, feed Google Merchant lama — semuanya diganti "Harga via WhatsApp" (`wa.me/62811330857`). Keranjang menjadi **Daftar Permintaan Penawaran**. |
+| 4 | **Halaman legacy ikut bersih** | 94 halaman (`kota/`, `r/`, `glosarium/`, `panduan/`, `kompatibilitas/`, `refrigerant/`) di-patch otomatis saat build: tema, crit CSS, 414 kartu harga, 335 gambar rusak (`img/hero/*` → gambar produk nyata), judul ganda-escape, sisa nama merek lama. |
+| 5 | **Gambar produk dibersihkan** | 465 gambar: pita keterangan biru `#0B82D1` + garis merah dan watermark "KOMPRESA" dihapus (aset sumber disinkron; generator tetap punya deteksi idempoten). |
+| 6 | **Bug diperbaiki** | Testimoni tercetak sebagai dict Python; tag artikel berisi slug; badge kartu melebar jadi baris; 3 tombol kartu bertumpuk → satu baris; badge keranjang kosong; wordmark tanpa spasi; nav pecah 2 baris; header ponsel 210px → ringkas; installer gagal "UNIQUE constraint" saat email admin = default; hitungan "Tahun Pengalaman" mencetak tahun berdiri; "151 produk" → jumlah nyata; `34` vs `38` provinsi. |
+| 7 | **CMS PHP ikut satu merek** | Token `:root` + 201 warna hard-coded `sagara.css`/`admin.css` dipetakan ke ramp Biru Sagara; aset `assets/img/brand/*` (ikon, logo, lencana, splash terang) dibuat ulang; manifest `#FFFFFF/#0B3FD6`; installer terang. Smoke test 21/21 lolos. |
 
 ## 🎉 Yang baru di v3.0.0 «CENDRAWASIH EMAS» — GOD MODE NEXUS
 
@@ -227,19 +241,24 @@ UI + konten produk/artikel/FAQ/halaman dalam **Indonesia / English / 中文** �
 4. **Off-page teknis**: canonical, hreflang ×3, redirect manager, IndexNow key (`data/indexnow.key`), staging noindex otomatis (`app_env=staging`).
 5. **Konten**: 47 artikel insights + landing `/k/` programmatic + FAQ per kategori.
 
-## 🎨 Design System «AURORA OCEAN»
+## 🎨 Design System «SAGARA CAHAYA» (v4.0)
 
-Palet v3.0.0 disarikan **langsung dari piksel ikon resmi SSK** (snowflake di gh-pages):
+**Satu warna merek — Biru Sagara `#0B3FD6` — di atas kanvas putih, dengan tinta navy untuk teks.** Tidak ada tema gelap/terang: satu tema, diperiksa numerik (31/31 kombinasi kontras lulus WCAG 2.2 AA — lihat `docs/BRAND-COLOR.md`).
 
-| Token | Nilai | Asal |
-|---|---|---|
-| `--cyan` (teks kuat) | `#155e75` | deep ocean (turunan teal orb) |
-| `--cyan-hi` (primary) | `#0e7490` | teal orb ikon (kontras 4,6:1 di putih) |
-| `--grad` | `#0891b2 → #155e75 → #312e81` | teal orb → deep → indigo orb |
-| `--glow` | `rgba(34,211,238,.25)` | cyan snowflake `#22d3ee` |
-| Admin (gelap) | bg `#050b14`/`#0a1626`, aksen `#22d3ee` | navy langit ikon |
+| Token | Nilai | Peran | Kontras di putih |
+|---|---|---|---|
+| `--acc` / `--cyan` / `--cyan-hi` (Primary) | `#0B3FD6` | Identitas, CTA, tautan | 7,79:1 |
+| `--brand-deep` / `--acc3` | `#082B9C` | Hover, teks aksen kuat, ujung gradien satu-rona | 11,4:1 |
+| `--brand-bright` | `#3D74FF` | Ikon/dekor/teks besar saja | 4,09:1 (≥3:1 non-teks) |
+| `--heading` | `#0A1633` | Judul | 17,9:1 |
+| `--txt` / `--text` | `#1E2A47` | Teks isi | 14,2:1 |
+| `--dim` / `--text-dim` | `#526180` | Teks sekunder | 6,2:1 |
+| `--brand-50` / `--brand-100` | `#EDF2FF` / `#D8E2FF` | Panel tint / border merek | dekoratif |
+| `--line-strong` | `#7F8BA8` | Border input & tombol ghost | 3,4:1 (1.4.11) |
+| `--wa` + `--wa-text` | `#25D366` + `#062D17` | Tombol WhatsApp (teks gelap, tepi `#1F7A47`) | 7,6:1 |
+| Semantik | `#067647` / `#B54708` / `#D92D20` | sukses / peringatan / error (selalu dengan ikon+label) | 5,7 / 5,4 / 4,8:1 |
 
-Glassmorphism panel, orb blur, radius 16/10px, font system (tanpa webfont), satu file CSS storefront + satu file CSS admin.
+Aturan pakai: Biru Sagara = CTA, tautan, ikon aktif, strip merek; **tidak** untuk blok besar selain pita penawaran/kartu hero; hijau WhatsApp hanya untuk tombol WA; netral (putih/navy) ≥ 60% halaman. Font system (tanpa webfont), radius 16/10px.
 
 ## 🛠️ Admin CMS
 

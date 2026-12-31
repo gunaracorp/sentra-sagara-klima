@@ -23,10 +23,12 @@ $banners = $banners ?? [];
                    href="<?= e(wa_link(setting('wa_number'))) ?>"><?= icon_svg('wa') ?> <?= e(t('hero_cta_wa')) ?></a>
             </div>
             <dl class="hero-stats reveal" id="heroStats">
-                <div><dt class="counter" data-count="<?= e(setting('stat_year')) ?>" data-plain="<?= e(setting('stat_year')) ?>">0</dt><dd><?= e(t('stat_years')) ?></dd></div>
+                <?php /* fix bug: sebelumnya tahun berdiri (2007) tercetak sebagai "Tahun Pengalaman" */ $yrsExp = max(1, (int)date('Y') - (int)(setting('stat_year') ?: date('Y'))); ?>
+                <div><dt class="counter" data-count="<?= e((string)$yrsExp) ?>" data-plain="<?= e((string)$yrsExp) ?>">0</dt><dd><?= e(t('stat_years')) ?></dd></div>
                 <div><dt class="counter" data-count="<?= e(setting('stat_projects')) ?>">0</dt><dd><?= e(t('stat_projects')) ?></dd></div>
                 <div><dt class="counter" data-count="<?= e(setting('stat_provinces')) ?>">0</dt><dd><?= e(t('stat_provinces')) ?></dd></div>
-                <div><dt class="counter" data-count="<?= e(setting('stat_products')) ?>">0</dt><dd><?= e(t('stat_products')) ?></dd></div>
+                <?php /* fix bug: angka statis lama (151) → jumlah produk nyata di katalog */ try { $nReady = (int)db()->query('SELECT COUNT(*) FROM products')->fetchColumn(); } catch (Throwable $e) { $nReady = (int)setting('stat_products'); } ?>
+                <div><dt class="counter" data-count="<?= e((string)$nReady) ?>">0</dt><dd><?= e(t('stat_products')) ?></dd></div>
             </dl>
         </div>
         <div class="hero-visual reveal" data-tilt-max="8">

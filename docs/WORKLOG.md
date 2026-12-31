@@ -108,3 +108,40 @@
 
 - GitHub Actions workflows warisan (`.github/workflows/lint.yml`, `cpanel-deploy.yml`) milik line KOMPRESA — belum ada di tree v3.0.0 ini (bisa di-port mengikuti kebutuhan pemilik; tidak memblokir apa pun).
 - `tools/build-demo.php` (snapshot statis 3 bahasa penuh CMS) port-in penuh & sudah direbrand URL Pages-nya; belum dijalankan di sesi ini (static-gen python dipakai untuk gh-pages karena itu pipeline resmi repo ini).
+
+---
+
+## Sesi 2026-12-31 (III) — v4.0.0 «BIRU SAGARA»: satu warna, satu tema (tanpa siang/malam), tanpa harga publik
+
+**Arahan pemilik (diterima apa adanya):** (1) hapus mode siang/malam — tema ganda selalu punya bagian halaman yang tidak terperiksa ("A jelas, B jelek") → cukup satu warna cerah sebagai branding permanen; (2) pilihkan warna yang cerah, hidup, mewah, cocok untuk jualan kompresor; (3) hapus **semua** harga — penawaran lewat WhatsApp CS (aturan pemilik: harga kompresor tidak boleh ditampilkan); (4) perbaiki semua bug; (5) push ke GitHub.
+
+**Keputusan warna (berbasis hitungan, bukan selera):** **Biru Sagara `#0B3FD6`** (safir laut, hue ±225°). Analisis 85 logo merek yang dijual (`assets/logos`): biru 38% + cyan/teal 14% = 52% → biru adalah bahasa warna kategori; kontras 7,79:1 di putih (paling terang yang aman untuk teks); chroma OKLab ≈ 0,23 vs cyan lama `#22D3EE` ≈ 0,13 (≈2× lebih "hidup" secara perseptual); cyan/aqua ditolak (warna lama yang dianggap tidak cocok + tren + gagal kontras), ungu ditolak (lemah semantik untuk pendingin/laut). Panduan lengkap: `docs/BRAND-COLOR.md`.
+
+**A. Situs statis GitHub Pages (live) — `tools/static-gen/` (main 29c5861, gh-pages 0035792):**
+- `static-style.css`, `static-v2.css` ditulis ulang: satu tema terang, token satu-rona, efek aurora/salju/cursor-glow/conic dihapus; `static-crit.css` baru (critical CSS legacy terang).
+- `static-app.js`, `static-v2.js`: logika tema & `ssk_theme` dihapus; harga dihapus dari katalog (filter/sort/kartu), keranjang → **Daftar Permintaan Penawaran** (WA), pembanding, quick view, palette (aksi WA menggantikan "Ganti tema"), saran pencarian; kalkulator tanpa rupiah (watt/kWh).
+- `build_static.py` + `staticgen.py`: panel penawaran WA + sticky bar mobile di halaman produk; pita harga teknisi/kontraktor menggantikan "Diskon Berjalan"; JSON-LD tanpa `offers`; `data/products.json` tanpa harga; manifest/sw.js/ikon/OG/manifest merek baru; aset `?v=4`; `LEGACY_DIRS` tanpa `feeds`; `patch_legacy_html()` + `strip_caption_bars()`.
+- Seed: testimoni trilingual dinormalisasi (bug dict), tag slug → "Panduan", 2 artikel dengan angka harga kompresor ditulis ulang, sisa "Juragan Kompresor"/fitur lama → SSK/WA, badge "Harga Juragan" → "Stok Ready".
+- **Angka audit (nyata):** sebelum 18.965 kemunculan "Rp <angka>" di 951 file → **0**; referensi tema 1.009 file → **0**; 94 halaman legacy di-patch (414 kartu harga → WA, 335 gambar rusak `img/hero/*` → gambar produk nyata, 146 judul `&amp;amp;`, 213 label "+ Keranjang"); 465/1.058 gambar produk dibersihkan dari pita `#0B82D1` + watermark "KOMPRESA" (sin ke aset sumber; generator tetap idempoten). Build: **1.009 halaman**, sitemap 1.011 URL (nol URL yang hilang; `/feeds/google-merchant.xml` dihapus secara sengaja karena memuat 151 harga).
+
+**B. CMS PHP (main) — samakan merek:**
+- `sagara.css`/`admin.css`: 201 + 85 warna hard-coded dipetakan ke ramp Biru Sagara (rona 160–300° → satu rona; hijau WA/merah/oranye/emas/netral tidak disentuh) + blok token `:root` baru di akhir file; `install.css` ditulis ulang terang; `.btn-wa` admin `--grad` satu-rona; `manifest.webmanifest` `#FFFFFF/#0B3FD6` (deskripsi 740/69); `sw.js` `sagara-v4.0.0`.
+- `assets/img/brand/*` dibuat ulang (ikon, maskable, apple-touch, favicon, logo, lencana, splash ×7 terang, avatar.svg); `tools/build_splash.php` terang + wordmark; `assets/logo.svg`/`favicon.svg` snowflake putih di petak Biru Sagara.
+- Versi `4.0.0 «BIRU SAGARA»` (`app/bootstrap.php`, `VERSION`, README, CHANGELOG).
+- Bug diperbaiki: installer "UNIQUE constraint failed: users.email" saat email admin = default seed (→ perbarui akun), audit log "v1.0.3 installed" (→ `SSK_VERSION`); hitungan hero "Tahun Pengalaman" mencetak tahun berdiri 2007 (→ dihitung dari `stat_year`), "151 Produk Siap Kirim" (→ `COUNT(*) products`).
+
+**Bukti pengujian (semua dijalankan nyata di sesi ini)**
+- Audit output statis (`audit_site.py`): harga 0 · field harga struktural 0 · referensi tema 0.
+- Kontras WCAG (`contrast_report.py`): **31/31 kombinasi lulus** (teks normal ≥4,5:1, batas UI ≥3:1). Dua kegagalan awal (border UI di latar alt 2,87:1 → `#7F8BA8`; batas tombol WA 1,98:1 → tepi `#1F7A47`) diperbaiki lalu dihitung ulang.
+- Browser headless (agent-browser) desktop 1366 px + ponsel: beranda, katalog, produk, keranjang, kalkulator, legacy kota/r/glosarium, 20 jenis halaman → **0 error JS**. Ditemukan & diperbaiki lewat render nyata: flag kartu melebar, 3 tombol bertumpuk, testimoni dict, tag slug, badge kosong, wordmark tanpa spasi, nav 2 baris, header ponsel 210 px, label filter slug, error `items is not defined` di filter (dikoreksi sebelum deploy).
+- CMS: `php -l` seluruh file PHP **OK 0 gagal** (PHP 8.3.14 static binary); installer 3 langkah sukses (302 → step 4); `tools/smoke_test.php` **21/21 LOLOS**; login admin → 302 → dashboard, 12 halaman admin 200; render storefront + login admin terverifikasi biru.
+- `node --check` JS statis OK; `ast.parse` generator OK.
+
+**Batasan & hal yang belum (jujur)**
+- Kontras diuji pada pasangan token, bukan setiap piksel halaman; uji A/B konversi belum ada (hipotesis — lihat `docs/BRAND-COLOR.md` §7).
+- Tanpa `offers`/harga: Product schema tidak lagi memenuhi syarat merchant listing Google (harga wajib) — konsekuusi SEO yang disadari dari aturan tanpa harga.
+- Terjemahan EN/ZH seed CMS banyak bermutu rendah (campur bahasa, mis. "Guide Ganti AC Compressor") — **belum diperbaiki** (pekerjaan terjemahan terpisah; situs statis hanya memakai `id` sehingga tidak terdampak).
+- CMS PHP **masih menampilkan harga** di storefront/keranjang/feed marketplace (aturan tanpa harga diterapkan di situs live GitHub Pages; bila aturan berlaku juga di hosting, perlu keputusan terpisah karena menyentuh pesanan/invoice/feed yang wajib harga).
+- Sakelar dark/light **admin** dipertahankan (alat internal); tema siang/malam yang dihapus adalah milik situs publik.
+- Tahun berdiri tidak konsisten antar-properti (CMS `stat_year` 2007 vs teks halaman Tentang 2008 vs situs statis "15 tahun") — pemilik perlu menetapkan satu angka.
+- Token GitHub dipakai hanya untuk push; disarankan pemilik **mencabut/rotate** token tersebut karena sudah pernah ditempel di obrolan.

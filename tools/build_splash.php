@@ -3,7 +3,7 @@
  * SENTRA SAGARA KLIMA CMS — Generator Splash iOS (Roadmap #84)
  * -------------------------------------------------
  * Membuat apple-touch-startup-image per ukuran perangkat:
- * latar gelap brand (#0b1120) + logo di tengah + wordmark halus.
+ * latar terang (#ffffff, satu tema tanpa siang/malam) + logo Biru Sagara di tengah + wordmark.
  * Pemakaian: php tools/build_splash.php
  * Aman dijalankan ulang — file lama ditimpa.
  */
@@ -41,8 +41,11 @@ $sizes = [
 
 foreach ($sizes as [$w, $h]) {
     $img = imagecreatetruecolor($w, $h);
-    $col = imagecolorallocate($img, 11, 17, 32);      /* #0b1120 brand dark */
+    $col = imagecolorallocate($img, 255, 255, 255);  /* #ffffff — satu tema terang */
     imagefill($img, 0, 0, $col);
+    $brand = imagecolorallocate($img, 11, 63, 214);   /* Biru Sagara #0B3FD6 */
+    $navy  = imagecolorallocate($img, 10, 22, 51);    /* tinta navy */
+    imagefilledrectangle($img, 0, 0, $w - 1, (int)($h * .012), $brand);   /* strip merek atas */
 
     /* logo: lebar ~34% dari lebar splash */
     $lwTarget = (int)($w * 0.34);
@@ -50,6 +53,18 @@ foreach ($sizes as [$w, $h]) {
     $cx = (int)(($w - $lwTarget) / 2);
     $cy = (int)(($h - $lhTarget) / 2);
     imagecopyresampled($img, $logo, $cx, $cy, 0, 0, $lwTarget, $lhTarget, $lw, $lh);
+    $font = @dirname(__DIR__) . '/assets/fonts/DejaVuSans-Bold.ttf';          /* opsional */
+    $have = is_file($font);
+    $y = $cy + $lhTarget + (int)($h * .012);
+    foreach ([['SENTRA SAGARA KLIMA', $brand, 5], ['Pusat Kompresor, AC & Spare Part HVAC', $navy, 3]] as $i => [$txt, $color, $size]) {
+        $tw = $have ? (int)(strlen($txt) * 18) : (int)(strlen($txt) * imagefontwidth($size));
+        $ty = $y + (int)($i * $h * .022);
+        if ($have) {
+            imagettftext($img, (int)($h * .014 * ($i ? .8 : 1)), 0, (int)(($w - $tw) / 2), $ty, $color, $font, $txt);
+        } else {
+            imagestring($img, $size, (int)(($w - $tw) / 2), $ty, $txt, $color);
+        }
+    }
 
     $file = "{$outDir}/splash-{$w}x{$h}.png";
     imagepng($img, $file, 6);

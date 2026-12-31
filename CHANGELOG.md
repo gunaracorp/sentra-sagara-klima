@@ -2,6 +2,32 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [4.0.0] — 2026-12-31 (BIRU SAGARA) — SATU WARNA · SATU TEMA · TANPA HARGA
+
+> Rebranding total: warna merek tunggal **Biru Sagara `#0B3FD6`**, **satu tema terang** (siang/malam dihapus), dan **kebijakan tanpa harga publik** (penawaran via WhatsApp CS). Berlaku di situs statis GitHub Pages (live) dan CMS PHP. Rincian per-sesi: [docs/WORKLOG.md](docs/WORKLOG.md) · panduan warna: [docs/BRAND-COLOR.md](docs/BRAND-COLOR.md).
+
+### Added
+- Tema «SAGARA CAHAYA»: token satu-rona (`static-style.css`), `static-crit.css` (critical CSS legacy), panel penawaran WhatsApp di halaman produk + sticky bar mobile, pita "Harga khusus teknisi/kontraktor" di beranda.
+- `patch_legacy_html()` di generator: patch otomatis 94 halaman legacy setiap build (tema, harga → WhatsApp, JSON-LD tanpa `offers`, gambar rusak → gambar produk nyata, judul ganda-escape, nama merek/fitur lama, aset `?v=`).
+- `strip_caption_bars()` + deteksi/penghapusan watermark lama pada gambar produk (idempoten — aset sumber kini sudah bersih).
+- CMS: token `:root` Biru Sagara di `sagara.css`/`admin.css`/`install.css`; aset `assets/img/brand/*` (ikon 192/512 + maskable, apple-touch, favicon, logo, lencana, splash ×7 terang, avatar) dibuat ulang; manifest `#FFFFFF`/`#0B3FD6`; `tools/build_splash.php` terang + wordmark.
+- `docs/BRAND-COLOR.md` — panduan warna merek (HEX/RGB/CMYK/HSL, aturan pakai, larangan, laporan kontras).
+
+### Changed
+- **BREAKING** Situs statis: seluruh harga dihapus (kartu, produk, katalog, keranjang, pembanding, quick view, palette, saran pencarian, `data/products.json`, JSON-LD `offers`); filter & sort harga dihapus; keranjang → Daftar Permintaan Penawaran (WA); kalkulator menampilkan watt/kWh (tanpa rupiah); `LEGACY_DIRS` tanpa `feeds` (feed Google Merchant lama memuat harga → dihapus dari deploy).
+- **BREAKING** Tema siang/malam dihapus dari situs statis (tombol `#themeToggle`, `html[data-theme]`, `ssk_theme`, aksi palette).
+- `assets/logo.svg`, `assets/favicon.svg`: snowflake putih di petak Biru Sagara (bentuk dipertahankan).
+- Versi `SSK_VERSION 4.0.0`, `SSK_CODENAME 'BIRU SAGARA'`, cache SW `sagara-v4.0.0`, aset statis `?v=4`.
+- Seed: 2 artikel dengan angka harga kompresor ditulis ulang (kebijakan tanpa harga); sisa "Juragan Kompresor"/fitur "Tanya Juragan/Diagnosa/Minta Penawaran" → SSK/WhatsApp; badge "Harga Juragan" → "Stok Ready"; tag artikel berisi slug → "Panduan".
+- Copy: "Diskon Berjalan" dihapus; "Harga bersaing/grosir" → "penawaran via WhatsApp"; switch ID/EN mati di situs statis dihapus; metode pembayaran tanpa "Midtrans (segera)".
+
+### Fixed
+- Testimoni tercetak sebagai repr dict Python (konten trilingual dinormalisasi).
+- Badge kartu melebar jadi baris penuh (`position: relative` dari aturan conic lama); 3 tombol kartu bertumpuk → satu baris `.card-tools`; badge keranjang kosong tetap tampil; wordmark "SENTRASAGARAKLIMA" tanpa spasi; nav pecah 2 baris; header ponsel terlalu tinggi; label filter berupa slug.
+- 335 gambar rusak di halaman legacy (`assets/img/hero/*` tidak ada sejak v3.0.0) → gambar produk nyata; 146 judul legacy ganda-escape (`&amp;amp;`).
+- CMS: installer gagal "UNIQUE constraint failed: users.email" bila email admin = email default seed → perbarui akun; hitungan "Tahun Pengalaman" mencetak tahun berdiri (2007) → dihitung dari `stat_year`; "151 Produk Siap Kirim" → jumlah produk nyata; `.btn-wa` lama gradasi dua rona dengan teks putih 2:1.
+- Angka tidak konsisten: "34 provinsi" vs 38, "500+/25+" vs data nyata di halaman Tentang.
+
 ## [3.0.0] — 2026-12-31 (CENDRAWASIH EMAS) — GOD MODE NEXUS
 
 > Upgrade terbesar dalam sejarah repo ini: **seluruh fitur KOMPRESA CMS v1.23.0 di-port penuh ke identitas SENTRA SAGARA KLIMA** + fitur eksklusif SSK (asisten AI, feed marketplace, generator statis) diport balik. Riwayat per-file: [docs/WORKLOG.md](docs/WORKLOG.md).

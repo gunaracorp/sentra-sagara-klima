@@ -208,9 +208,18 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 // buat 3 akun: 1 super admin + 2 editor produk (info & cs)
+                // v4.0.0: bila email admin sudah ada (seed default memakai email yang sama) → perbarui,
+                // bukan gagal dengan "UNIQUE constraint failed" (instalasi tetap sukses).
                 $st = db()->prepare('INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?,?,?,?,?)');
-                $st->execute([$adminName, $adminEmail, password_hash($adminPass, PASSWORD_DEFAULT), 'admin', date('c')]);
                 $hashEditor = password_hash($adminPass, PASSWORD_DEFAULT);
+                $q = db()->prepare('SELECT id FROM users WHERE email = ?');
+                $q->execute([$adminEmail]);
+                if ($uid = $q->fetchColumn()) {
+                    $up = db()->prepare("UPDATE users SET name = ?, password_hash = ?, role = 'admin' WHERE id = ?");
+                    $up->execute([$adminName, $hashEditor, (int)$uid]);
+                } else {
+                    $st->execute([$adminName, $adminEmail, $hashEditor, 'admin', date('c')]);
+                }
                 foreach ([
                     [(string)($_POST['info_email'] ?? ''), 'Tim Info SENTRA SAGARA KLIMA'],
                     [(string)($_POST['cs_email'] ?? ''), 'Tim CS SENTRA SAGARA KLIMA'],
@@ -224,7 +233,7 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                 }
-                audit('install', 'system', null, 'SENTRA SAGARA KLIMA CMS v1.0.3 installed');
+                audit('install', 'system', null, 'SENTRA SAGARA KLIMA CMS v' . SSK_VERSION . ' installed');
                 /* Statistik seeding NYATA untuk halaman selesai (v1.0.3) —
                    halaman "Instalasi Berhasil" menampilkan angka terverifikasi,
                    bukan klaim; kalau 0 produk, peringatan + link cek-sagara. */
