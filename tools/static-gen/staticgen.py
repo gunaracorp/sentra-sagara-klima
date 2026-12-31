@@ -25,6 +25,7 @@ def e(s) -> str:
 
 # v4.0: kebijakan tanpa harga — penawaran selalu lewat WhatsApp CS (tidak ada format rupiah).
 BRAND_HEX = "#0B3FD6"   # Biru Sagara — warna merek tunggal (satu tema terang)
+ASSET_VER = "5"         # versi aset (cache-busting) — dipakai build_static.py juga
 def wa_quote(text: str, num: str = WA_MAIN) -> str:
     """Tautan WhatsApp permintaan penawaran harga."""
     return wa_link("Halo, saya mau tanya penawaran harga:\n" + text, num)
@@ -168,7 +169,7 @@ def seo_head(title, desc, canonical, *, og_type="website", og_image=None, robots
     h += '<meta property="og:locale" content="id_ID">\n<meta name="twitter:card" content="summary_large_image">\n'
     h += f'<meta name="twitter:title" content="{e(full_title)}">\n<meta name="twitter:description" content="{e(desc)}">\n'
     h += f'<meta name="twitter:image" content="{e(img)}">\n'
-    h += f'<link rel="icon" type="image/svg+xml" href="{asset("assets/favicon.svg")}?v=4">\n'
+    h += f'<link rel="icon" type="image/svg+xml" href="{asset("assets/favicon.svg")}?v={ASSET_VER}">\n'
     h += f'<link rel="alternate" type="application/rss+xml" title="RSS {SITE_NAME}" href="{url("feed.xml")}">\n'
     for ld in jsonlds:
         h += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False, separators=(",", ":")) + "</script>\n"

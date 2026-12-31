@@ -12,10 +12,10 @@ sys.path.insert(0, BASE_DIR)
 from staticgen import (BASE, PREFIX, SITE_NAME, TAGLINE, SITE_DESC, CS_CONTACTS, WA_MAIN, BRAND_HEX,
                        e, slugify, excerpt, md, norm_date, url, u, asset, wa_link, wa_quote,
                        breadcrumb_ld, product_ld, article_ld, org_ld, website_ld, faq_ld,
-                       itemlist_ld, seo_head, stars)
+                       itemlist_ld, seo_head, stars, ASSET_VER)
 from urllib.parse import quote as _urlquote
 
-VER = "4"   # versi aset (cache-busting CSS/JS/logo untuk pengunjung lama)
+VER = ASSET_VER   # versi aset (cache-busting CSS/JS/logo untuk pengunjung lama)
 
 SRC = REPO_ROOT
 SEED = f"{SRC}/data/seed"
@@ -205,6 +205,7 @@ def layout(*, title, desc, canonical, content, jsonlds=(), og_type="website", og
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
 {head}<link rel="manifest" href="{asset("manifest.json")}">
 <link rel="stylesheet" href="{asset("assets/css/style.css")}?v={VER}">
 <link rel="stylesheet" href="{asset("assets/css/v2.css")}?v={VER}">
@@ -1062,6 +1063,8 @@ def patch_legacy_html(txt: str):
     txt = txt.replace("💬 Konsultasi Teknis Gratis &nbsp;•&nbsp; 🏆 150+ Produk HVAC Siap Kirim",
                       f"💬 Penawaran via WhatsApp &nbsp;•&nbsp; 🏆 {len(products)} Produk HVAC Siap Kirim")
     txt = ASSET_URL_RX.sub(lambda m: m.group(1) + "?v=" + VER, txt)
+    if "<head>" in txt and "classList.add('js')" not in txt:       # jatuh-cadangan tanpa JS (idempoten)
+        txt = txt.replace("<head>", "<head><script>document.documentElement.classList.add('js')</script>", 1)
     stat["bytes"] = len(txt) - n0
     return txt, stat
 
