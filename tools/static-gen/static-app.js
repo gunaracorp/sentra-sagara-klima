@@ -20,6 +20,20 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
+  /* ---------- Tombol WA melayang (ponsel): tampil setelah mulai scroll ---------- */
+  var waFloat = d.querySelector('.wa-float');
+  if (waFloat) {
+    var waSync = function () {
+      var y = window.scrollY || d.documentElement.scrollTop || 0;
+      waFloat.classList.toggle('show', y > 320);
+    };
+    var waQueued = false;
+    window.addEventListener('scroll', function () {
+      if (!waQueued) { waQueued = true; window.requestAnimationFrame(function () { waQueued = false; waSync(); }); }
+    }, { passive: true });
+    waSync();
+  }
+
   /* ---------- Counters ---------- */
   d.querySelectorAll('[data-count]').forEach(function (el) {
     var target = parseInt(el.dataset.count, 10) || 0, t0 = null;

@@ -25,7 +25,7 @@ def e(s) -> str:
 
 # v4.0: kebijakan tanpa harga — penawaran selalu lewat WhatsApp CS (tidak ada format rupiah).
 BRAND_HEX = "#0B3FD6"   # Biru Sagara — warna merek tunggal (satu tema terang)
-ASSET_VER = "5"         # versi aset (cache-busting) — dipakai build_static.py juga
+ASSET_VER = "6"         # versi aset (cache-busting) — dipakai build_static.py juga
 def wa_quote(text: str, num: str = WA_MAIN) -> str:
     """Tautan WhatsApp permintaan penawaran harga."""
     return wa_link("Halo, saya mau tanya penawaran harga:\n" + text, num)
